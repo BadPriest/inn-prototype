@@ -163,7 +163,7 @@ export function pollPad(dt: number): void {
     else if (dir && now >= stickNext) { key(dir); stickNext = now + 0.12; }
     if (pressed(B.cross)) key(" ");
     // △ the alternative button under a card screen; L3 takes one off (supply slips).
-    if (pressed(B.triangle)) padAlt();
+    if (pressed(B.triangle) && !padAlt()) key("1");
     if (pressed(B.l3)) key("Delete");
     if (pressed(B.r3)) key("f");
     // The right stick tilts the card in hand.
@@ -194,6 +194,7 @@ export function pollPad(dt: number): void {
     if (pressed(B.square)) key("b");
     if (pressed(B.triangle)) key("a");
     if (pressed(B.l2)) key("Delete");
+    if (right && Math.abs(right.y) > Math.abs(right.x)) hooks.zoomBy(Math.pow(1.8, -right.y * dt));
     if (pressed(B.options)) key("p");
   } else {
     hideCursor();
@@ -221,6 +222,7 @@ export function pollPad(dt: number): void {
     if (right && Math.abs(right.x) > 0.7 && Math.abs(right.x) > Math.abs(right.y)) { if (!turned) { turned = true; key(right.x > 0 ? "." : ","); } }
     else if (!right || Math.abs(right.x) < 0.3) turned = false;
     if (pressed(B.r3)) key("v");
+    if (pressed(B.l3)) key("g");
     if (pressed(B.options)) key("p");
     if (pressed(B.touchpad) || pressed(B.share)) key("h");
   }

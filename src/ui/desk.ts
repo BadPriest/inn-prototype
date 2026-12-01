@@ -80,7 +80,7 @@ export function openDeskScreen(g: Game, openJournal: () => void): void {
         tone: g.onOrder.length ? "good" : undefined,
         body: `<div class="desc">Stoves, kettles and more.</div>`, detail: `Stoves, kettles, a pie safe and more, for a kitchen that can make more.`,
         cta: "Browse" },
-      { pick: "arrange", icon: "🛠", name: "Arrange the Kitchen", warn: g.toPlace.length > 0,
+      { pick: "arrange", icon: "🛠", name: "Arrange the Inn", warn: g.toPlace.length > 0,
         fact: g.toPlace.length ? `📦 ${n(g.toPlace.length, "piece")} to place` : "Everything in place",
         tone: g.toPlace.length ? "warn" : undefined,
         body: `<div class="desc">Move, place or sell back.</div>`, detail: `Move your equipment, place what came, or sell a piece back for ${SELL_BACK_SHARE_WORDS} its price. The clock stops.`,
@@ -331,16 +331,16 @@ function whereItGoes(id: string): { short: string; long: string } {
   if (!p) return { short: "", long: "" };
   const kind = p.usedIn?.[0];
   if (p.seat) {
-    const empty = " Place it from the desk (Arrange the kitchen) while the room's empty.";
+    const empty = " Place it with G, or from the desk (Arrange the Inn) while the room's empty.";
     if (p.seat === "stool") return { short: "Against the bar", long: `Stands on the taproom floor against the bar.${empty}` };
     if (p.seat === "bench") return { short: "Taproom or entry", long: `Stands anywhere on the taproom or entry floor.${empty}` };
     if (p.seat === "chair") return { short: "Against a table", long: `Stands on the taproom floor; against a table, it seats a guest there.${empty}` };
     return { short: p.standing ? `${p.standing} stand at it` : `Seats ${p.seats}`, long: `Stands on the taproom floor.${p.standing ? ` ${p.standing} guests stand beside it.` : ` Chairs against it seat up to ${p.seats}.`}${empty}` };
   }
-  if (p.type === "heater") return { short: "Taproom or entry", long: `Burns ${p.heat?.logsPerHour} logs of firewood an hour while it's lit. Stands anywhere on the taproom or entry floor, with room for everyone to get past. Place it from the desk (Arrange the kitchen); walk up to it to light it or put it out.` };
+  if (p.type === "heater") return { short: "Taproom or entry", long: `Burns ${p.heat?.logsPerHour} logs of firewood an hour while it's lit. Stands anywhere on the taproom or entry floor, with room for everyone to get past. Place it with G, or from the desk (Arrange the Inn); walk up to it to light it or put it out.` };
   if (p.hearth) return { short: "In the fireplace", long: "Built into the fireplace in the taproom. Buying it replaces the hooks you have now." };
-  if (p.type === "crafting") return { short: "Stands in the kitchen", long: "Stands on the kitchen floor. Place it from the desk: Arrange the kitchen." };
-  if (p.type === "storage") return { short: "Behind the bar or in the kitchen", long: "Stands behind the bar, in a nook in the counter, or in the kitchen. Place it from the desk: Arrange the kitchen." };
+  if (p.type === "crafting") return { short: "Stands in the kitchen", long: "Stands on the kitchen floor. Place it with G, or from the desk: Arrange the Inn." };
+  if (p.type === "storage") return { short: "Behind the bar or in the kitchen", long: "Stands behind the bar, in a nook in the counter, or in the kitchen. Place it with G, or from the desk: Arrange the Inn." };
   if (p.type === "tray") return { short: "In your hands", long: "Nothing to place: you carry two trays, one in each hand, and they're always your best size." };
   if (p.type === "gear") return p.hearthOnly
     ? { short: "Hangs over the fire", long: "Hangs on a hook over the fire in the taproom. Set it there from the fireplace's Manage tab." }

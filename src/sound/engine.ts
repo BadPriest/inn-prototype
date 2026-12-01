@@ -3,7 +3,7 @@
 // beyond where the keeper stands and which tile is in which room. What plays when: sound.ts and sound/*.
 
 import type { Game } from "../game.js";
-import { GRAMOPHONE_TONE as GT, ROOM_OF_TILE, SOUNDS, SOUND_TUNING as T, type SoundDef } from "../data.js";
+import { BGM, GRAMOPHONE_TONE as GT, ROOM_OF_TILE, SETUP_SOUNDS, SOUNDS, SOUND_TUNING as T, type SoundDef } from "../data.js";
 import { dist, type Vec } from "../world.js";
 
 let ac: AudioContext | null = null;
@@ -24,6 +24,7 @@ let loading = false;
 export function attach(g: Game): void {
   game = g;
   buildRooms(g);
+  void prefetch();
 }
 
 export function ready(): boolean {
@@ -117,17 +118,47 @@ function store(key: string, buf: AudioBuffer): void {
   buffers.set(key, buf);
 }
 
+/** Files in the order they're wanted: the title and setup sounds (small), one background track, then the rest. */
+let order: string[][] | null = null;
+function loadOrder(): string[][] {
+  if (order) return order;
+  const filesOf = (keys: string[]) => keys.flatMap((k) => SOUNDS[k]?.files ?? []);
+  const opening = BGM.tracks[Math.floor(Math.random() * BGM.tracks.length)];
+  const first = filesOf([opening]).filter((f) => !filesOf(SETUP_SOUNDS).includes(f));
+  const setup = filesOf(SETUP_SOUNDS);
+  const early = new Set([...first, ...setup]);
+  const rest = [...new Set(Object.values(SOUNDS).flatMap((d) => d.files))].filter((f) => !early.has(f));
+  order = [setup, first, rest];
+  return order;
+}
+
+const bytes = new Map<string, Promise<ArrayBuffer | null>>();
+function fetchFile(path: string): Promise<ArrayBuffer | null> {
+  let p = bytes.get(path);
+  if (!p) {
+    p = fetch(urlFor(path)).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    bytes.set(path, p);
+  }
+  return p;
+}
+
+/** Download the files from page load, a stage at a time, so the first sounds and music are in hand before the first click. */
+async function prefetch(): Promise<void> {
+  for (const stage of loadOrder()) await Promise.all(stage.map(fetchFile));
+}
+
 async function loadAll(): Promise<void> {
   if (!ac || loading) return;
   loading = true;
   const defs = Object.values(SOUNDS);
   const sliced = new Set(defs.filter((d) => d.slice).flatMap((d) => d.files));
   const trimmed = new Set(defs.filter((d) => d.trim).flatMap((d) => d.files));
-  const paths = new Set(defs.flatMap((d) => d.files));
-  await Promise.all([...paths].map(async (path) => {
+  for (const stage of loadOrder()) await Promise.all(stage.map(async (path) => {
     try {
-      const res = await fetch(urlFor(path));
-      let buf = await ac!.decodeAudioData(await res.arrayBuffer());
+      const data = await fetchFile(path);
+      bytes.delete(path);
+      if (!data) return;
+      let buf = await ac!.decodeAudioData(data);
       if (trimmed.has(path)) buf = trimStart(buf);
       if (sliced.has(path)) {
         const keys = slice(buf).map((b, i) => { const k = `${path}#${i}`; store(k, b); return k; });
@@ -156,7 +187,6 @@ export function unlockAudio(): void {
     master.connect(ac.destination);
     wake = ac.createGain();
     wake.connect(master);
-    wakeUp();
     for (const b of ["cue", "ambience", "music"] as Bus[]) {
       const n = ac.createGain();
       n.gain.value = busLevel[b];
@@ -165,15 +195,6 @@ export function unlockAudio(): void {
     }
   } catch { ac = null; }
   void loadAll();
-}
-
-/** Fade everything in from near silence, as the keeper wakes: at the start, and each morning. */
-export function wakeUp(): void {
-  if (!ac || !wake) return;
-  const t = ac.currentTime;
-  wake.gain.cancelScheduledValues(t);
-  wake.gain.setValueAtTime(0.001, t);
-  wake.gain.exponentialRampToValueAtTime(1, t + T.wakeSeconds);
 }
 
 /**
@@ -196,6 +217,14 @@ export function restoreAtmosphere(afterSeconds: number, overSeconds: number): vo
   hushed = false;
   if (!ac) return;
   for (const b of ["ambience", "music"] as Bus[]) buses[b]?.gain.setTargetAtTime(busLevel[b], ac.currentTime + afterSeconds, overSeconds / 3);
+}
+/** Play begins without a morning (Continue): the atmosphere comes up from silence. Music carries on. */
+export function enterAtmosphere(overSeconds: number): void {
+  const n = buses.ambience;
+  if (!ac || !n || hushed) return;
+  n.gain.cancelScheduledValues(ac.currentTime);
+  n.gain.setValueAtTime(0, ac.currentTime);
+  n.gain.setTargetAtTime(busLevel.ambience, ac.currentTime, overSeconds / 3);
 }
 /** Morning, with a cue of its own: everything else hushed at once, the cue at full, then the room fades back in. */
 export function dawn(cueSeconds: number, overSeconds: number): void {

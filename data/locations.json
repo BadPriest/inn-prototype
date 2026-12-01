@@ -25,7 +25,7 @@
         { "yearsAgo": 12, "lines": ["The new mill went up {ago}. Flour's never been so cheap."] },
         { "yearsAgo": 40, "lines": ["My gran saw the great fire, {ago}. Took half of Weaver's Row."] }
       ],
-      "text": { "cardChips": ["busy", "rain rush"], "card": "On the market square. Busy all year; when it rains, half the street comes in.", "back": "Carts rattle past from first light. On market day the square is all elbows and baskets, and every one of them is thirsty by noon." } },
+      "text": { "at": "in the town centre", "cardChips": ["busy", "rain rush"], "card": "On the market square. Busy all year; when it rains, half the street comes in.", "back": "Carts rattle past from first light. On market day the square is all elbows and baskets, and every one of them is thirsty by noon." } },
 
     { "id": "dockside", "name": "Dockside", "icon": "⚓",
       "seasonDays": [28, 28, 28, 28],
@@ -51,7 +51,7 @@
         { "yearsAgo": 11, "lines": ["In the great flood, {ago}, the water came up to the second step."] },
         { "yearsAgo": 25, "lines": ["The Margaret went down off the point {ago}. They still find her timbers."] }
       ],
-      "text": { "cardChips": ["dockworkers", "wet", "stormy"], "card": "By the harbour, where the boats come in. Thirsty dockworkers, wet weather, the odd storm off the sea.", "back": "Tar, rope and gulls. The tide decides when the boats come in, and the boats decide when your door swings open." } },
+      "text": { "at": "down by the docks", "cardChips": ["dockworkers", "wet", "stormy"], "card": "By the harbour, where the boats come in. Thirsty dockworkers, wet weather, the odd storm off the sea.", "back": "Tar, rope and gulls. The tide decides when the boats come in, and the boats decide when your door swings open." } },
 
     { "id": "mountainside", "name": "Mountainside", "icon": "🏔️",
       "seasonDays": [21, 21, 28, 42],
@@ -76,7 +76,7 @@
         { "yearsAgo": 9, "lines": ["The avalanche took the old toll house {ago}. Nobody was in it, thank the stars."] },
         { "yearsAgo": 60, "lines": ["They cut the pass road {ago}. Before that it was mules and prayers."] }
       ],
-      "text": { "cardChips": ["long winter", "quiet", "cold"], "card": "On the pass road, high up. Long winters, few passers-by, and everyone who comes in is glad of the fire.", "back": "The last warm room before the pass. Travellers stamp the snow off their boots and stay longer than they meant to." } },
+      "text": { "at": "high on the mountainside", "cardChips": ["long winter", "quiet", "cold"], "card": "On the pass road, high up. Long winters, few passers-by, and everyone who comes in is glad of the fire.", "back": "The last warm room before the pass. Travellers stamp the snow off their boots and stay longer than they meant to." } },
 
     { "id": "crossroads", "name": "Crossroads", "icon": "🪧",
       "seasonDays": [28, 28, 28, 28],
@@ -101,7 +101,7 @@
         { "yearsAgo": 30, "lines": ["The old coaching inn burned down {ago}. Nobody's rebuilt it."] },
         { "yearsAgo": 100, "lines": ["The midsummer fair's been held at the crossroads for a hundred years and more."] }
       ],
-      "text": { "cardChips": ["travellers", "quiet"], "card": "Where the roads meet, out among the fields. Travellers passing through; rain or shine, much the same.", "back": "Four roads, one signpost, and your lantern in the window. Most folk are passing through; a few will remember the stew." } },
+      "text": { "at": "out at the crossroads", "cardChips": ["travellers", "quiet"], "card": "Where the roads meet, out among the fields. Travellers passing through; rain or shine, much the same.", "back": "Four roads, one signpost, and your lantern in the window. Most folk are passing through; a few will remember the stew." } },
 
     { "id": "hills", "name": "Hill country", "icon": "🌳",
       "seasonDays": [35, 35, 21, 21],
@@ -126,6 +126,6 @@
         { "yearsAgo": 7, "lines": ["In the dry summer, {ago}, every well in the valley ran low."] },
         { "yearsAgo": 15, "lines": ["Old Tam's ram took the county prize {ago}. He's not stopped talking about it."] }
       ],
-      "text": { "cardChips": ["long summer", "gentle", "farmers"], "card": "Among green hills and smallholdings. Long, gentle springs and summers; soft rain, hardly ever a storm.", "back": "Sheep on every slope and a farmer at every table. The summers are long, the rain is soft, and nobody's in a hurry." } }
+      "text": { "at": "in the hill country", "cardChips": ["long summer", "gentle", "farmers"], "card": "Among green hills and smallholdings. Long, gentle springs and summers; soft rain, hardly ever a storm.", "back": "Sheep on every slope and a farmer at every table. The summers are long, the rain is soft, and nobody's in a hurry." } }
   ]
 }

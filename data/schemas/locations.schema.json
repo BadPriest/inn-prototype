@@ -71,6 +71,7 @@
         "text": {
           "type": "object", "additionalProperties": false, "required": ["cardChips", "card"],
           "properties": {
+            "at": { "type": "string", "description": "Where an inn there stands, as words after its name: \"in the town centre\"." },
             "cardChips": { "type": "array", "items": { "type": "string" }, "description": "Short chips on its card." },
             "card": { "type": "string", "description": "Line on its card." },
             "back": { "type": "string", "description": "Flavour on the back of its card, under the card line." }

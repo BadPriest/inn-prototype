@@ -16,6 +16,8 @@ import { drawLevelUp } from "./levelup.js";
 import { coatColor, eyeColor, underColor } from "./wardrobe.js";
 import { drawEquipmentCards, drawGuestCard, drawWarmthWash, flushCards, guestColor, insightLayer, insightMix } from "./innsight.js";
 import { shiverOf } from "../warmth.js";
+import type { Vec } from "../world.js";
+import { drawName } from "./labels.js";
 import { gaitOf, keeperGait } from "../sound/footsteps.js";
 import { COINS, coinParts, type CoinId } from "../money.js";
 
@@ -26,14 +28,15 @@ export interface View { ts: number; ox: number; oy: number; iso?: boolean; rot?:
 /** Fit the whole inn if it's big enough to read; otherwise zoom in and follow the keeper. */
 /** `top`: canvas pixels kept clear at the top (the status card sits there). */
 /** `zoom`: 1 is that size; more is closer (following the keeper), less is farther. */
-export function computeView(canvas: HTMLCanvasElement, g: Game, minTile = 22, top = 0, zoom = 1): View {
+/** `pan`: screen pixels the camera is moved off the keeper (placing hardware), still kept within the map. */
+export function computeView(canvas: HTMLCanvasElement, g: Game, minTile = 22, top = 0, zoom = 1, pan: Vec = { x: 0, y: 0 }): View {
   const fit = Math.min(canvas.width / g.world.w, (canvas.height - top) / g.world.h);
   const min = minTile * (window.devicePixelRatio || 1);
   const ts = Math.max(6, Math.floor(Math.max(fit, min) * zoom));
   const mapW = ts * g.world.w, mapH = ts * g.world.h;
   const clampAxis = (want: number, map: number, view: number) => map <= view ? Math.floor((view - map) / 2) : Math.min(0, Math.max(view - map, want));
-  const ox = clampAxis(Math.floor(canvas.width / 2 - g.keeper.pos.x * ts), mapW, canvas.width);
-  const oy = top + clampAxis(Math.floor((canvas.height - top) / 2 - g.keeper.pos.y * ts), mapH, canvas.height - top);
+  const ox = clampAxis(clampAxis(Math.floor(canvas.width / 2 - g.keeper.pos.x * ts), mapW, canvas.width) - Math.round(pan.x), mapW, canvas.width);
+  const oy = top + clampAxis(clampAxis(Math.floor((canvas.height - top) / 2 - g.keeper.pos.y * ts), mapH, canvas.height - top) - Math.round(pan.y), mapH, canvas.height - top);
   return { ts, ox, oy };
 }
 
@@ -194,9 +197,7 @@ export function draw(ctx: CanvasRenderingContext2D, g: Game, v: View, target: Ta
       ctx.fillRect(X(f.center.x) - ts * 4, Y(f.center.y) - ts * 4, ts * 8, ts * 8);
     }
     const label = g.world.tile(x0, y0)?.def.label ?? "";
-    ctx.fillStyle = "#f3e6d0";
-    ctx.font = `${Math.floor(ts * 0.32)}px system-ui, sans-serif`;
-    if (label) ctx.fillText(label, px + pw / 2, py + ph / 2);
+    if (label) drawName(ctx, label, px + pw / 2, py + ph / 2, Math.max(pw * 0.96, ts * 1.3), ts);
 
     // Each place to cook (a hob, an oven) gets its share of the width: progress, pot, waiting dishes.
     const slots = f.slots ?? [];

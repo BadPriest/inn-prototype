@@ -565,9 +565,141 @@
   .slip-total { float:right; font:600 14px system-ui; white-space:nowrap; }
   .slip-line { overflow:hidden; text-overflow:ellipsis; }
   .slip-empty { color:var(--muted); grid-column:1 / -1; }
+  /* The new game, dealt as cards (deal.ts): the question, the table of played cards further away, the hand in front. */
+  #deal { position:fixed; inset:0; z-index:50; overflow:hidden; background:radial-gradient(120% 90% at 50% 30%, rgba(52,36,24,.86), rgba(14,9,6,.95)); backdrop-filter:blur(4px); animation:dl-in .5s ease-out; }
+  #deal.leaving { animation:dl-out .35s ease-in forwards; }
+  #deal.title, body.starting #deal, body.starting #menu, body.starting #menu.stops[data-look="glass"] { background:radial-gradient(120% 90% at 50% 30%, #342418, #0e0906); }
+  body.starting #menu { position:fixed; z-index:40; }
+  body::before { content:""; position:fixed; inset:0; z-index:30; pointer-events:none; background:radial-gradient(120% 90% at 50% 30%, #342418, #0e0906); opacity:0; transition:opacity 1.2s ease-in-out; }
+  body.starting::before { opacity:1; transition:none; }
+  #deal.title .dl-in { justify-content:center; }
+  #deal.title .dl-head { min-height:0; margin:0 0 30px; }
+  #deal.title h2 { font-size:46px; }
+  @keyframes pk-breathe { 0%, 100% { opacity:.45; } 50% { opacity:.95; } }
+  #deal .pk-note { max-width:700px; margin:6px auto 0; padding:20px 28px; border-radius:12px; background:rgba(255,240,210,.04); border:1px solid rgba(233,213,168,.14); text-align:left; }
+  #deal .pk-note p { margin:0 0 12px; font:italic 15px/1.55 Georgia, serif; color:#d8c6a2; }
+  #deal .pk-note p:last-child { margin:0; color:#ffd34d; }
+  #deal .pk-prompt { margin-top:34px; font:600 13px system-ui; letter-spacing:.32em; text-transform:uppercase; color:#e9d5a8; animation:pk-breathe 2.6s ease-in-out infinite; transition:color .3s, text-shadow .3s; }
+  #deal .pk-prompt.pressed { animation:none; opacity:1; color:#ffd34d; text-shadow:0 0 14px rgba(255,211,77,.55); }
+  #deal .tt-buttons { display:flex; flex-direction:column; gap:12px; width:340px; }
+  #deal .tt-btn { display:flex; flex-direction:column; align-items:center; gap:3px; padding:13px 18px; border-radius:10px; cursor:pointer;
+    background:#3a2e26; color:#f3e6d0; border:1px solid #6b5030; box-shadow:0 6px 14px rgba(0,0,0,.45); font:13px/1.35 system-ui; transition:transform .15s, border-color .15s; }
+  #deal .tt-btn b { font:600 20px Georgia, serif; color:#fff1d2; }
+  #deal .tt-btn span { color:#d8c6a2; }
+  #deal .tt-btn.focused { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent), 0 0 22px rgba(255,211,77,.35), 0 6px 14px rgba(0,0,0,.45); transform:translateY(-2px); }
+  #deal .tt-btn.focused b { color:#ffd34d; }
+  #deal.title .dl-hint { margin-top:22px; }
+  #deal .tt-btn { position:relative; overflow:hidden; isolation:isolate; }
+  #deal .tt-btn b, #deal .tt-btn span:not([class]) { position:relative; z-index:1; transition:color .3s; }
+  #deal .tt-btn.pressed b { color:#3a2408; }
+  #deal .tt-btn.pressed span:not([class]) { color:#5a3a12; }
+  #deal .tt-fill { position:absolute; z-index:0; border-radius:50%; pointer-events:none; transform:translate(-50%,-50%) scale(0);
+    background:radial-gradient(circle, #ffe9a8 0%, #f4c955 45%, #d9a334 68%, rgba(217,163,52,0) 71%); }
+  #deal .tt-glint { position:absolute; z-index:0; width:5px; height:5px; border-radius:50%; pointer-events:none; opacity:0; mix-blend-mode:soft-light;
+    background:radial-gradient(circle, #fffaf0 0%, rgba(255,236,250,.8) 40%, rgba(255,236,250,0) 75%); }
+  #deal .tt-ring { position:fixed; z-index:5; border-radius:50%; pointer-events:none; transform:translate(-50%,-50%) scale(0);
+    background:radial-gradient(circle, rgba(255,211,77,0) 58%, rgba(255,211,77,.16) 66%, rgba(255,226,140,.38) 69.5%, rgba(255,211,77,0) 71%); }
+  @keyframes dl-in { from { opacity:0; } } @keyframes dl-out { to { opacity:0; } }
+  #deal .dl-in { position:absolute; left:50%; top:0; width:1000px; height:calc(100vh / var(--s, 1)); transform-origin:50% 0; transform:translateX(-50%) scale(var(--s, 1)); display:flex; flex-direction:column; align-items:center; }
+  #deal .dl-head { text-align:center; margin-top:44px; max-width:760px; min-height:118px; }
+  #deal .dl-gap { flex:1.6 1 0; min-height:24px; }
+  #deal:not(.spread):not(.title) .dl-hint { flex:1 1 0; display:flex; align-items:center; justify-content:center; margin:0; min-height:84px; padding-bottom:30px; box-sizing:border-box; }
+  #deal:not(.spread):not(.title) .dl-hand { flex:none; height:352px; margin-top:0; }
+  #deal.finished .dl-done { flex:1.6 1 0; align-items:flex-start; }
+  #deal.finished .dl-gap { flex:1 1 0; }
+  #deal.finished:not(.spread) .dl-hint { display:none; }
+  #deal .dl-step { font:600 13px system-ui; letter-spacing:.22em; text-transform:uppercase; color:#c9a24a; }
+  #deal h2 { font:600 42px/1.15 Georgia, serif; color:#fff1d2; margin:10px 0 14px; text-shadow:0 2px 10px rgba(0,0,0,.7), 0 0 30px rgba(255,211,77,.12); }
+  #deal .dl-head p { font:16px/1.5 Georgia, serif; color:#cdbb98; margin:0 auto; max-width:640px; }
+  #deal .dl-hand { position:relative; width:100%; height:400px; margin-top:14px; }
+  #deal .dl-c.dl-fly { position:fixed; left:0; top:0; transition:none; z-index:60; pointer-events:none; }
+  #deal .dl-fly-y { transform-origin:0 0; }
+  #deal .dl-fly-turn { transform-origin:50% 50%; }
+  #deal .dl-c { position:absolute; left:calc(50% - 112px); top:10px; transition:transform .35s cubic-bezier(.2,.8,.3,1), opacity .3s; cursor:pointer; }
+  #deal .dl-c .icard { --w:224px; height:372px; font-size:14px; }
+  #deal .dl-c .icard .face > .body { flex:none; max-height:none; overflow:visible; }
+  #deal .dl-c .icard .ic { font-size:54px; }
+  #deal .dl-c .icard .nm { font-size:18px; }
+  #deal .dl-c .icard .fact { font:600 13px system-ui; margin-top:4px; }
+  #deal .dl-c .icard .status { font:13px system-ui; }
+  #deal .dl-c .icard .face .desc { -webkit-line-clamp:unset; line-clamp:unset; display:block; font-size:13.5px; }
+  #deal .dl-c .icard .flav { font-size:12.5px; }
+  #deal .dl-c .icard .open { font-size:12px; text-align:left; padding:0 4px; }
+  #deal .dl-c .icard .open .place-back, #deal .dl-c .icard .open .place-flav { font-size:12px; }
+  #deal .dl-c .icard.squash { transform:perspective(650px) translateY(var(--lift, 0px)) scaleX(0); transition:transform .13s ease-in; }
+  #deal .dl-c .icard .dl-back { display:none; position:absolute; inset:0; z-index:2; padding:20px 16px; box-sizing:border-box; flex-direction:column; justify-content:center; gap:10px; border-radius:inherit; }
+  #deal .dl-c .icard.turned .dl-back { display:flex; }
+  #deal .dl-c .icard.turned > :not(.dl-back):not(.dl-flip) { visibility:hidden; }
+  #deal .dl-c .icard.turned::before { background:repeating-linear-gradient(45deg, rgba(154,122,80,.16) 0 1.5px, transparent 1.5px 9px), repeating-linear-gradient(-45deg, rgba(154,122,80,.16) 0 1.5px, transparent 1.5px 9px), var(--stock-bg); }
+  #deal .dl-c .icard .dl-back .bk-name { font:600 17px Georgia, serif; text-align:center; color:var(--ink-card); }
+  #deal .dl-c .icard .dl-back .bk-text { text-align:left; padding:12px 14px; border-radius:6px; background:rgba(251,244,228,.9); box-shadow:inset 0 0 0 1px rgba(154,122,80,.45); }
+  #deal .dl-c .icard .dl-back .bk-text p { margin:0 0 8px; font:13.5px/1.45 Georgia, serif; color:var(--ink-card); }
+  #deal .dl-c .icard .dl-back .bk-text p:last-child { margin:0; font-style:italic; color:var(--sub); }
+  #deal .dl-c .icard .dl-flip { position:absolute; right:-14px; bottom:-14px; z-index:6; width:42px; height:42px; border-radius:50%; padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 35% 30%, #4a3826, #23170e); color:#ffd34d; border:2px solid #c9a24a; box-shadow:0 4px 10px rgba(0,0,0,.6); transition:transform .15s; }
+  #deal .dl-c .icard .dl-flip:hover { transform:scale(1.08) rotate(-15deg); }
+  #deal .dl-c .icard .dl-flip .fa { font:700 16px/1 system-ui; }
+  #deal .dl-c .icard .dl-flip .fk { font:700 10px/1.1 system-ui; color:#fff2cc; }
+  #deal .dl-c:not(.focused) .dl-flip { display:none; }
+  #deal .dl-head p .dl-tale { display:block; margin:0 auto 8px; max-width:640px; font:italic 19px/1.4 Georgia, serif; color:#f3dfae; }
+  #deal .dl-c.focused .icard { box-shadow:0 0 0 3px var(--accent), 0 0 26px rgba(255,211,77,.5), 0 20px 30px rgba(0,0,0,.6); }
+  #deal .dl-hint { font:14px system-ui; color:#d8c6a2; margin-top:4px; min-height:20px; }
+  #deal .dl-hint b { color:#ffd34d; }
+  #deal .dl-tablerow { position:relative; display:flex; align-items:center; justify-content:center; }
+  #deal .dl-quick { position:absolute; left:calc(100% + 26px); top:50%; transform:translateY(-50%); width:180px; display:flex; flex-direction:column; gap:4px; padding:12px 14px; border-radius:10px; cursor:pointer; text-align:left;
+    background:#3a2e26; color:#f3e6d0; border:1px solid #6b5030; box-shadow:0 6px 14px rgba(0,0,0,.45); font:13px/1.35 system-ui; }
+  #deal .dl-quick:hover { border-color:var(--accent); }
+  #deal .dl-quick b { color:#ffd34d; font-size:14px; }
+  #deal .dl-quick span { color:#d8c6a2; }
+  #deal .dl-quick small { align-self:flex-start; margin-top:2px; padding:1px 6px; border-radius:4px; background:#efe3ca; color:#2c2017; font:600 11px system-ui; }
+  #deal .dl-table { display:flex; gap:22px; margin-top:4px; padding:16px 34px 22px; border-radius:18px; transform:perspective(900px) rotateX(24deg);
+    background:radial-gradient(120% 140% at 50% 0%, #3d5a3a, #22331f); box-shadow:inset 0 0 0 3px #6b4a2c, inset 0 0 30px rgba(0,0,0,.6), 0 18px 30px rgba(0,0,0,.6); }
+  #deal .dl-slot { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:default; }
+  #deal .dl-slot:has(.icard) { cursor:pointer; }
+  #deal .dl-label { font:600 11px system-ui; letter-spacing:.14em; text-transform:uppercase; color:#cfe0c4; }
+  #deal .dl-slot.next .dl-label { color:#ffd34d; }
+  #deal .dl-well { position:relative; width:96px; height:149px; border-radius:10px; border:2px dashed rgba(220,235,210,.35); box-sizing:border-box; }
+  #deal .dl-halo { position:absolute; inset:-2px; border-radius:12px; pointer-events:none; z-index:-1;
+    box-shadow:0 0 0 1.5px rgba(255,222,130,.85), 0 0 18px 4px rgba(244,201,85,.45), inset 0 0 14px rgba(255,226,140,.35); }
+  #deal .dl-sheen { position:absolute; inset:-2px; border-radius:10px; overflow:hidden; pointer-events:none; z-index:2; }
+  #deal .dl-sheen i { position:absolute; top:-20%; bottom:-20%; left:0; width:55%; transform:translateX(-120%) skewX(-18deg);
+    mix-blend-mode:soft-light; background:linear-gradient(90deg, rgba(255,240,200,0), rgba(255,236,170,.75) 45%, rgba(255,250,235,.9) 50%, rgba(255,236,170,.75) 55%, rgba(255,240,200,0)); }
+  #deal .dl-slot.next .dl-well { border-color:rgba(255,211,77,.7); }
+  #deal .dl-well .icard { --w:96px; margin:-2px; font-size:11px; }
+  #deal .dl-well .icard .ic { font-size:30px; }
+  #deal .dl-well .icard .nm { font-size:10.5px; width:100%; letter-spacing:0; }
+  #deal .dl-well .icard .desc { font-size:10.5px; -webkit-line-clamp:4; line-clamp:4; margin-top:3px; }
+  #deal .dl-done .menu-btn { position:relative; overflow:hidden; isolation:isolate; transition:color .3s; }
+  #deal .dl-done .tt-fill, #deal .dl-done .tt-glint { z-index:-1; }
+  #deal .dl-done .menu-btn.pressed { color:#3a2408; }
+  #deal .dl-done { display:none; gap:14px; margin-top:26px; }
+  #deal.finished .dl-done { display:flex; }
+  #deal.finished .dl-hand, #deal.finished .dl-hint { display:none; }
+  #deal.finished .dl-table { transform:none; margin-top:0; transition:transform .5s, margin .5s; }
+  #deal.finished .dl-well { width:150px; height:233px; }
+  #deal.finished .dl-well .icard { --w:150px; font-size:13px; }
+  #deal.finished .dl-well .icard .ic { font-size:44px; }
+  #deal.finished .dl-well .icard .nm { font-size:15px; }
+  #deal.finished .dl-well .icard .desc { font-size:12.5px; }
+  #deal.finished .dl-well .icard:hover { --lift:-8px; box-shadow:0 0 0 2px var(--accent), 0 14px 20px rgba(0,0,0,.55); }
+  #deal.finished .dl-quick { display:none; }
+  #deal .dl-done small { opacity:.7; margin-left:6px; font-size:12px; }
+  #deal.spread .dl-head { min-height:0; margin-bottom:10px; }
+  #deal.spread .dl-hint { margin-top:30px; }
+  #deal.spread .dl-hand { margin-top:18px; }
+  #deal.spread:has(.dl-hand > .dl-c:only-child) .dl-hint { margin-top:46px; }
+  #deal.spread .dl-hand:has(> .dl-c:only-child) { margin-top:52px; }
+  #deal.spread .wl-day { width:760px; margin:4px 0 6px; }
+  #deal.spread .wl-keys { margin-top:16px; font-size:13px; }
+  /* What the game is about: four points to read, in a row, under the title; the one card to play below them. */
+  #deal .ab-pillars { list-style:none; display:flex; gap:18px; width:900px; margin:6px 0 4px; padding:14px 0; border-top:1px solid rgba(201,162,74,.35); border-bottom:1px solid rgba(201,162,74,.35); }
+  #deal .ab-pillars li { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px; }
+  #deal .ab-ic { width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:27px; background:radial-gradient(circle at 35% 30%, #4a3826, #23170e); border:2px solid #c9a24a; }
+  #deal .ab-pillars b { font:600 16px Georgia, serif; color:#fff1d2; }
+  #deal .ab-pillars li > span:last-child { font:13.5px/1.4 Georgia, serif; color:#d8c6a2; }
 </style>
 </head>
-<body>
+<body class="starting">
 <div id="app">
   <div id="stage">
     <button id="sidetab" title="Fold the side panel away, or open it"></button>

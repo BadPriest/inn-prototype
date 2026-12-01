@@ -7,6 +7,9 @@ node_modules/
 # The game plays the smaller copies in assets/sounds/gramophone and assets/sounds/bgm
 assets/sounds/music/
 
+# The sources of treated sound files (the add-sound skill's prepare-sound.mjs keeps them here)
+assets/sounds/originals/
+
 # Never commit or deploy account recovery codes
 *recovery-codes*
 

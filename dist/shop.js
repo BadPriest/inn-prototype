@@ -78,7 +78,7 @@ export function carterArrives(g, pieces = g.onOrder.length) {
     const list = came.map((id) => nameOf(id).toLowerCase()).join(", ");
     const gear = came.filter((id) => pieceById(id)?.type === "gear");
     g.newGear.push(...gear);
-    const place = came.some((id) => !isUpgrade(id) && !gear.includes(id)) ? " Place it from the desk: Arrange the kitchen." : gear.length ? " Set it on a stove from the stove's Manage stove tab." : "";
+    const place = came.some((id) => !isUpgrade(id) && !gear.includes(id)) ? " Place it with G, or from the desk: Arrange the Inn." : gear.length ? " Set it on a stove from the stove's Manage stove tab." : "";
     g.say(`🛻 The carter's been: ${list}.${place}`);
 }
 export function sellBack(g, id, paid) {

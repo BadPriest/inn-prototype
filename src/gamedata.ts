@@ -99,7 +99,6 @@ export interface EquipmentPiece {
   name: string;
   icon: string;
   type: EquipmentType;
-  label?: string;
   shape?: string[];
   shopTab: "stoves" | "hearth" | "cookware" | "drinks" | "storage" | "serving" | "taproom";
   seat?: "table" | "chair" | "stool" | "bench";
@@ -157,7 +156,7 @@ export interface LocationData {
   streetSound: "streetTown" | "streetCountry";
   suppliers: ({ id: string } & SupplierFields)[];
   history?: { yearsAgo: number; lines: string[] }[];
-  text: { cardChips: string[]; card: string; back?: string };
+  text: { at?: string; cardChips: string[]; card: string; back?: string };
 }
 export interface LocationsData { locations: LocationData[] }
 

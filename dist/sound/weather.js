@@ -7,7 +7,8 @@
 //   wind      by how wild it is (rain or snow intensity, or a breeze on grey days): faint inside, full at the door
 //   snow      no rain layers: the wind carries it, and the street goes quiet
 //   thunder   on the Thunder event (storm band): close or nearby
-// Layers start when they're needed and stop after a while silent.
+// Layers start when they're needed and stop after a while silent. Indoors the storm layers come up slowly,
+// under the steady rain, so a storm breaking never jumps in.
 import { WEATHER_SOUND as W } from "../data.js";
 import { dist } from "../world.js";
 import { moveVoice, play, setLevel, stop } from "./engine.js";
@@ -50,8 +51,9 @@ function drive(key, level, at, seconds, realDt, id = key) {
     if (!l.voice)
         return;
     moveVoice(l.voice, at);
+    const rise = at === null && level > l.level ? W.stormRiseSeconds[key] ?? seconds : seconds;
     if (Math.abs(level - l.level) > 0.005) {
-        setLevel(l.voice, level, seconds);
+        setLevel(l.voice, level, rise);
         l.level = level;
     }
     l.silentFor = level <= 0.001 ? l.silentFor + realDt : 0;

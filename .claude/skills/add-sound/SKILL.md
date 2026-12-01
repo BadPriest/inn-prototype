@@ -18,13 +18,29 @@ For each file, settle:
 
 ## 2. Convert and file it
 
-Use the bundled script. It converts to opus with the settings the existing files use and reports length, silence at the ends, level, and what the file adds to `standalone.html`:
+Use the bundled script, for every file. It converts to opus with the settings the existing files use, gives the file the standard treatment, keeps the source, and reports length, silence at the ends, level, and what the file adds to `standalone.html`:
 
 ```bash
-node .claude/skills/add-sound/scripts/prepare-sound.mjs "<input>" assets/sounds/<folder>/<name>.opus --kind <kind>
+node .claude/skills/add-sound/scripts/prepare-sound.mjs "<input>" assets/sounds/<folder>/<name>.opus --kind <kind> [--soft] [--lowpass Hz] [--variants N]
 ```
 
 ffmpeg is installed via winget. The script finds it even when a shell's PATH doesn't have it yet.
+
+### The standard treatment
+
+Every file gets the same treatment, so the game never needs a per-sound fix, and Bruno's files can come straight from the generator:
+
+- **Level.** The file is set so its audible part sits at the engine's target loudness (`SOUND_TUNING.targetLoudness`), with its peak at most -1 dB. The `volume` in `SOUNDS` is then the mix level and nothing else. A very quiet source (a soft bell) no longer runs into the engine's limit on how far it evens a file out (×6). A sharp sound (a card flick) is held by its peak: the script says how far under the target, and the engine makes up the rest. Not for records or background music, which the engine and the gramophone handle.
+- **Cues and effects** (`cue`, `sfx`): silence before the sound is cut, so it lands on time with no `trim` flag. A 5 ms fade in against clicks, and a fade to silence over the last 300 ms (at most a quarter of the sound), so nothing stops dead.
+- **Loops, records, music**: no fades. A loop's seam and a song's start are handled where they play.
+- **Options**, when Bruno asks for a sound to be softer or more varied:
+  - `--soft`: a 30 ms swell instead of a strike. For things heard often and close up: hovers, ticks.
+  - `--attack ms`: a longer rise, for a sound that should arrive rather than start (cards dealt: 120).
+  - `--lowpass Hz`: takes the edge off a knocking or bright sound. Hovers use 2400 (a bump) and 6500 (a shimmer).
+  - `--variants N` (the default choice for menus and cards: the game should never quite repeat itself; in-game sounds wait until Bruno says): the source plus N-1 versions made from it, named `-2`, `-3` and so on, each a little lower or higher, darker or thinner. Use 3–4 for anything that repeats in quick succession (cards dealt, footsteps without enough takes). The engine takes turns between them and varies pitch on top.
+- **One format: .opus.** Every file the game plays is .opus. **The source is kept** in `assets/sounds/originals/<folder>/` under its own name, as .opus too: an opus source is moved there when it sits in `assets/` (copied otherwise); a wav, mp3 or other source is kept as a 256 kbps opus, which loses nothing audible. A cut made from a source (a slice of a longer file) is made the same way. That folder is gitignored and left out of the build. To treat a file again (other options), run the script on the game's file in place: it reads the kept source, never the treated copy.
+
+Bruno drops new files anywhere in `assets/sounds/` (often its root). Run the script on each; it leaves the root empty again.
 
 Every sound lives in a folder named for what plays it, which mostly matches the `src/sound/` module that drives it. Nothing sits loose in `assets/sounds/`.
 
@@ -41,6 +57,7 @@ Every sound lives in a folder named for what plays it, which mostly matches the 
 | Background music: tracks for the rotation, a couple of minutes or more | `bgm` | `bgm/` | `sound/bgm.ts` |
 | A jingle: a short piece of music for one moment (turning in) | `bgm` | `jingles/` | an event in `sound.ts` |
 | Parked: not used, not packed into `standalone.html` | | `questionable/` | |
+| Sources of the treated files (the script puts them here) | | `originals/` | |
 
 If a new sound fits none of these, make a folder for it the same way (named for what plays it) and add a row here.
 
@@ -51,9 +68,9 @@ For **records** and **background music**, keep the song's title in the file name
 The script's last line is a ready-made `files` entry to paste.
 
 Act on the script's warnings. For a variant, compare with a sibling first (`--info` on one of the existing files): if they share the quirk, such as a short silent start, the entry already deals with it, so leave it. Flags like `trim` apply to the whole entry, never to one file. Also say if the variant is much longer or shorter than its siblings.
-- **Silence at the start** of a cue or effect: give it `trim: true`, which drops it at load, so it lands when asked. Footsteps use `slice` instead.
+- **Silence at the start** of a cue or effect: the treatment cuts it. Footsteps use `slice` instead (several hits in one file).
 - **Silence at either end of a loop**: it will gap every time it repeats. Tell Bruno; trimming a loop by hand risks a click at the seam, so a cleaner file is usually better.
-- **Touches 0 dB**: may be clipped in the source. Mention it; the engine evens out loudness, so it won't be too loud, but distortion stays.
+- **Touches 0 dB** in the source: it may be clipped. Mention it; the level is set anyway, but distortion stays.
 - **Size**: every file is packed into `standalone.html` (base64, 4/3 of the file). Effects are small. Music adds about 0.7–1.4 MB per track; mention the total if a batch adds more than a few MB.
 
 ## 3. The SOUNDS entry (`src/data.ts`)
@@ -66,12 +83,12 @@ coinsSilver: { bus: "cue", files: [SND + "cues/sfx-coins-silver.opus"], volume: 
 
 - **key**: camelCase, named for the moment, not the file (`coinsTip`, `rainSoftIn`).
 - **bus**: `"cue"` for the game telling you something; `"music"` for records, background music and the gramophone's own sounds; leave it out for atmosphere. This picks which pause-screen volume slider controls it, so get it right. For a real-world noise that also carries news (the door bell when someone comes in, a slam when a guest storms out), ask: would a player with Cues at 0 miss information? If yes, it's a cue, like the bell. Say which you chose.
-- **volume**: the engine already evens every file to the same loudness (`SOUND_TUNING.targetLoudness`), so this is the *mix level* relative to other sounds, not a fix for a quiet file. Rough ranges in use: cues 0.45–0.6, foley 0.6–0.8, ambience loops 0.2–0.55, records 0.2, background music 0.15. Start from the nearest similar sound. An accent on a familiar sound (a slam against the ordinary close) sits about 0.1–0.2 above its sibling. Name your guess in the hand-over so Bruno checks it by ear.
+- **volume**: the treatment (and the engine after it) brings every file to the same loudness, so this is the *mix level* relative to other sounds, never a fix for a quiet or loud file. Rough ranges in use: hovers and setting ticks 0.2–0.35, cues 0.45–0.6, foley 0.6–0.8, ambience loops 0.2–0.55, records 0.2, background music 0.15. Start from the nearest similar sound. An accent on a familiar sound (a slam against the ordinary close) sits about 0.1–0.2 above its sibling. Name your guess in the hand-over so Bruno checks it by ear.
 - **pitch**: random variation per play. Cues and chords 0.01–0.05 (they must stay in tune); foley 0.05–0.07; music 0.
 - **flags**:
   - `loop` for ambiences.
   - `heardEverywhere` when it isn't placed in the room: cues the player must hear anywhere, thunder, background music.
-  - `trim` for cues and effects that must land on time.
+  - `trim`: only for files that didn't go through the treatment (older files); treated ones have no silence to cut.
   - `slice` for a file holding several separate hits (footsteps).
   - `room` to tie a loop to a room.
   - `tone: "gramophone"` for records only.

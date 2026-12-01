@@ -26,11 +26,14 @@ A second check: **would a playtester notice it on a top-down map of circles?** I
 - **One listener.** `src/sound.ts` listens to game events and calls `soundscape()` every frame. Systems never call sound directly.
 - **Data, not code.** Which files, how loud, how much pitch variation: `SOUNDS` in `src/data.ts`. Behaviour tuning: `SOUND_TUNING`, `FIRE`, `CROWD`, `DOOR_TUNING`, `GRAMOPHONE`, `GRAMOPHONE_TONE`.
 - **The engine** (`src/sound/engine.ts`) loads files, evens out their loudness, slices footstep files into single steps, and places sounds: distance, pan, and muffling through walls (next room at 0.35, two rooms away silent).
-- **Organic repetition.** Every sound varies a little in pitch and volume. Loops start at a random point, so two pots never play in step.
+- **One treatment for every file (Decided, Dec 1, 2026).** Each new file goes through the add-sound skill's `prepare-sound.mjs`. It sets the level to the engine's target loudness (peak at most -1 dB), so a file's `volume` is its mix level alone. For cues and effects it also cuts the silence before the sound, fades in over 5 ms (30 ms with `--soft`) and fades the last 300 ms to silence. It can low-pass a sound (`--lowpass`) and make variants (`--variants`). The source is kept in `assets/sounds/originals/` (not packed, not committed). Every sound file is .opus, sources included (a wav or mp3 source is kept as a 256 kbps opus); the song originals in `music/` are the exception and stay as they came. Files made before this are not re-treated; any of them can be, in place.
+- **Organic repetition.** Every sound varies a little in pitch and volume. Loops start at a random point, so two pots never play in step. **Decided (Dec 1, 2026):** the game should feel lilting and organic, never quite robotic, so nearly every sound gets variants as well, and never repeats exactly. Menus and cards now; in-game sounds later. Whether variants are files or made in code (less to pack) is open.
+- **Loading in order (Decided, Dec 1, 2026).** Files start downloading at page load, before the first click: one background track chosen at random, then the title and setup sounds (`SETUP_SOUNDS` in `src/data.ts`), then everything else. They're decoded in the same order once the first click switches sound on, so the title has music within a couple of seconds. The inn's own sounds (fire, crowd, weather, street) only play once the inn is on screen.
 - **Pause silences everything** (the audio context is suspended). **M** mutes.
 - **Files by what plays them (Decided, Nov 18).** `assets/sounds/` has a folder per source: `cues/`, `menus/`, `weather/`, `ambience/` (crowd, street), `fire/`, `cooking/`, `foley/` (door, bell, pouring, footsteps), `gramophone/` (records and its own noises), `bgm/`, `jingles/` (short pieces for a moment, like turning in); `questionable/` is parked. Original songs are in `music/` (not committed, not packed).
 - **Three volume groups (Decided, in place).** Every sound is a cue (the game telling you something), atmosphere, or music (`SoundDef.bus`). The pause screen sets **Cues** and **Atmosphere** volume (off to 100%) and switches **Music** off, kept in the browser. Cues: the bell, order taps, paper, confirm, serve outcomes, delight, and the synthesised placeholders. Music: the records and every gramophone sound. Everything else is atmosphere.
 - **Files stay clean.** Effects such as the gramophone's tone are applied live, so a file can be swapped or reused without re-exporting.
+- **How sounds are made** (which tool, prompt shapes, the prompt behind each file): [audio-production.md](audio-production.md).
 - **Synthesised placeholders** cover cues that don't have a file yet (a guest leaving early, a resolution moment). They're marked as placeholders in `sound.ts`.
 
 ## What's in (build 69)
@@ -47,13 +50,13 @@ A second check: **would a playtester notice it on a top-down map of circles?** I
 | Footsteps | One step per stride for the keeper and guests, at most 3 guest steps at once | `sound/footsteps.ts` |
 | Crowd | Taproom murmur in four levels by headcount (1, 6, 15, 27), crossfading once the count holds | `sound/crowd.ts`, `CROWD` |
 | Fire | Catches small, roars, settles; dies to embers when put out | `sound/fire.ts`, `FIRE` |
-| Weather | Rain indoors, through the open door, and at the windows, mixed by intensity; wind; thunder; street noise | `sound/weather.ts` |
+| Weather | Rain indoors, through the open door, and at the windows, mixed by intensity; wind; thunder; street noise. Indoors the storm rain and strong wind come up slowly (8 s and 6 s, `WEATHER_SOUND.stormRiseSeconds`) under the steady rain, so a storm breaking eases in (**Decided** Dec 1, 2026) | `sound/weather.ts` |
 | Gramophone | Records through a horn and turntable effect; the spring runs a few minutes and sags the record when it gives out; wound again, it carries on where it stopped | `sound/gramophone.ts` (#9, in review) |
 | Menu sounds | The desk, its papers and books, ticks and page turns in the in-world menus, the pause latch (see Menu sounds) | `sound.ts` `menuSound` |
 | Turning in | *The Last Candle*, a short jingle as the keeper goes to bed; the atmosphere and music fade out fast first, and the room stays quiet until morning | `sound.ts` (`TurnedIn`), `hushAtmosphere` in `sound/engine.ts` |
 | First light | A cue each morning as the keeper wakes (`firstLight`, 6 s, `cues/`): the room is hushed while it plays (`SOUND_TUNING.firstLightSeconds`, 5 s), then fades back in over `wakeSeconds`. Mixed quieter than the service cues, which have to cut through a crowd, and a little above *The Last Candle*, its bookend (**Decided** Nov 20, 2026) | `sound.ts` (`DayStarted`), `dawn` in `sound/engine.ts` |
 | Level up | A cue with the golden wave (`levelUp`, 3 s, `cues/`), as loud as the Delight chord | `sound.ts` (`LevelUp`) |
-| Background music | A clean track after 90 s without music; the gramophone fades it out | `sound/bgm.ts` |
+| Background music | A clean track as a game opens, then after 90 s without music; the gramophone fades it out. Nothing else fades in at the start: effects play at their own level, and only the weather and street loops come up gently (**Decided** Nov 27, 2026). On Continue the atmosphere fades in over 3 s (`SOUND_TUNING.enterSeconds`), and a new game's first light does the same for the setup (**Decided** Dec 1, 2026) | `sound/bgm.ts` |
 
 ## The gramophone
 
@@ -84,7 +87,7 @@ Crackle is a separate looped file, so it doesn't pass through the effect and can
 
 ### Background music (Decided, Nov 18)
 
-When there's been no music for `BGM.quietSeconds` (90, real seconds, not counting pause), a background track plays: clean (no horn), heard the same everywhere, on the music bus, fading in over 6 s and fading away over its last 8 s (`BGM.fadeInMs`, `endFadeMs`). When it ends the quiet is counted again before the next, never the same track twice running. Winding the gramophone fades it out over 4 s. Tracks: `BGM.tracks` and their `SOUNDS` entries (`bgmDawn` → `assets/sounds/bgm/dawn-in-the-vale.opus`: files named for the song, like the records; originals in `assets/sounds/music/bgm/`). Six so far, 2–3 min each: *Dawn in the Vale*, *A Day of Gentle Rain*, *A Rather Busy Morning*, *Beyond the Green Hills*, *The Long Road Ahead*, *Where the River Bends*. Code: `sound/bgm.ts`.
+When there's been no music for `BGM.quietSeconds` (90, real seconds, not counting pause), a background track plays: clean (no horn), heard the same everywhere, on the music bus, fading in over 6 s and fading away over its last 8 s (`BGM.fadeInMs`, `endFadeMs`). When it ends the quiet is counted again before the next, never the same track twice running. Winding the gramophone fades it out over 4 s. **Decided** Nov 30, 2026: on the title screen and through the new-game setup, the quiet is only 1.5 s (`BGM.menuQuietSeconds`), so a track starts straight away and another follows when it ends. When the day starts it fades out over 4 s (`BGM.dawnHushMs`) under first light. Continue goes straight into the inn without starting a new day, so the track carries on into play. Tracks: `BGM.tracks` and their `SOUNDS` entries (`bgmDawn` → `assets/sounds/bgm/dawn-in-the-vale.opus`: files named for the song, like the records; originals in `assets/sounds/music/bgm/`). Six so far, 2–3 min each: *Dawn in the Vale*, *A Day of Gentle Rain*, *A Rather Busy Morning*, *Beyond the Green Hills*, *The Long Road Ahead*, *Where the River Bends*. Code: `sound/bgm.ts`.
 
 ## Menu sounds (Decided, Nov 19)
 
@@ -110,6 +113,34 @@ The desk and the in-world menus sound like paper, pens and wood. The pause scree
 **Rule (Decided, Nov 19):** the pen tick confirms in-world actions (paper, signing, the keeper's own doing); the piano (`confirm`) confirms what isn't in the world. Today the piano plays for where to start and which inn, and for **finishing arranging the kitchen**, a build mode. It used to play on every piece set down.
 
 Not covered: the pause screen's own tabs. Sound stops while paused, so a page turn there wouldn't be heard. Steeping tea has no tick, as the pour already sounds. `sfx-coins-clinking` and `sfx-house-prices` came in with each other's names and were swapped.
+
+### Card hands (trial, Nov 27)
+
+The dealt card screens (the new game's deal, what the game is about, the basics) have their own sounds, in `assets/sounds/cards/`, cues, played on `MenuSound` events from `ui/deal.ts`. Direction and the cues still to make: [design-sfx-generic-cards.md](../design-sfx-generic-cards.md) (inn#125).
+
+| File | Key | Plays when |
+| --- | --- | --- |
+| `sfx-single-card-drawn`, `-2`, `-3`, `-4` | `cardDealt` | Each card of a hand as it flies in (Dec 1, 2026: replaced `sfx-single-card-dealt`, which was too abrupt; treated with `--variants 4 --soft`; the variants are a little lower and darker, higher and thinner, and a touch lower with the mids dipped; the engine takes turns and varies pitch ±6%), one after another (`FLY.stagger`, 110 ms apart); its contact, about 0.3 s in, lands as the card settles. Each step of the new game, taking a card back (the hand is dealt again), a spread opening. Not while the default start plays itself through |
+| `cue-soft-plucking-question-1` | `cardsAsk` | The deal's hands only, once the hand is fully formed (`FLY.formed`, 0.3 s after the last card lands): the hand asks you to choose |
+| `cue-soft-plucking-question-2` | `cardChosen` | The answer to that question: as you play a card from a hand that asked. Not during the default start, which asks nothing |
+| `sfx-card-hover`, `-2`, `-3`, `-4` | `cardHover` | A card in a hand gets the focus, by pointer or arrow keys (the deal and the spreads); four variants (`--variants 4`), taken in turn. Cut from `sfx-single-card-drawn`, 0.10–0.23 s: its soft start |
+| `sfx-card-being-played-2` | `cardSetDown` | The played card sliding onto the table: it starts 310 ms before the card lands, so its contact lands with it (`SET_DOWN` in `src/ui/deal.ts`). Also during the default start |
+| `cue-card-applied-bell-2` | `cardLanded` | ...and as that card lands in its slot on the table, with the gold shine. Not during the default start |
+| `sfx-card-woosh-1` | `cardPlayed` | A card played from a hand (the deal, the spreads), as it flies up; pitch varies a little (±3%). The file is faded in over 160 ms and out from 0.45 s (original parked as `questionable/sfx-card-woosh-1-unfaded.opus`) |
+
+**Decided (Dec 1, 2026):** the pluck and the bowed note answer the question: they play wherever a hand asks one (today, only the deal's hands), never with a hand that doesn't.
+
+Taking a card back off the table plays `cardRemoved` (`cards/sfx-card-removed-1`, `-2`, taking turns), as the card lifts off (Dec 1, 2026; it replaced the page turn). Going back from the first hand to the title still turns a page. No sound on lift, and no piano confirm anywhere in these screens (the title's buttons, Open the inn): taken out while the card sounds are reworked; the hover whooshes (`sfx-air-woosh-1`, `-2`) are parked in `questionable/`. A shuffle for the whole hand (`sfx-card-shuffling-1`) was tried and dropped: too thick for five cards; parked in `questionable/`.
+
+**New game (Dec 1, 2026).** Pressing New game plays a warm guitar chord (`newGameChord`, MenuSound `newGame`); the intro's card is dealt shortly after (`newGameDealAfterMs`). The latch was taken off this button (Dec 1): it belongs to Open the inn. Both files are in `menus/`.
+
+**Options (Dec 1, 2026).** Every button pressed and every slider step in Options (and the pause screen) plays a soft castanet (`menuSetting`, volume 0.18), at most every 70 ms while a slider is dragged (`SOUND_TUNING.settingTickMs`). On the sound sliders it plays at the level just set.
+
+**Press any key (Dec 1, 2026).** The page opens on the game's name and "Press any key". That press lets the browser play sound; the screen then waits for the setup sounds to decode (up to `SOUND_TUNING.pressAnyKeyWaitMs`, 1.5 s) and fades into the title, so the title's hovers and the music are heard from the start. After a save is reset (New game with a save, or Start over; the page reloads), the page opens straight on the title instead, so its sounds wait for the first key or click there.
+
+**Open the inn (Dec 1, 2026)** has the wave of gold too, with a wooden latch (`newGameLatch`) and the chord 320 ms later, as the latch clacks open (MenuSound `openInn`, `SOUND_TUNING.newGameChordAfterMs`), then into the inn.
+
+**Buttons on hover (Dec 1, 2026).** Every title button, the two buttons under the finished hand (Open the inn, Take a card back) and every row and button in Options (and the pause screen, which is the same screen) play a percussive bump when pointed at or reached with the arrow keys (`menuHover`). New game and Open the inn also ring a bell shimmer with it (`menuHoverSpecial`, the title button's `hover` in `TitleButton`). Both files are softened: they swell in instead of striking (28 ms for the bump, 90 ms for the shimmer) and are low-passed (2.4 kHz, 6.5 kHz). The shimmer is very quiet in its source, so its file carries +15.6 dB and its `volume` is low (0.05). The unsoftened originals are parked in `questionable/`. Both are in `menus/` and load with the setup sounds; like every sound, they are silent until the first key press or click (inn#127).
 
 ### Turning in (Decided, Nov 19)
 

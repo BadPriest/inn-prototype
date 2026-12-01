@@ -6,6 +6,26 @@ From build 92 on, every build that changes the game gets an entry here, with the
 
 ---
 
+## Build 134 · Dec 2, 2026 · deployed
+
+### Added
+- **A note before the title.** The game opens on its name, a short note from the designer, and "Press any key". That first press switches sound on, so the title has its music and sounds from the start. After a save is reset, the page opens straight on the title.
+- **A title screen.** Continue, New game, Options. Nothing is highlighted until you point at a button or press a key. Every button makes a soft bump on hover; New game adds a bell shimmer. Pressing New game plays a warm chord while a wave of gold spreads from where you clicked, the rest fades, and the game moves on.
+- **What the game is about, then the setup dealt as cards.** A short page on the four parts of the game, then one card to play: Set up your inn. You're dealt a hand for each choice: where the inn stands, which inn, which season you open in (picked now, no longer random), and whether you want a guided first day. A played card flies up to its slot on a table, landing with a tap, a bell, a gold halo and a sheen. Backspace, or a click on the table, takes a card back; Esc on the first hand goes back to the title; ⚡ Default start (1) plays the usual choices for you.
+- **Cards turn over.** In the setup, F (R3), a right-click or the ↻ tab turns the focused card over. Locations and inns have their longer text on the back, which leaves the fronts clearer.
+- **The hand you played, in a line.** When the setup's done, a line sums it up ("A cold spring morning in the town centre, and the small tavern opens its doors…"), over the four cards on the table. Open the inn plays a wooden latch and the chord, with the same wave of gold; the inn only appears once you're in.
+- **The basics as cards.** Straight after the setup ("Here you go: the inn is yours"), or when the tutorial's done ("Well done, keeper!"): a day in outline and four cards on how it works, to keep.
+- **Sounds for the cards.** Each card makes a soft sound as it's dealt into the hand, and a quieter rustle as you move between cards; the hand asks its question with a pluck; the card you play answers with another, and a soft whoosh as it flies. Taking a card back has its own sound. Options and the pause screen tick with a soft castanet as you change a setting. Most of these have several takes, so they never quite repeat.
+- **Placing hardware has its own key.** G (L3) from anywhere picks up what's waiting to be placed, with a choice when there are several kinds. The view pans when you near the room's edge, and the right stick zooms. The desk card is now Arrange the Inn.
+- **A heater in hand shows its reach**: how far its warmth carries at full strength.
+
+### Changed
+- **Hardware shows its whole name on the map** ("Garnishes", "Pot-belly stove"), wrapped to fit.
+- **The desk takes two tiles,** under the bedroom window.
+- **Music from the first moment.** In the menus, background music starts after a 1.5-second quiet, not 90 seconds, and fades in. No global fade-in when the page opens; on Continue, the inn's own sounds fade in over 3 seconds.
+- **Storms ease in.** Heavy rain and strong wind indoors rise over 8 and 6 seconds instead of starting at full.
+- **Sound files load in order:** the setup sounds first, then one background track, then the rest.
+
 ## Build 133 · Nov 27, 2026 · deployed
 
 ### Added

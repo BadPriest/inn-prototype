@@ -1,6 +1,6 @@
 # Travelling Inn prototype: where we are
 
-Updated Nov 27, 2026 · build 133 (deployed) · https://inn-prototype.vercel.app
+Updated Dec 2, 2026 · build 134 (deployed) · https://inn-prototype.vercel.app
 
 History by build: [../CHANGELOG.md](../CHANGELOG.md). What the prototype is and how to play: [../README.md](../README.md).
 
@@ -25,6 +25,17 @@ Tasks live on the Kanzo board, project **inn** (`inn#N` below), with what was do
 - #9 gramophone: horn and turntable tone; winding has a progress bar; the spring runs ~4 min (short for testing) and sags the record when it gives out (per [specs/sound.md](specs/sound.md))
 - sound settings: Cues and Atmosphere volume, Music on/off (pause screen)
 - #34 tea: boil the kettle for 2–4 cups; guests ask for a leaf or bean by name
+
+## Built and deployed (Dec 2, build 134; from [the onboarding session](design-session-new-game-onboarding-experience-nov-27.md))
+
+- #119 the new game dealt as cards: where, which inn, which season (new: picked, no longer random), the tutorial; played cards fly to a table below; Backspace or a click on the table takes one back; the summary ends with Open the inn; in review
+- #120 hardware shows its whole name on the map ("Garnishes", "Pot-belly stove"), wrapped to fit; in review
+- #121 placing: G (L3) from anywhere, a choice when several kinds wait, the view pans at the map's edges, the right stick zooms; the desk card is now Arrange the Inn; in review
+- #122 a heater in hand shows how far its warmth reaches; in review
+- #123 onboarding findings: a title screen (Continue, New game, Options); what the game is about before the deal; the basics as cards at the end ("Here you go", or "Well done" after the tutorial); a two-tile desk under the window; crisp cards; music from the first moment, no global fade-in; in review
+- #126–#128 title and setup sounds (hovers, the chord, the latch on Open the inn, card sounds, the castanet in Options), "press any key" with Bruno's note (reset lands on the title), a gold shine as a card lands; in review
+- #129 one treatment for every sound file (level, fades, variants, sources kept in assets/sounds/originals, all .opus); in review
+- #130 setup cards turn over (F), the finished hand in a line, "Set up your inn"; in review
 
 ## Built and deployed (Nov 27, builds 132–133)
 

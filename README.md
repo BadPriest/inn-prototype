@@ -16,7 +16,7 @@ Design decisions live in [docs/design-session-journal.md](docs/design-session-jo
 
 ## How to play
 
-1. **Morning.** You wake in your room at 6:00. A new game offers a **tutorial**: a guided first day, one step at a time, each paying a little coin. The newspaper on the desk has the forecast and the town's news. The wardrobe changes the keeper's coat. At the **desk** ("manage your business") you set the **bill of fare** (what's on the menu today), order **supplies**, buy equipment, learn recipes in **Skills**, and arrange the kitchen. Until you've put up a bill of fare once, it's on a default (ale and cider), and an arrow points to the desk.
+1. **Morning.** You wake in your room at 6:00. A new game offers a **tutorial**: a guided first day, one step at a time, each paying a little coin. The newspaper on the desk has the forecast and the town's news. The wardrobe changes the keeper's coat. At the **desk** ("manage your business") you set the **bill of fare** (what's on the menu today), order **supplies**, buy equipment, learn recipes in **Skills**, and arrange the inn. Until you've put up a bill of fare once, it's on a default (ale and cider), and an arrow points to the desk.
 2. **Open up.** Light the fire, set out snacks if you like, and open the **front door**. The card under the status card shows the next thing to do (the "Today" checklist on the side lists them all).
 3. **Take orders.** Guests sit at tables, on the benches, or at the counter, and order from your bill of fare. Each order becomes a **ticket** along the top of the screen. A matching numbered plaque floats over the guest. Its ring fills as their patience runs down.
 4. **Cook and pour.** Cook at the stoves, ovens and prep table, and choose ingredients as you go. Pour ale and cider at the barrels. Make coffee by the pot and tea by the kettle (or the urn). Some dishes are single servings made for one guest; stew, porridge, roasts and bread come by the pot or batch; pies go to the pie safe and are sliced to order. Finished dishes wait where they were made until you pick them up.
@@ -42,6 +42,8 @@ Controls are listed in-game: press **H** (or the touchpad on a controller). A PS
 | J · K · O · P · H | journal · calendar · today's list in the log · pause and settings · all the keys |
 
 ## What's in
+
+**Starting.** The game opens on a short note and "Press any key", then a title screen (Continue, New game, Options). A new game says what the game is about, then deals the setup as cards: where the inn stands, which inn, the season you open in, and whether you'd like a guided first day. Each card you play flies to a table; take one back with Backspace or a click; F turns a card over to read its back. A line sums up the hand before you open the inn, and the basics follow as cards to keep.
 
 **Your day.** One time of day drives everything. The game has four calendar seasons of 28 days, weekdays and years. At the start you pick where the inn stands (town centre, dockside, mountainside, crossroads or hill country), which reshapes the year, its climate (rain, storms, snow and temperature by calendar season) and who passes by. Rain drives passers-by indoors; a storm or heavy snow thins the street. The room has its own temperature: the outside, barely softened by the old, leaky building, plus the fire, any lit heaters and the crowd, settling over the best part of an hour. The colder it is out, the less far the fire's own heat carries (on a freezing day, about 60% as far), so the tables nearest the hearth matter more; the tiles by the front door are colder still, and flare to the outside temperature as it opens. Open the windows to air the room: the warmth goes out and the draught cools it, which is how you cool down a hot day (and lose your heat in winter). The temperature moves through the day in six steps, from freezing to hot (an upright blue-to-red thermometer on the status card), and when it's cold enough what falls is snow. Then you pick your inn: a small tavern (two tables, a short bar, a used two-hob stove, one barrel; the easiest start, and the one picked unless you choose otherwise) or the big tavern (six tables, a long bar, an oven; busy enough to need staff). A morning newspaper brings the forecast, market days and town news, and there's a calendar screen. The clock stops whenever you're at the desk or in a menu, and the inn is seen blurred behind faint blue stained glass (or only dimmed, under Display). The side panel folds away with the tab on the map's right edge.
 
@@ -76,7 +78,7 @@ Controls are listed in-game: press **H** (or the touchpad on a controller). A PS
 - **Breakdowns.** Equipment loses health as it's used and breaks now and then, more often the more worn it is; a broken piece cooks nothing. From its Manage tab: look it over (some health back, once a day), send for the tinker (a share of its price; he comes in a couple of hours), or mend it yourself with the Handy knack. Gentle hands slows the wear.
 - **Tables and seats.** Bought at the desk (Tables and seats) and placed like kitchen equipment, while the room's empty: standing tables, small, square and six-seat tables, chairs, bar stools against the bar, benches and settles, each in quality tiers. More seats, more guests who can stay; a party needs a table with enough chairs.
 - **The tinker's cart.** A tab in the equipment shop: three used pieces each week (new lot on Mondays), cheaper and already worn in, with the traits they've picked up, now and then an odd one only used hardware has. Worn pieces break down more often.
-- Arrange the kitchen any time. The clock stops, and what's cooking moves with the piece.
+- Arrange the inn any time: G (L3), or from the desk. The clock stops, and what's cooking moves with the piece. The view pans at the room's edges; a heater in hand shows how far its warmth reaches.
 - Hobs take a pot or a pan. Tended dishes (fish, eggs, toast, a fry-up) need you at the stove, and go straight onto your tray when they're done if there's room. Put back what you picked up by mistake: a serving into any pot of the same dish made the same way, if it has room; a dish onto the shelf it came from. Empty a pot you don't need.
 
 **The inn.** Light changes with the hour, the time of year and the weather, and the temperature colours it: blue and frosty when it's cold, golden when it's hot. Snow drifts past the windows and whitens the sills. The keeper lights the lamps when it gets gloomy and carries a candle at night. The other parts of the inn:
@@ -87,7 +89,7 @@ Controls are listed in-game: press **H** (or the touchpad on a controller). A PS
 - a counter flap behind the bar
 - a coat hall
 
-**Sound.** Every action and event has a cue. Rain, wind, thunder, the street, the fire, the kettle and the stew all have their own sounds. The crowd's murmur follows the headcount, records play on the gramophone, and background music fills long silences. Volume sliders cover effects, music and background, and the sound fades in as the keeper wakes.
+**Sound.** Every action and event has a cue. Rain, wind, thunder, the street, the fire, the kettle and the stew all have their own sounds. The crowd's murmur follows the headcount, records play on the gramophone, and background music fills long silences (in the menus, after a moment's quiet). The title and the setup have their own: hovers, a chord and a latch, cards dealt, played, landing and taken back. Most short sounds have several takes, so they never quite repeat. Volume sliders cover effects, music and background, and the sound fades in as the keeper wakes.
 
 **Screen and settings.**
 - Isometric view (top-down with V), with zoom and a turnable camera.
@@ -155,12 +157,14 @@ The built `dist/` folder is committed, so a fresh clone runs with `npm start` wi
 | `src/ui/render-iso.ts` | The isometric view (blocks sorted by depth, clicks that allow for height) |
 | `src/ui/proj.ts` | Tiles to screen and back for both views, camera turning |
 | `src/ui/menu.ts`, `src/ui/cards.ts` | The two shapes of menu (a list, and a card screen with at most confirm, alternative and cancel), and the cards themselves; see [docs/specs/ui.md](docs/specs/ui.md) |
+| `src/ui/deal.ts` | The start: "press any key", the title screen, the new game dealt as cards onto a table, and spreads of cards (what the game is about, the basics) |
+| `src/ui/labels.ts` | Names drawn on the map, wrapped to fit the piece |
 | `src/ui/stove.ts` | The Manage tab on anything that cooks: its wear, its spots or hooks, the shelf |
-| `src/ui/` (others) | Light, tickets, side panel, the card screens (desk, bill of fare, shop, supplies, cooking, larder, trays, skills), arranging the kitchen, calendar, newspaper, location picker |
+| `src/ui/` (others) | Light, tickets, side panel, the card screens (desk, bill of fare, shop, supplies, cooking, larder, trays, skills), arranging the inn, calendar, newspaper |
 | `src/gamepad.ts` | The controller: read each frame and turned into the same keys and clicks as the keyboard and mouse |
 | `src/main.ts` | Input, settings, the pause and keys screens, the welcome screen and the main loop |
 | `tools/` | The build (`build.mjs`), the standalone packer (`standalone.mjs`), the deploy (`deploy.mjs`), the autopilot keeper that plays a week and reports the money, guests, Delights and equipment wear (`sim/run.mjs`), and headless checks: screenshots and the controller crawl (`check/`, see [tools/check/README.md](tools/check/README.md)) |
-| `assets/sounds/` | Sound files, packed into `standalone.html` by the build |
+| `assets/sounds/` | Sound files (all .opus), packed into `standalone.html` by the build; `originals/` (sources), `questionable/` (parked) and `music/` (song originals) are left out |
 
 Systems talk through the event bus in `core.ts` rather than calling each other directly where possible.
 

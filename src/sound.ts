@@ -11,8 +11,8 @@
 
 import type { Game } from "./game.js";
 import type { MenuSound } from "./core.js";
-import { DOOR_TUNING, OUTCOME_SOUND, SOUND_TUNING as T } from "./data.js";
-import { attach, dawn, hushAtmosphere, output, play, ready, resume, ringsOut, stop, suspend, updateVoices, vary, type Voice } from "./sound/engine.js";
+import { BGM, DOOR_TUNING, OUTCOME_SOUND, SOUND_TUNING as T } from "./data.js";
+import { attach, dawn, enterAtmosphere, hasSound, hushAtmosphere, output, play, ready, resume, ringsOut, stop, suspend, updateVoices, vary, type Voice } from "./sound/engine.js";
 import { cookingLoops } from "./sound/loops.js";
 import { footsteps } from "./sound/footsteps.js";
 import { crowd } from "./sound/crowd.js";
@@ -23,16 +23,24 @@ import { bgmSound, hushBgm } from "./sound/bgm.js";
 
 export { isMuted, toggleMute, unlockAudio } from "./sound/engine.js";
 
+/** Into a saved inn (no morning to wake to): the room's sounds fade in rather than start at full. */
+export function enterTheInn(): void {
+  enterAtmosphere(T.enterSeconds);
+}
+
 /** Call every frame with real seconds. */
-export function soundscape(g: Game, realDt: number): void {
+/** `inTavern`: play has begun. Until then (the title, the setup) only the music plays, starting straight away: no weather, street, fire or crowd. */
+export function soundscape(g: Game, realDt: number, inTavern = true): void {
   if (!ready()) return;
   cookingLoops(g);
   footsteps(g, realDt);
-  crowd(g);
-  fire(g, realDt);
-  weatherSound(g, realDt);
+  if (inTavern) {
+    crowd(g);
+    fire(g, realDt);
+    weatherSound(g, realDt);
+  }
   gramophoneSound(g, realDt);
-  bgmSound(g, realDt);
+  bgmSound(g, realDt, !inTavern);
   updateVoices();
 }
 
@@ -122,12 +130,31 @@ const synth = {
 };
 
 // The in-world menus. Opening the desk is two sounds: you sit, then shuffle the papers.
-const MENU_KEY: Record<Exclude<MenuSound, "desk">, string> = {
+const MENU_KEY: Record<Exclude<MenuSound, "desk" | "newGame" | "openInn">, string> = {
   tick: "menuTick", pageTurn: "menuPageTurn", journal: "menuJournal", paperOpen: "menuPaperOpen", paperClose: "menuPaperClose",
   calendar: "menuCalendar", billOfFare: "menuBillOfFare", prices: "menuPrices", coins: "menuCoins", penClick: "menuPenClick", tableTap: "menuTableTap",
+  cardDealt: "cardDealt", cardsAsk: "cardsAsk", cardPlayed: "cardPlayed", cardChosen: "cardChosen", cardLanded: "cardLanded", cardSetDown: "cardSetDown", cardHover: "cardHover", cardRemoved: "cardRemoved", setting: "menuSetting", hover: "menuHover", hoverSpecial: "menuHoverSpecial",
 };
+/** The first click switches sound on and starts decoding: a sound asked for then waits a moment for its file. */
+function once(key: string, fn: () => void, waited = 0): void {
+  if (ready() && hasSound(key)) { fn(); return; }
+  if (waited < T.soundWaitMs) setTimeout(() => once(key, fn, waited + 50), 50);
+}
+/** Resolves once these sounds are decoded and can play, or after `maxMs`, whichever comes first. */
+export function soundsReady(keys: readonly string[], maxMs: number): Promise<void> {
+  return new Promise((done) => {
+    const started = performance.now();
+    const check = () => (ready() && keys.every(hasSound)) || performance.now() - started >= maxMs ? done() : void setTimeout(check, 50);
+    check();
+  });
+}
 let paperOpening: Voice | null = null;
 function menuSound(s: MenuSound): void {
+  if (s === "newGame") { once("newGameChord", () => play("newGameChord", null)); return; }
+  if (s === "openInn") {
+    once("newGameLatch", () => { play("newGameLatch", null); setTimeout(() => play("newGameChord", null), T.newGameChordAfterMs); });
+    return;
+  }
   if (s === "desk") { play("menuSit", null); setTimeout(() => play("menuShuffle", null), T.deskShuffleAfterMs); return; }
   if (s === "paperClose") { stop(paperOpening, 150); paperOpening = null; } // folded up before it finished opening
   const v = play(MENU_KEY[s], null);
@@ -155,7 +182,7 @@ export function initSound(g: Game): void {
       case "Reward": synth.moment(); setTimeout(() => play("coinsSilver", null), 300); break;
       case "LevelUp": play("levelUp", null); break;
       case "CoinPaid": coin(e.paid, e.tip, e.delight); break;
-      case "DayStarted": hushBgm(); dawn(T.firstLightSeconds, T.wakeSeconds); play("firstLight", null); break; // first light: the room waits for it
+      case "DayStarted": hushBgm(BGM.dawnHushMs); dawn(T.firstLightSeconds, T.wakeSeconds); play("firstLight", null); break; // first light: the room waits for it
       case "Thunder": thunder(e.near); break;
       case "Confirmed": if (T.confirmSound) play("confirm", null); break;
       case "MenuSound": menuSound(e.sound); break;

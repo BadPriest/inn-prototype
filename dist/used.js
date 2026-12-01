@@ -50,7 +50,7 @@ export function buyUsed(g, id) {
     g.toPlace.push(it.type);
     if (pieceById(it.type)?.type === "gear")
         g.newGear.push(it.type);
-    g.say(`You buy the used ${pieceById(it.type)?.name.toLowerCase()} off the tinker's cart for ${fmtMoney(it.price)}. Place it from the desk (Arrange the kitchen)${pieceById(it.type)?.type === "gear" ? ", or set it out from a stove's Manage tab" : ""}.`);
+    g.say(`You buy the used ${pieceById(it.type)?.name.toLowerCase()} off the tinker's cart for ${fmtMoney(it.price)}. Place it with G, or from the desk (Arrange the Inn)${pieceById(it.type)?.type === "gear" ? ", or set it out from a stove's Manage tab" : ""}.`);
     return true;
 }
 /** A piece just placed: if a used one of its kind was waiting, this is it, with its wear. `which`: that waiting one by

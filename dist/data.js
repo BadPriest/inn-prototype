@@ -5,7 +5,7 @@ import { DISHES_DATA, EQUIPMENT_DATA, INGREDIENTS_DATA, LOCATIONS_DATA } from ".
 // The map. One character per tile. See TILE_LEGEND below.
 export const MAP = [
     "######################o###########",
-    "#B~~d~w~#::#,,SS,R,O,,,,,,,,,PPPP#",
+    "#B~~dd~w#::#,,SS,R,O,,,,,,,,,PPPP#",
     "#B~~~~~~#::#,,,,,,,,,,,,,,,,,,,,,#",
     "#~~~~~~~#::#,,,,,,,,,,,,,,,,,,,,,#",
     "o~~~~~~~D::#,,,,,,,,KKj,,,,,,,,,,#",
@@ -50,34 +50,34 @@ export const TILE_LEGEND = {
     ",": { kind: "staff", floor: C.kitchen },
     _: { kind: "staff", floor: C.staff },
     D: { kind: "door", floor: C.hall },
-    E: { kind: "front", floor: C.entry, label: "Door", name: "Front door", interact: "frontdoor" },
+    E: { kind: "front", floor: C.entry, label: "Front door", name: "Front door", interact: "frontdoor" },
     s: { kind: "stool", floor: C.tap },
     b: { kind: "bench", floor: C.entry },
     c: { kind: "chair", floor: C.tap },
     t: { kind: "table", floor: C.tap, label: "", name: "Table", interact: "table" },
     "=": { kind: "counter", floor: C.staff, label: "", name: "Counter" },
-    g: { kind: "counter", floor: C.staff, label: "Gar", name: "Garnish spot", interact: "garnish" }, // drinks, at the bar
-    j: { kind: "counter", floor: C.kitchen, label: "Gar", name: "Garnish board", interact: "garnish" }, // dishes, in the kitchen
-    h: { kind: "furniture", floor: C.kitchen, label: "Hatch", name: "Kitchen hatch", interact: "hatch" },
-    Z: { kind: "furniture", floor: C.staff, label: "Pies", name: "Pie safe", interact: "piesafe" },
-    A: { kind: "furniture", floor: C.staff, label: "Ale", name: "Ale tap", interact: "tap" },
-    Y: { kind: "furniture", floor: C.staff, label: "Cid", name: "Cider tap", interact: "tap" },
+    g: { kind: "counter", floor: C.staff, label: "Garnishes", name: "Garnish spot", interact: "garnish" }, // drinks, at the bar
+    j: { kind: "counter", floor: C.kitchen, label: "Garnishes", name: "Garnish board", interact: "garnish" }, // dishes, in the kitchen
+    h: { kind: "furniture", floor: C.kitchen, label: "Kitchen hatch", name: "Kitchen hatch", interact: "hatch" },
+    Z: { kind: "furniture", floor: C.staff, label: "Pie safe", name: "Pie safe", interact: "piesafe" },
+    A: { kind: "furniture", floor: C.staff, label: "Ale tap", name: "Ale tap", interact: "tap" },
+    Y: { kind: "furniture", floor: C.staff, label: "Cider tap", name: "Cider tap", interact: "tap" },
     S: { kind: "furniture", floor: C.kitchen, label: "Stove", name: "Stove", interact: "station" },
-    T: { kind: "furniture", floor: C.kitchen, label: "Stove", name: "Two-hob stove", interact: "station" },
-    R: { kind: "furniture", floor: C.kitchen, label: "Pan", name: "Griddle", interact: "station" },
+    T: { kind: "furniture", floor: C.kitchen, label: "Two-hob stove", name: "Two-hob stove", interact: "station" },
+    R: { kind: "furniture", floor: C.kitchen, label: "Griddle", name: "Griddle", interact: "station" },
     O: { kind: "furniture", floor: C.kitchen, label: "Oven", name: "Oven", interact: "station" },
-    H: { kind: "furniture", floor: C.staff, label: "Kettle", name: "Tea kettle", interact: "station" },
-    V: { kind: "furniture", floor: C.staff, label: "Coffee", name: "Coffee pot", interact: "station" },
+    H: { kind: "furniture", floor: C.staff, label: "Tea kettle", name: "Tea kettle", interact: "station" },
+    V: { kind: "furniture", floor: C.staff, label: "Coffee pot", name: "Coffee pot", interact: "station" },
     k: { kind: "counter", floor: C.staff, label: "", name: "Snack spot", interact: "snacks" },
-    G: { kind: "furniture", floor: C.tap, label: "♫", name: "Gramophone", interact: "gramophone" }, // a bowl here serves the stools beside it
-    K: { kind: "furniture", floor: C.kitchen, label: "Prep", name: "Prep table", interact: "station" },
-    W: { kind: "furniture", floor: C.kitchen, label: "Bin", name: "Scrap bin", interact: "bin" },
+    G: { kind: "furniture", floor: C.tap, label: "♫ Gramophone", name: "Gramophone", interact: "gramophone" }, // a bowl here serves the stools beside it
+    K: { kind: "furniture", floor: C.kitchen, label: "Prep table", name: "Prep table", interact: "station" },
+    W: { kind: "furniture", floor: C.kitchen, label: "Scrap bin", name: "Scrap bin", interact: "bin" },
     P: { kind: "furniture", floor: C.kitchen, label: "Pantry", name: "Pantry", interact: "pantry" },
-    F: { kind: "furniture", floor: C.tap, label: "Fire", name: "Fireplace", interact: "fireplace" },
+    F: { kind: "furniture", floor: C.tap, label: "Fireplace", name: "Fireplace", interact: "fireplace" },
     B: { kind: "furniture", floor: C.bed, label: "Bed", name: "Bed", interact: "bed" },
     d: { kind: "furniture", floor: C.bed, label: "Desk", name: "Desk", interact: "desk" },
-    w: { kind: "furniture", floor: C.bed, label: "Ward", name: "Wardrobe", interact: "wardrobe" },
-    X: { kind: "furniture", floor: C.entry, label: "Coats", name: "Coat rack", interact: "coats" },
+    w: { kind: "furniture", floor: C.bed, label: "Wardrobe", name: "Wardrobe", interact: "wardrobe" },
+    X: { kind: "furniture", floor: C.entry, label: "Coat rack", name: "Coat rack", interact: "coats" },
 };
 export const EQUIP_GROUPS = [
     { id: "stoves", name: "Stoves and ovens", icon: "🍳" },
@@ -100,7 +100,7 @@ function placedPiece(e) {
             : [];
     const kind = e.hearth ? "fireplace" : e.type === "heater" ? "heater" : e.seat === "table" ? "table" : STORAGE_KIND[holds[0] ?? ""];
     return {
-        id: e.id, name: e.name, label: e.label ?? e.name, icon: e.icon,
+        id: e.id, name: e.name, label: e.hearth ? "Fireplace" : e.name, icon: e.icon,
         w: shape[0].length, h: shape.length, slots, blurb: e.text?.shopCard ?? "",
         craftingSpeed: e.craftingSpeed ?? 1,
         gear: e.type === "gear" || undefined,
@@ -161,7 +161,7 @@ export const ROOM_LABELS = [
  */
 export const SMALL_MAP = [
     "####o#######o#########",
-    "#B~dw~#,,TT,PPP#rrrrr#",
+    "#B~ddw#,,TT,PPP#rrrrr#",
     "#B~~~~#,,,,,,,,#rrrrr#",
     "#~~~~~#,,,,,,,,#rrrrr#",
     "#~~~~~#W,,,,,,j#rrrrr#",
@@ -563,6 +563,7 @@ export const LOCATIONS = LOCATIONS_DATA.locations.map((l) => ({
     traits: l.text.cardChips,
     blurb: l.text.card,
     back: l.text.back ?? "",
+    at: l.text.at ?? `at the ${l.name.toLowerCase()}`,
     days: l.seasonDays,
     climate: l.climate,
     traffic: l.traffic,
@@ -598,10 +599,12 @@ export const GRAMOPHONE = {
 export const BGM = {
     tracks: ["bgmDawn", "bgmRain", "bgmMorning", "bgmHills", "bgmRoad", "bgmRiver"],
     quietSeconds: 90, // silence (no gramophone, no background track) before a track starts
+    menuQuietSeconds: 1.5, // the same on the title and the new-game setup, before play begins
     fadeInMs: 6000, // from silence as a track starts
     endFadeMs: 8000, // a track fades away over its last seconds, rather than stopping where the file ends
     fadeOutMs: 4000, // when the gramophone starts
     hushMs: 1500, // when the turning-in jingle plays
+    dawnHushMs: 4000, // when a day starts, and when play begins after the title or the setup
 };
 /** Market day: busier around the middle of the day. */
 export const MARKET = { from: 9, to: 15, flow: 1.5 };
@@ -782,6 +785,8 @@ export const GRAMOPHONE_TONE = {
     makeUp: 1.6, // the band-limiting makes it quieter: this brings it back up
 };
 const SND = "assets/sounds/";
+/** Loaded first, then one background track, then everything else: the sounds of the title and the new-game setup. */
+export const SETUP_SOUNDS = ["menuHover", "menuSetting", "menuHoverSpecial", "newGameLatch", "newGameChord", "menuTick", "menuPageTurn", "confirm", "cardDealt", "cardsAsk", "cardChosen", "cardHover", "cardSetDown", "cardLanded", "cardPlayed", "cardRemoved"];
 export const SOUNDS = {
     doorOpens: { files: [SND + "foley/door-opens-1.opus"], volume: 0.8, pitch: 0.05 },
     doorCloses: { files: [SND + "foley/door-closes.opus"], volume: 0.8, pitch: 0.05 },
@@ -807,6 +812,11 @@ export const SOUNDS = {
     // The in-world menus (sound.ts menuSound, on MenuSound events): the desk, its papers and books.
     menuSit: { bus: "cue", files: [SND + "menus/sfx-sitting-down.opus"], volume: 0.45, pitch: 0.03, trim: true }, // opening the desk...
     menuShuffle: { bus: "cue", files: [SND + "menus/sfx-paper-shuffling.opus"], volume: 0.4, pitch: 0.04, trim: true }, // ...then its papers
+    menuSetting: { bus: "cue", files: [SND + "menus/sfx-castanet.opus"], volume: 0.18, pitch: 0.04 }, // a setting changed in Options: a button, a slider's step
+    menuHover: { bus: "cue", files: [SND + "menus/sfx-button-hover.opus"], volume: 0.37, pitch: 0.04 }, // a title button gets the focus
+    menuHoverSpecial: { bus: "cue", files: [SND + "menus/sfx-special-button-hover.opus"], volume: 0.05, pitch: 0.01 }, // ...and New game rings as well
+    newGameLatch: { bus: "cue", files: [SND + "menus/sfx-wooden-latch-open-new-game.opus"], volume: 0.45, pitch: 0.02, trim: true }, // Open the inn, the setup done...
+    newGameChord: { bus: "cue", files: [SND + "menus/cue-short-guitar-warm-promising-chord.opus"], volume: 0.4, pitch: 0.01 }, // ...and as the latch opens; alone, on pressing New game
     menuPause: { bus: "cue", files: [SND + "menus/sfx-wooden-latch-open.opus"], volume: 0.45, pitch: 0.03, trim: true }, // the pause screen
     menuTick: { bus: "cue", files: [SND + "menus/sfx-pen-checkbox-1.opus", SND + "menus/sfx-pen-checkbox-2.opus"], volume: 0.45, pitch: 0.04 }, // confirming in an in-world menu
     menuPageTurn: { bus: "cue", files: [SND + "menus/sfx-page-turn-1.opus", SND + "menus/sfx-page-turn-2.opus"], volume: 0.4, pitch: 0.05 }, // journal pages, menu tabs
@@ -819,6 +829,14 @@ export const SOUNDS = {
     menuCoins: { bus: "cue", files: [SND + "menus/sfx-coins-clinking.opus"], volume: 0.45, pitch: 0.04 }, // buying equipment, selling it back
     menuPenClick: { bus: "cue", files: [SND + "menus/sfx-pen-clicking.opus"], volume: 0.4, pitch: 0.04, trim: true }, // a desk card with no sound of its own
     menuTableTap: { bus: "cue", files: [SND + "menus/sfx-wooden-table-tap.opus"], volume: 0.45, pitch: 0.05 }, // arranging: starting, setting a piece down
+    cardDealt: { bus: "cue", files: ["", "-2", "-3", "-4"].map((n) => SND + `cards/sfx-single-card-drawn${n}.opus`), volume: 0.25, pitch: 0.06 }, // each card of a hand as it flies in (the new game, the spreads)
+    cardsAsk: { bus: "cue", files: [SND + "cards/cue-soft-plucking-question-1.opus"], volume: 0.35, pitch: 0.01 }, // once a hand has landed: it asks you to choose
+    cardChosen: { bus: "cue", files: [SND + "cards/cue-soft-plucking-question-2.opus"], volume: 0.35, pitch: 0.01 }, // the answer to that question: the card you play...
+    cardHover: { bus: "cue", files: ["", "-2", "-3", "-4"].map((n) => SND + `cards/sfx-card-hover${n}.opus`), volume: 0.2, pitch: 0.06 }, // a card in a hand gets the focus (pointer or arrow keys)
+    cardSetDown: { bus: "cue", files: [SND + "cards/sfx-card-being-played-2.opus"], volume: 0.3, pitch: 0.04 }, // the card slid onto the table: its contact as it lands, just before the bell
+    cardLanded: { bus: "cue", files: [SND + "cards/cue-card-applied-bell-2.opus"], volume: 0.35, pitch: 0.01 }, // ...and as it lands on the table
+    cardRemoved: { bus: "cue", files: [SND + "cards/sfx-card-removed-1.opus", SND + "cards/sfx-card-removed-2.opus"], volume: 0.3, pitch: 0.04 }, // a card taken back off the table
+    cardPlayed: { bus: "cue", files: [SND + "cards/sfx-card-woosh-1.opus"], volume: 0.32, pitch: 0.03 }, // a card played from a hand: it flies up
     servePositive: { bus: "cue", files: [SND + "cues/serving-outcome-positive-1-chord.opus", SND + "cues/serving-outcome-positive-2-chord.opus"], volume: 0.5, pitch: 0.01, trim: true },
     serveNeutral: { bus: "cue", files: [SND + "cues/serving-outcome-neutral-1-chord.opus", SND + "cues/serving-outcome-neutral-2-chord.opus"], volume: 0.45, pitch: 0.01, trim: true },
     serveNegative: { bus: "cue", files: [SND + "cues/serving-outcome-negative-1-chord.opus", SND + "cues/serving-outcome-negative-2-chord.opus"], volume: 0.45, pitch: 0.01, trim: true },
@@ -898,6 +916,7 @@ export const WEATHER_SOUND = {
         storm: [0.62, 0.85, 1.01, 1.02],
     },
     driftSeconds: 2.5, // how fast the mix follows the rain
+    stormRiseSeconds: { rainStormIn: 8, windStrong: 6 }, // indoors, these come up this slowly (the steadier rain carries the storm in), and fall back at driftSeconds
     doorSeconds: 0.5, // how fast the outdoors swells in and out with the door
     window: { fullWithin: 1.2, goneAt: 6 }, // tiles from the nearest window
     idleStopSeconds: 6, // a layer silent this long stops playing
@@ -913,7 +932,8 @@ export const WEATHER_SOUND = {
     rainDrownsStreet: 0.8, // at full rain the street is this much quieter
 };
 export const SOUND_TUNING = {
-    wakeSeconds: 9, // the soundscape fades in over this long when the game starts and each morning: the keeper waking
+    enterSeconds: 3, // when play begins from Continue (no first light), the atmosphere fades in over this long
+    wakeSeconds: 9, // each morning, after the first-light cue, the atmosphere and music fade back in over this long
     firstLightSeconds: 5, // each morning the room stays quiet this long for the first-light cue, then fades back in over wakeSeconds
     targetLoudness: 0.12, // every file is evened out to about this (RMS of its audible part)
     fullVolumeWithin: 2.5, // tiles: full volume this close
@@ -935,6 +955,11 @@ export const SOUND_TUNING = {
     outcomeBreathJitterMs: 70, // ...give or take, so it feels played rather than sequenced
     paperGapMs: 300, // two paper ticks closer than this sound as one
     confirmSound: true, // a piano note when you confirm a decision (picking the location and inn, finishing arranging): the "confirm" sound
+    newGameChordAfterMs: 320, // New game: the chord this long after the latch, as it clacks open
+    newGameDealAfterMs: 350, // ...and the intro's card is dealt this long after the intro opens, as it fades in
+    soundWaitMs: 800,
+    settingTickMs: 70, // the Options castanet at most this often, while a slider is dragged
+    pressAnyKeyWaitMs: 1500, // after "press any key", how long the title may wait for its sounds to decode // a sound asked for on the very first click waits this long for its file to be ready
     deskShuffleAfterMs: 1100, // opening the desk: the papers shuffle this long after you sit (the chair settles by then)
     // The crowd
     crowdFadeMs: 3000,

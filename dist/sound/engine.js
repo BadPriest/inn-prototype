@@ -1,7 +1,7 @@
 // The sound engine: loads the files, evens out their loudness, cuts footstep files into single steps,
 // and plays sounds from places (distance, pan, muffled through walls). It knows nothing about the game
 // beyond where the keeper stands and which tile is in which room. What plays when: sound.ts and sound/*.
-import { GRAMOPHONE_TONE as GT, ROOM_OF_TILE, SOUNDS, SOUND_TUNING as T } from "../data.js";
+import { BGM, GRAMOPHONE_TONE as GT, ROOM_OF_TILE, SETUP_SOUNDS, SOUNDS, SOUND_TUNING as T } from "../data.js";
 import { dist } from "../world.js";
 let ac = null;
 let master = null;
@@ -18,6 +18,7 @@ let loading = false;
 export function attach(g) {
     game = g;
     buildRooms(g);
+    void prefetch();
 }
 export function ready() {
     return !!ac && ac.state === "running" && buffers.size > 0;
@@ -116,6 +117,34 @@ function store(key, buf) {
     evenOut.set(key, l > 0 ? Math.min(6, Math.max(0.25, T.targetLoudness / l)) : 1);
     buffers.set(key, buf);
 }
+/** Files in the order they're wanted: the title and setup sounds (small), one background track, then the rest. */
+let order = null;
+function loadOrder() {
+    if (order)
+        return order;
+    const filesOf = (keys) => keys.flatMap((k) => SOUNDS[k]?.files ?? []);
+    const opening = BGM.tracks[Math.floor(Math.random() * BGM.tracks.length)];
+    const first = filesOf([opening]).filter((f) => !filesOf(SETUP_SOUNDS).includes(f));
+    const setup = filesOf(SETUP_SOUNDS);
+    const early = new Set([...first, ...setup]);
+    const rest = [...new Set(Object.values(SOUNDS).flatMap((d) => d.files))].filter((f) => !early.has(f));
+    order = [setup, first, rest];
+    return order;
+}
+const bytes = new Map();
+function fetchFile(path) {
+    let p = bytes.get(path);
+    if (!p) {
+        p = fetch(urlFor(path)).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+        bytes.set(path, p);
+    }
+    return p;
+}
+/** Download the files from page load, a stage at a time, so the first sounds and music are in hand before the first click. */
+async function prefetch() {
+    for (const stage of loadOrder())
+        await Promise.all(stage.map(fetchFile));
+}
 async function loadAll() {
     if (!ac || loading)
         return;
@@ -123,24 +152,27 @@ async function loadAll() {
     const defs = Object.values(SOUNDS);
     const sliced = new Set(defs.filter((d) => d.slice).flatMap((d) => d.files));
     const trimmed = new Set(defs.filter((d) => d.trim).flatMap((d) => d.files));
-    const paths = new Set(defs.flatMap((d) => d.files));
-    await Promise.all([...paths].map(async (path) => {
-        try {
-            const res = await fetch(urlFor(path));
-            let buf = await ac.decodeAudioData(await res.arrayBuffer());
-            if (trimmed.has(path))
-                buf = trimStart(buf);
-            if (sliced.has(path)) {
-                const keys = slice(buf).map((b, i) => { const k = `${path}#${i}`; store(k, b); return k; });
-                slices.set(path, keys);
+    for (const stage of loadOrder())
+        await Promise.all(stage.map(async (path) => {
+            try {
+                const data = await fetchFile(path);
+                bytes.delete(path);
+                if (!data)
+                    return;
+                let buf = await ac.decodeAudioData(data);
+                if (trimmed.has(path))
+                    buf = trimStart(buf);
+                if (sliced.has(path)) {
+                    const keys = slice(buf).map((b, i) => { const k = `${path}#${i}`; store(k, b); return k; });
+                    slices.set(path, keys);
+                }
+                else
+                    store(path, buf);
             }
-            else
-                store(path, buf);
-        }
-        catch {
-            // Couldn't load or decode (old browser, opened oddly): that sound is simply missing.
-        }
-    }));
+            catch {
+                // Couldn't load or decode (old browser, opened oddly): that sound is simply missing.
+            }
+        }));
 }
 /** The buffers a sound can pick from. */
 function choices(def) {
@@ -161,7 +193,6 @@ export function unlockAudio() {
         master.connect(ac.destination);
         wake = ac.createGain();
         wake.connect(master);
-        wakeUp();
         for (const b of ["cue", "ambience", "music"]) {
             const n = ac.createGain();
             n.gain.value = busLevel[b];
@@ -173,15 +204,6 @@ export function unlockAudio() {
         ac = null;
     }
     void loadAll();
-}
-/** Fade everything in from near silence, as the keeper wakes: at the start, and each morning. */
-export function wakeUp() {
-    if (!ac || !wake)
-        return;
-    const t = ac.currentTime;
-    wake.gain.cancelScheduledValues(t);
-    wake.gain.setValueAtTime(0.001, t);
-    wake.gain.exponentialRampToValueAtTime(1, t + T.wakeSeconds);
 }
 /**
  * The room goes quiet for a moment that needs it (the turning-in jingle, first light): atmosphere and
@@ -207,6 +229,15 @@ export function restoreAtmosphere(afterSeconds, overSeconds) {
         return;
     for (const b of ["ambience", "music"])
         buses[b]?.gain.setTargetAtTime(busLevel[b], ac.currentTime + afterSeconds, overSeconds / 3);
+}
+/** Play begins without a morning (Continue): the atmosphere comes up from silence. Music carries on. */
+export function enterAtmosphere(overSeconds) {
+    const n = buses.ambience;
+    if (!ac || !n || hushed)
+        return;
+    n.gain.cancelScheduledValues(ac.currentTime);
+    n.gain.setValueAtTime(0, ac.currentTime);
+    n.gain.setTargetAtTime(busLevel.ambience, ac.currentTime, overSeconds / 3);
 }
 /** Morning, with a cue of its own: everything else hushed at once, the cue at full, then the room fades back in. */
 export function dawn(cueSeconds, overSeconds) {

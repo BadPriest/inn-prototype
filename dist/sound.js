@@ -8,8 +8,8 @@
 //   sound/gramophone.ts records from the gramophone, a few per winding
 //   sound/bgm.ts        background music when the gramophone has been quiet a while
 // This file listens to game events and calls soundscape() every frame. M mutes; pause silences everything.
-import { DOOR_TUNING, OUTCOME_SOUND, SOUND_TUNING as T } from "./data.js";
-import { attach, dawn, hushAtmosphere, output, play, ready, resume, ringsOut, stop, suspend, updateVoices, vary } from "./sound/engine.js";
+import { BGM, DOOR_TUNING, OUTCOME_SOUND, SOUND_TUNING as T } from "./data.js";
+import { attach, dawn, enterAtmosphere, hasSound, hushAtmosphere, output, play, ready, resume, ringsOut, stop, suspend, updateVoices, vary } from "./sound/engine.js";
 import { cookingLoops } from "./sound/loops.js";
 import { footsteps } from "./sound/footsteps.js";
 import { crowd } from "./sound/crowd.js";
@@ -18,17 +18,24 @@ import { thunder, weatherSound } from "./sound/weather.js";
 import { gramophoneSound } from "./sound/gramophone.js";
 import { bgmSound, hushBgm } from "./sound/bgm.js";
 export { isMuted, toggleMute, unlockAudio } from "./sound/engine.js";
+/** Into a saved inn (no morning to wake to): the room's sounds fade in rather than start at full. */
+export function enterTheInn() {
+    enterAtmosphere(T.enterSeconds);
+}
 /** Call every frame with real seconds. */
-export function soundscape(g, realDt) {
+/** `inTavern`: play has begun. Until then (the title, the setup) only the music plays, starting straight away: no weather, street, fire or crowd. */
+export function soundscape(g, realDt, inTavern = true) {
     if (!ready())
         return;
     cookingLoops(g);
     footsteps(g, realDt);
-    crowd(g);
-    fire(g, realDt);
-    weatherSound(g, realDt);
+    if (inTavern) {
+        crowd(g);
+        fire(g, realDt);
+        weatherSound(g, realDt);
+    }
     gramophoneSound(g, realDt);
-    bgmSound(g, realDt);
+    bgmSound(g, realDt, !inTavern);
     updateVoices();
 }
 // The door makes one sound at a time: opening and closing never overlap.
@@ -126,9 +133,35 @@ const synth = {
 const MENU_KEY = {
     tick: "menuTick", pageTurn: "menuPageTurn", journal: "menuJournal", paperOpen: "menuPaperOpen", paperClose: "menuPaperClose",
     calendar: "menuCalendar", billOfFare: "menuBillOfFare", prices: "menuPrices", coins: "menuCoins", penClick: "menuPenClick", tableTap: "menuTableTap",
+    cardDealt: "cardDealt", cardsAsk: "cardsAsk", cardPlayed: "cardPlayed", cardChosen: "cardChosen", cardLanded: "cardLanded", cardSetDown: "cardSetDown", cardHover: "cardHover", cardRemoved: "cardRemoved", setting: "menuSetting", hover: "menuHover", hoverSpecial: "menuHoverSpecial",
 };
+/** The first click switches sound on and starts decoding: a sound asked for then waits a moment for its file. */
+function once(key, fn, waited = 0) {
+    if (ready() && hasSound(key)) {
+        fn();
+        return;
+    }
+    if (waited < T.soundWaitMs)
+        setTimeout(() => once(key, fn, waited + 50), 50);
+}
+/** Resolves once these sounds are decoded and can play, or after `maxMs`, whichever comes first. */
+export function soundsReady(keys, maxMs) {
+    return new Promise((done) => {
+        const started = performance.now();
+        const check = () => (ready() && keys.every(hasSound)) || performance.now() - started >= maxMs ? done() : void setTimeout(check, 50);
+        check();
+    });
+}
 let paperOpening = null;
 function menuSound(s) {
+    if (s === "newGame") {
+        once("newGameChord", () => play("newGameChord", null));
+        return;
+    }
+    if (s === "openInn") {
+        once("newGameLatch", () => { play("newGameLatch", null); setTimeout(() => play("newGameChord", null), T.newGameChordAfterMs); });
+        return;
+    }
     if (s === "desk") {
         play("menuSit", null);
         setTimeout(() => play("menuShuffle", null), T.deskShuffleAfterMs);
@@ -185,7 +218,7 @@ export function initSound(g) {
                 coin(e.paid, e.tip, e.delight);
                 break;
             case "DayStarted":
-                hushBgm();
+                hushBgm(BGM.dawnHushMs);
                 dawn(T.firstLightSeconds, T.wakeSeconds);
                 play("firstLight", null);
                 break; // first light: the room waits for it

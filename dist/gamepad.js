@@ -160,8 +160,8 @@ export function pollPad(dt) {
         if (pressed(B.cross))
             key(" ");
         // △ the alternative button under a card screen; L3 takes one off (supply slips).
-        if (pressed(B.triangle))
-            padAlt();
+        if (pressed(B.triangle) && !padAlt())
+            key("1");
         if (pressed(B.l3))
             key("Delete");
         if (pressed(B.r3))
@@ -218,6 +218,8 @@ export function pollPad(dt) {
             key("a");
         if (pressed(B.l2))
             key("Delete");
+        if (right && Math.abs(right.y) > Math.abs(right.x))
+            hooks.zoomBy(Math.pow(1.8, -right.y * dt));
         if (pressed(B.options))
             key("p");
     }
@@ -268,6 +270,8 @@ export function pollPad(dt) {
             turned = false;
         if (pressed(B.r3))
             key("v");
+        if (pressed(B.l3))
+            key("g");
         if (pressed(B.options))
             key("p");
         if (pressed(B.touchpad) || pressed(B.share))

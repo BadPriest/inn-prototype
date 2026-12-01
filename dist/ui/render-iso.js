@@ -17,6 +17,7 @@ import { drawLevelUp } from "./levelup.js";
 import { coatColor, eyeColor, underColor } from "./wardrobe.js";
 import { drawEquipmentCards, drawGuestCard, drawWarmthWash, flushCards, guestColor, guestHead, insightLayer } from "./innsight.js";
 import { shiverOf } from "../warmth.js";
+import { drawName } from "./labels.js";
 import { gaitOf, keeperGait } from "../sound/footsteps.js";
 import { ISO, P, Pt, floorPath, turn, turnedSize, unproject, unturn } from "./proj.js";
 import { badge, barLabel, drawBowlFlip, drawTagFlips, crateCounts, drawEyes, busyWord, jobWord, drawCoinPops, drawGuide, drawPatronWords, drawSpeech, say } from "./render.js";
@@ -36,7 +37,8 @@ const PIECE_COLOR = {
 /** How far each kind sits in from its tile's edges (not between tiles of the same piece). */
 const INSET = { chair: 0.28, stool: 0.3, bench: 0.12, table: 0.08, counter: 0.06, furniture: 0.06 };
 /** `zoom`: 1 fits the inn (or the smallest readable size, following the keeper); more is closer. `rot`: camera corner. */
-export function computeIsoView(canvas, g, minTile = 34, top = 0, zoom = 1, rot = 0) {
+/** `pan`: screen pixels the camera is moved off the keeper (placing hardware), still kept within the map. */
+export function computeIsoView(canvas, g, minTile = 34, top = 0, zoom = 1, rot = 0, pan = { x: 0, y: 0 }) {
     const base = { iso: true, rot, mw: g.world.w, mh: g.world.h, ts: 1, ox: 0, oy: 0 };
     const { w, h } = turnedSize(base);
     const cw = canvas.width, ch = canvas.height - top;
@@ -48,8 +50,9 @@ export function computeIsoView(canvas, g, minTile = 34, top = 0, zoom = 1, rot =
     const k = turn(base, g.keeper.pos.x, g.keeper.pos.y);
     const kx = (k.x - k.y) * ISO.a * ts, ky = (k.x + k.y) * ISO.b * ts;
     const axis = (span, view, lead, want) => span <= view ? (view - span) / 2 + lead : Math.max(view - span + lead, Math.min(lead, want));
-    const ox = axis(spanX * ts, cw, h * ISO.a * ts, cw / 2 - kx);
-    const oy = top + axis(spanY * ts, ch, TALL * ISO.z * ts, ch / 2 - ky);
+    const followX = axis(spanX * ts, cw, h * ISO.a * ts, cw / 2 - kx), followY = axis(spanY * ts, ch, TALL * ISO.z * ts, ch / 2 - ky);
+    const ox = spanX * ts <= cw ? followX : axis(spanX * ts, cw, h * ISO.a * ts, followX - pan.x);
+    const oy = top + (spanY * ts <= ch ? followY : axis(spanY * ts, ch, TALL * ISO.z * ts, followY - pan.y));
     return { ...base, ts, ox: Math.floor(ox), oy: Math.floor(oy) };
 }
 /** Where a tile sits on the turned floor (its corner nearest the back), and its depth for painting. */
@@ -544,13 +547,8 @@ function drawReadables(ctx, g, v, byTile, target) {
         const z = zAt(x0, y0);
         const top = P(v, f.center.x, f.center.y, z);
         const label = g.world.tile(x0, y0)?.def.label ?? "";
-        if (label) {
-            ctx.font = `${Math.floor(ts * 0.3)}px system-ui, sans-serif`;
-            ctx.fillStyle = "rgba(0,0,0,0.45)";
-            ctx.fillText(label, top.x + 1, top.y + 1);
-            ctx.fillStyle = "#f3e6d0";
-            ctx.fillText(label, top.x, top.y);
-        }
+        if (label)
+            drawName(ctx, label, top.x, top.y, ts * 1.3 * Math.max(x1 - x0, y1 - y0), ts);
         const slots = f.slots ?? [];
         const alongX = x1 - x0 >= y1 - y0;
         slots.forEach((sl, si) => {

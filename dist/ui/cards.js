@@ -72,7 +72,8 @@ function untilt(el) {
     for (const v of ["--rx", "--ry", "--mx", "--my"])
         el.style.removeProperty(v);
 }
-function followPointer(el) {
+/** The card tilts towards the pointer over it, and settles when it leaves. */
+export function followPointer(el) {
     el.addEventListener("pointermove", (e) => {
         const r = el.getBoundingClientRect();
         tilt(el, ((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
@@ -108,7 +109,7 @@ export function flipCard() {
 const fitters = new WeakMap();
 /** The right stick on a controller: tilts the card picked up (or the one with the focus). */
 export function padTilt(x, y) {
-    const el = pickedUp() ?? document.querySelector(".menu-view .icard.focus");
+    const el = pickedUp() ?? document.querySelector(".menu-view .icard.focus, #deal .dl-c.focused .icard");
     if (!el)
         return;
     if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01)

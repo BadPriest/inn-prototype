@@ -57,72 +57,67 @@
   },
 
   "equipment": [
-    { "id": "woodStove", "name": "Wood stove", "icon": "🔥", "type": "crafting", "label": "Stove",
-      "shape": ["##"], "shopTab": "stoves", "line": "stove", "tier": 1, "price": 300,
+    { "id": "woodStove", "name": "Wood stove", "icon": "🔥", "type": "crafting", "shape": ["##"], "shopTab": "stoves", "line": "stove", "tier": 1, "price": 300,
       "slots": [ { "name": "Hob", "kinds": ["stove", "griddle"] }, { "name": "Hot drinks", "kinds": ["kettle", "coffee"] } ], "craftingSpeed": 1, "fuel": "wood",
       "text": { "shopCard": "A small stove with one hob: a pot of stew or porridge, or a pan for eggs, toast or fish. A small spot at the back for a kettle or a coffee pot." } },
 
-    { "id": "twoHobStove", "name": "Two-hob stove", "icon": "🍳", "type": "crafting", "label": "Stove ⚬⚬",
-      "shape": ["##"], "shopTab": "stoves", "line": "stove", "tier": 2, "price": 600,
+    { "id": "twoHobStove", "name": "Two-hob stove", "icon": "🍳", "type": "crafting", "shape": ["##"], "shopTab": "stoves", "line": "stove", "tier": 2, "price": 600,
       "slots": [ { "name": "Hob", "kinds": ["stove", "griddle"] }, { "name": "Hob", "kinds": ["stove", "griddle"] }, { "name": "Hot drinks", "kinds": ["kettle", "coffee"] }, { "name": "Hot drinks", "kinds": ["kettle", "coffee"] } ], "craftingSpeed": 1, "fuel": "wood",
       "text": { "shopCard": "Two hobs: a pot and a pan, two pots, two pans, whatever the day needs. Two small spots at the back for a kettle and a coffee pot." } },
 
-    { "id": "rangeStove", "name": "Range stove", "icon": "🥧", "type": "crafting", "label": "Range stove",
-      "shape": ["##"], "shopTab": "stoves", "line": "stove", "tier": 3, "price": 1200,
+    { "id": "rangeStove", "name": "Range stove", "icon": "🥧", "type": "crafting", "shape": ["##"], "shopTab": "stoves", "line": "stove", "tier": 3, "price": 1200,
       "slots": [ { "name": "Hob", "kinds": ["stove", "griddle"] }, { "name": "Hob", "kinds": ["stove", "griddle"] }, { "name": "Oven", "kinds": ["oven"] }, { "name": "Hot drinks", "kinds": ["kettle", "coffee"] }, { "name": "Hot drinks", "kinds": ["kettle", "coffee"] } ], "craftingSpeed": 1, "fuel": "wood",
       "text": { "shopCard": "A range stove: two hobs on top and an oven below, for pies and roasts. Two small spots at the back for a kettle and a coffee pot." } },
 
-    { "id": "breadOven", "name": "Bread oven", "icon": "🍞", "type": "crafting", "label": "Oven",
-      "shape": ["##"], "shopTab": "stoves", "price": 1500,
+    { "id": "breadOven", "name": "Bread oven", "icon": "🍞", "type": "crafting", "shape": ["##"], "shopTab": "stoves", "price": 1500,
       "slots": [ { "name": "Oven", "kinds": ["oven"] }, { "name": "Oven", "kinds": ["oven"] } ], "craftingSpeed": 1, "fuel": "wood",
       "text": { "shopCard": "A big brick oven with room for two bakes at once: bread, pies, a roast, in any pair." } },
 
-    { "id": "prepTable", "name": "Prep table", "icon": "🔪", "type": "crafting", "label": "Prep",
-      "shape": ["##"], "shopTab": "stoves", "price": 150,
+    { "id": "prepTable", "name": "Prep table", "icon": "🔪", "type": "crafting", "shape": ["##"], "shopTab": "stoves", "price": 150,
       "slots": [ { "name": "Table", "kinds": ["prep"] } ], "craftingSpeed": 1,
       "text": { "shopCard": "A scrubbed table and a good knife, for cold dishes put together by hand." } },
 
-    { "id": "teaKettle", "name": "Tea kettle", "icon": "🫖", "label": "Kettle", "type": "gear", "line": "kettle", "tier": 1,
+    { "id": "teaKettle", "name": "Tea kettle", "icon": "🫖", "type": "gear", "line": "kettle", "tier": 1,
       "shopTab": "drinks", "price": 50,
       "usedIn": ["kettle"], "craftingSpeed": 1,
       "text": { "shopCard": "Set it on a stove. Boil it once, then steep a cup at a time, each with its own leaf." } },
 
-    { "id": "copperKettle", "name": "Copper kettle", "icon": "🫖", "label": "Copper", "type": "gear", "line": "kettle", "tier": 2,
+    { "id": "copperKettle", "name": "Copper kettle", "icon": "🫖", "type": "gear", "line": "kettle", "tier": 2,
       "shopTab": "drinks", "price": 150,
       "usedIn": ["kettle"], "craftingSpeed": 2,
       "text": { "shopCard": "Set it on a stove. Boils twice as fast as the plain one." } },
 
-    { "id": "coffeePot", "name": "Coffee pot", "icon": "☕", "label": "Coffee", "type": "gear", "line": "coffeePot", "tier": 1,
+    { "id": "coffeePot", "name": "Coffee pot", "icon": "☕", "type": "gear", "line": "coffeePot", "tier": 1,
       "shopTab": "drinks", "price": 80,
       "usedIn": ["coffee"], "craftingSpeed": 1,
       "text": { "shopCard": "Set it on a stove. A whole pot at a time, poured by the cup until it's gone." } },
 
-    { "id": "percolator", "name": "Percolator", "icon": "☕", "label": "Perc", "type": "gear", "line": "coffeePot", "tier": 2,
+    { "id": "percolator", "name": "Percolator", "icon": "☕", "type": "gear", "line": "coffeePot", "tier": 2,
       "shopTab": "drinks", "price": 240,
       "usedIn": ["coffee"], "craftingSpeed": 2,
       "text": { "shopCard": "Set it on a stove. Brews twice as fast as the plain pot." } },
 
-    { "id": "dutchOven", "name": "Dutch oven", "icon": "🫕", "label": "Dutch", "type": "gear", "line": "dutchOven", "tier": 1,
+    { "id": "dutchOven", "name": "Dutch oven", "icon": "🫕", "type": "gear", "line": "dutchOven", "tier": 1,
       "shopTab": "hearth", "price": 120,
       "usedIn": ["oven"], "craftingSpeed": 0.6,
       "text": { "shopCard": "A heavy lidded pot with embers on the lid, for a small spot on a stove or a hook over the fire. Bakes what an oven does (bread, pies, a roast), only slower." } },
 
-    { "id": "hangingPot", "name": "Hanging pot", "icon": "🪝", "label": "Pot", "type": "gear", "line": "hangingPot", "tier": 1,
+    { "id": "hangingPot", "name": "Hanging pot", "icon": "🪝", "type": "gear", "line": "hangingPot", "tier": 1,
       "shopTab": "hearth", "price": 60, "hearthOnly": true,
       "usedIn": ["stove"], "craftingSpeed": 0.75,
       "text": { "shopCard": "An iron pot on a hook over the fire: stew, porridge or soup while the fire's lit, a little slower than a hob." } },
 
-    { "id": "openHearth", "name": "Pot hook", "icon": "🔥", "type": "crafting", "label": "Fire", "hearth": true, "line": "hearth", "tier": 1,
+    { "id": "openHearth", "name": "Pot hook", "icon": "🔥", "type": "crafting", "hearth": true, "line": "hearth", "tier": 1,
       "shape": ["#", "#"], "shopTab": "hearth", "price": 0,
       "slots": [ { "name": "Hook", "kinds": ["kettle", "coffee"] } ], "craftingSpeed": 1,
       "text": { "shopCard": "The hearth as the inn came: one hook over the fire, for a kettle, a coffee pot, a Dutch oven or a hanging pot. It cooks only while the fire's lit." } },
 
-    { "id": "hearthCrane", "name": "Iron crane", "icon": "🔥", "type": "crafting", "label": "Fire", "hearth": true, "line": "hearth", "tier": 2,
+    { "id": "hearthCrane", "name": "Iron crane", "icon": "🔥", "type": "crafting", "hearth": true, "line": "hearth", "tier": 2,
       "shape": ["#", "#"], "shopTab": "hearth", "price": 250,
       "slots": [ { "name": "Hook", "kinds": ["kettle", "coffee"] }, { "name": "Hook", "kinds": ["kettle", "coffee"] } ], "craftingSpeed": 1,
       "text": { "shopCard": "A swinging iron arm in the hearth: two hooks over the fire. It cooks only while the fire's lit." } },
 
-    { "id": "cookingHearth", "name": "Cooking hearth", "icon": "🔥", "type": "crafting", "label": "Fire", "hearth": true, "line": "hearth", "tier": 3,
+    { "id": "cookingHearth", "name": "Cooking hearth", "icon": "🔥", "type": "crafting", "hearth": true, "line": "hearth", "tier": 3,
       "shape": ["#", "#"], "shopTab": "hearth", "price": 700,
       "slots": [ { "name": "Hook", "kinds": ["kettle", "coffee"] }, { "name": "Hook", "kinds": ["kettle", "coffee"] }, { "name": "Hook", "kinds": ["kettle", "coffee"] } ], "craftingSpeed": 1,
       "text": { "shopCard": "The hearth rebuilt for cooking: a crane, a trivet and a bar across, three hooks over the fire. It cooks only while the fire's lit." } },
@@ -157,28 +152,23 @@
       "usedIn": ["prep"], "craftingSpeed": 1.25,
       "text": { "shopCard": "Balanced and sharp: prep goes a quarter faster." } },
 
-    { "id": "teaUrn", "name": "Tea urn", "icon": "⚱️", "type": "storage", "label": "Urn",
-      "shape": ["#"], "shopTab": "drinks", "price": 200,
+    { "id": "teaUrn", "name": "Tea urn", "icon": "⚱️", "type": "storage", "shape": ["#"], "shopTab": "drinks", "price": 200,
       "holds": ["tea"], "capacity": { "servings": 8 }, "serveSeconds": [2, 0.2],
       "text": { "shopCard": "Keeps about 8 cups of tea hot, poured straight from it." } },
 
-    { "id": "aleBarrel", "name": "Ale barrel", "icon": "🍺", "type": "storage", "label": "Ale",
-      "shape": ["#"], "shopTab": "drinks", "price": 60,
+    { "id": "aleBarrel", "name": "Ale barrel", "icon": "🍺", "type": "storage", "shape": ["#"], "shopTab": "drinks", "price": 60,
       "holds": ["ale"], "serveSeconds": [3, 0.3],
       "text": { "shopCard": "A barrel of ale on a tap. Another one means a second place to pour from." } },
 
-    { "id": "ciderBarrel", "name": "Cider barrel", "icon": "🍏", "type": "storage", "label": "Cid",
-      "shape": ["#"], "shopTab": "drinks", "price": 60,
+    { "id": "ciderBarrel", "name": "Cider barrel", "icon": "🍏", "type": "storage", "shape": ["#"], "shopTab": "drinks", "price": 60,
       "holds": ["cider"], "serveSeconds": [3, 0.3],
       "text": { "shopCard": "A barrel of cider on a tap. Another one means a second place to pour from." } },
 
-    { "id": "pieSafe", "name": "Pie safe", "icon": "🥧", "type": "storage", "label": "Pies",
-      "shape": ["#"], "shopTab": "storage", "price": 100,
+    { "id": "pieSafe", "name": "Pie safe", "icon": "🥧", "type": "storage", "shape": ["#"], "shopTab": "storage", "price": 100,
       "holds": ["pie"], "capacity": { "batches": 4 },
       "text": { "shopCard": "A screened cupboard that keeps whole pies, sliced as they're asked for. Each holds 4 pies; your pie safes share them." } },
 
-    { "id": "breadCase", "name": "Bread and pastry case", "icon": "🥖", "type": "storage", "label": "Bread",
-      "shape": ["#"], "shopTab": "storage", "price": 100,
+    { "id": "breadCase", "name": "Bread and pastry case", "icon": "🥖", "type": "storage", "shape": ["#"], "shopTab": "storage", "price": 100,
       "holds": ["bread"], "capacity": { "batches": 3 },
       "text": { "shopCard": "A glass-fronted case that keeps the day's bread and pastries, cut as they're asked for." } },
 
@@ -212,15 +202,15 @@
 
     {"id":  "settle", "name":  "Settle", "icon":  "🛋️", "type":  "furniture", "seat":  "bench", "line":  "bench", "tier":  2, "shape":  ["#"], "shopTab":  "taproom", "price":  80, "comfort":  2, "feel":  1, "text":  {"shopCard":  "A high-backed settle that keeps the draught off. Anywhere in the taproom or the entry."}},
 
-    {"id":  "brazier", "name":  "Brazier", "icon":  "🏮", "type":  "heater", "label":  "Brazier", "shape":  ["#"], "shopTab":  "hearth", "price":  60, "fuel":  "wood",
+    {"id":  "brazier", "name":  "Brazier", "icon":  "🏮", "type":  "heater", "shape":  ["#"], "shopTab":  "hearth", "price":  60, "fuel":  "wood",
       "heat":  {"room":  0.2, "local":  1.6, "reach":  2.5, "logsPerHour":  0.4},
       "text":  {"shopCard":  "An iron basket of embers on three legs. Cheap, and easy on the wood: it warms the tables right round it and hardly the rest of the room."}},
 
-    {"id":  "potBellyStove", "name":  "Pot-belly stove", "icon":  "♨️", "type":  "heater", "label":  "Pot-belly", "shape":  ["#"], "shopTab":  "hearth", "price":  220, "fuel":  "wood",
+    {"id":  "potBellyStove", "name":  "Pot-belly stove", "icon":  "♨️", "type":  "heater", "shape":  ["#"], "shopTab":  "hearth", "price":  220, "fuel":  "wood",
       "heat":  {"room":  1.0, "local":  1.8, "reach":  3, "logsPerHour":  0.8},
       "text":  {"shopCard":  "A round cast-iron stove on legs, with a pipe up through the roof. It gets red-hot: it warms the whole room, and the tables beside it bake."}},
 
-    {"id":  "parlourStove", "name":  "Parlour stove", "icon":  "♨️", "type":  "heater", "label":  "Parlour", "shape":  ["#"], "shopTab":  "hearth", "price":  480, "fuel":  "wood",
+    {"id":  "parlourStove", "name":  "Parlour stove", "icon":  "♨️", "type":  "heater", "shape":  ["#"], "shopTab":  "hearth", "price":  480, "fuel":  "wood",
       "heat":  {"room":  1.6, "local":  0.8, "reach":  3, "logsPerHour":  0.7},
       "text":  {"shopCard":  "A tall iron stove with mica windows and a nickel rail. It spreads its heat evenly through the room, and goes easy on the wood."}},
 

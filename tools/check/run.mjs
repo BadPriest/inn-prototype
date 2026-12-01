@@ -28,9 +28,8 @@ mkdirSync(outDir, { recursive: true });
 const PAD = "window.__pad={connected:true,mapping:'standard',index:0,id:'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)',timestamp:0,buttons:Array.from({length:18},()=>({pressed:false,value:0})),axes:[0,0,0,0]};navigator.getGamepads=()=>[window.__pad];";
 const NO_PAD = "navigator.getGamepads=()=>[];";
 const NEW_GAME = `(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const click=t=>[...document.querySelectorAll('button')].find(b=>b.textContent.toLowerCase().includes(t))?.click();
-click('start game');await sl(600);click('settle here');await sl(400);
-${opt("inn") === "medium" ? "[...document.querySelectorAll('[data-pick]')].find(b=>/big tavern/i.test(b.textContent))?.click();await sl(300);" : ""}
-click('move in');await sl(900);[...document.querySelectorAll('button')].find(b=>/skip it/i.test(b.textContent))?.click();await sl(300);return 'new game: '+window.game.inn})()`;
+const play=async t=>{[...document.querySelectorAll('#deal .dl-c, #deal .tt-btn')].find(x=>x.textContent.toLowerCase().includes(t))?.click();await sl(1500);};
+await sl(500);window.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));await sl(2300);await play('new game');await sl(1200);await play('set up your inn');await play('');await play(${JSON.stringify(opt("inn") === "medium" ? "big tavern" : "small tavern")});await play('');await play('find my own way');click('open the inn');await sl(2400);await play('start the day');return 'new game: '+window.game.inn})()`;
 
 const before = [
   { cdp: "Page.enable" },

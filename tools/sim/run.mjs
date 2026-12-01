@@ -46,10 +46,12 @@ await evaluate(`(async () => {
   navigator.getGamepads = () => [];
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const click = (t) => [...document.querySelectorAll("button")].find((b) => b.textContent.toLowerCase().includes(t))?.click();
-  click("start game"); await wait(600);
-  const place = ${JSON.stringify(String(args.location ?? "").toLowerCase())};
-  if (place) { [...document.querySelectorAll("[data-pick]")].find((b) => b.textContent.toLowerCase().includes(place))?.click(); await wait(300); }
-  click("settle here"); await wait(400); click("move in"); await wait(900);
+  const play = async (t) => { [...document.querySelectorAll("#deal .dl-c, #deal .tt-btn")].find((x) => x.textContent.toLowerCase().includes(t))?.click(); await wait(1500); };
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })); await wait(2300);
+  await play("new game"); await wait(1200); await play("set up your inn");
+  await play(${JSON.stringify(String(args.location ?? "").toLowerCase())});
+  await play("small tavern"); await play(""); await play("find my own way");
+  click("open the inn"); await wait(2400); await play("start the day");
 })()`);
 if (args.season) console.log(await evaluate(`(() => {
   const g = window.game;

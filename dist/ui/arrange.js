@@ -5,6 +5,7 @@
 // counter wall, nothing else stands there, and the keeper can still reach everything.
 import { claimUsed, shelveWear, unplacedPaid } from "../used.js";
 import { EQUIPMENT, PIE_SAFE_CAPACITY, PLACEABLE_ON } from "../data.js";
+import { drawName } from "./labels.js";
 import { P, floorPath } from "./proj.js";
 import { openShop } from "./desk.js";
 import { padActive, padText } from "../gamepad.js";
@@ -18,7 +19,7 @@ const newUid = () => `eq-${Date.now().toString(36)}${Math.random().toString(36).
 const eqOf = (type) => EQUIPMENT.find((e) => e.id === type);
 /** Start arranging. With something the carter brought waiting, it's in your hand to place first. */
 export function startArranging(g, deliveredType) {
-    const type = deliveredType ?? (g.arranging?.holding ? undefined : g.toPlace[0]);
+    const type = deliveredType ?? (g.arranging?.holding || new Set(g.toPlace).size > 1 ? undefined : g.toPlace[0]);
     g.arranging = type ? { holding: { uid: newUid(), type, isNew: true } } : {};
     grab = { x: 0, y: 0 };
     g.keeper.path = [];
@@ -254,10 +255,40 @@ export function arrangeBuy(g) {
         arrangeCancel(g); // swap it for something else
     openShop(g);
 }
-/** The next thing the carter brought (A). */
+/** What's waiting to be placed (A): straight into your hand if it's one kind of thing, else a choice. */
 export function arrangeAnother(g) {
-    if (g.toPlace.length && !g.arranging?.holding)
-        startArranging(g, g.toPlace[0]);
+    if (!g.toPlace.length || g.arranging?.holding)
+        return;
+    const kinds = [...new Set(g.toPlace)];
+    if (kinds.length === 1) {
+        startArranging(g, kinds[0]);
+        return;
+    }
+    openMenu({
+        title: "📦 What do you want to place?",
+        subtitle: "Pick one to carry; the rest wait by the door",
+        holdsClock: true,
+        items: [
+            ...kinds.map((type) => {
+                const n = g.toPlace.filter((x) => x === type).length;
+                return { label: `${eqOf(type).icon} ${eqOf(type).name}${n > 1 ? ` (${n})` : ""}`, sub: whereWords(type), action: () => { closeAll(); startArranging(g, type); } };
+            }),
+            { label: "Not now", button: "secondary", cancel: true, action: () => closeAll() },
+        ],
+    });
+}
+const whereWords = (type) => {
+    const eq = eqOf(type);
+    return eq.gear ? "on a stove or over the fire" : eq.seat === "stool" ? "against the bar" : eq.seat || eq.kind === "heater" ? "in the taproom" : "in the kitchen or behind the bar";
+};
+/** The place key (G): start arranging; with things waiting, choose which to carry first. */
+export function startPlacing(g) {
+    if (g.arranging)
+        return;
+    const kinds = new Set(g.toPlace).size;
+    startArranging(g, kinds === 1 ? g.toPlace[0] : undefined);
+    if (kinds > 1)
+        arrangeAnother(g);
 }
 /** The banner along the bottom: what to do now, buying more, and Done. */
 function bar(g) {
@@ -273,10 +304,10 @@ function bar(g) {
     const pad = padActive(); // a controller: name its buttons
     const k = pad ? { esc: padText("○"), del: padText("L2"), buy: padText("□"), another: padText("△"), click: padText("✕") + " on" } : { esc: "Esc", del: "Delete", buy: "B", another: "A", click: "click" };
     const waiting = g.toPlace.length;
-    el.innerHTML = `<span>🛠 <b>Arranging the kitchen</b> · the clock's stopped · ${h
+    el.innerHTML = `<span>🛠 <b>Arranging the inn</b> · the clock's stopped · ${h
         ? `${k.click === "click" ? "click" : padText("✕")} where the ${what} should go · ${k.esc} ${h.isNew ? "sets it aside for now" : "puts it back"} · ${k.del} sells it for ${moneyHtml(sellBackPrice(h.type, g.seasoning[h.uid]?.paid))}`
-        : `${k.click} a stove, oven, barrel, pie safe, table, seat or heater to move it; a stove's kettle comes off from there`}</span>${!h && waiting
-        ? `<button class="ghost" data-act="another">📦 Place what the carter brought (${waiting}) <small>${k.another}</small></button>` : ""}<button class="ghost" data-act="buy">🛒 Buy <small>${k.buy}</small></button><button data-act="done">Done${pad ? " <small>○</small>" : ""}</button>`;
+        : `${k.click} a stove, oven, barrel, pie safe, table, seat or heater to move it; a stove's kettle comes off from there · ${pad ? "right stick" : "wheel"} zooms · the view pans at the edges`}</span>${!h && waiting
+        ? `<button class="ghost" data-act="another">📦 Place what's waiting (${waiting}) <small>${k.another}</small></button>` : ""}<button class="ghost" data-act="buy">🛒 Buy <small>${k.buy}</small></button><button data-act="done">Done${pad ? " <small>○</small>" : ""}</button>`;
     const act = { done: () => stopArranging(g), buy: () => arrangeBuy(g), another: () => arrangeAnother(g) };
     el.querySelectorAll("button[data-act]").forEach((b) => { b.onclick = () => act[b.dataset.act](); });
 }
@@ -338,18 +369,32 @@ export function drawArrange(ctx, g, view) {
     else if (a.holding && at) {
         const eq = eqOf(a.holding.type);
         const ok = allowed(g, eq.id, at, a.holding.isNew ? null : a.holding.uid);
+        if (eq.heat)
+            drawReach(ctx, g, view, { x: at.x + eq.w / 2, y: at.y + eq.h / 2 }, eq.heat.reach);
         ctx.fillStyle = ok ? "rgba(110,190,110,0.55)" : "rgba(210,90,80,0.5)";
         ctx.strokeStyle = ok ? "#9be27a" : "#e07060";
         ctx.lineWidth = 2;
         floorPath(ctx, view, at.x, at.y, eq.w, eq.h, inset);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.font = `${Math.floor(ts * 0.32)}px system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
         const c = P(view, at.x + eq.w / 2, at.y + eq.h / 2);
-        ctx.fillText(eq.label, c.x, c.y);
+        drawName(ctx, eq.label, c.x, c.y, ts * 1.3 * Math.max(eq.w, eq.h), ts, "#fff");
         ctx.lineWidth = 1;
     }
+}
+/** A heater in hand: the floor its warmth reaches when it's going full, warmest beside it, fading to its edge. */
+function drawReach(ctx, g, view, from, reach) {
+    const r = Math.ceil(reach);
+    for (let y = Math.floor(from.y) - r; y <= Math.floor(from.y) + r; y++)
+        for (let x = Math.floor(from.x) - r; x <= Math.floor(from.x) + r; x++) {
+            const t = g.world.tile(x, y);
+            if (!t || t.def.kind === "wall")
+                continue;
+            const near = 1 - Math.hypot(x + 0.5 - from.x, y + 0.5 - from.y) / reach;
+            if (near <= 0)
+                continue;
+            ctx.fillStyle = `rgba(245,150,60,${(0.18 + 0.42 * near).toFixed(2)})`;
+            floorPath(ctx, view, x, y, 1, 1);
+            ctx.fill();
+        }
 }

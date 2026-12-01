@@ -88,7 +88,6 @@
         "seats": { "type": "integer", "minimum": 0, "description": "Tables: chairs set against it that seat a guest at it; any more don't count." },
         "standing": { "type": "integer", "minimum": 0, "description": "Tables: guests who stand at it, on the free floor beside it, no chairs needed." },
         "seat": { "enum": ["table", "chair", "stool", "bench"], "description": "Furniture: what it is. A chair next to a table seats a guest at that table; a stool goes against the bar; a bench anywhere in the taproom or the entry." },
-        "label": { "type": "string", "description": "Drawn on the piece in the kitchen." },
         "shape": { "type": "array", "items": { "type": "string", "pattern": "^[#.]+$" }, "minItems": 1, "description": "Tiles it covers, as rows: # covered, . empty." },
         "shopTab": { "enum": ["stoves", "hearth", "cookware", "drinks", "storage", "serving", "taproom"] },
         "price": { "$ref": "common.schema.json#/definitions/pence", "description": "Shop price." },
@@ -127,11 +126,11 @@
         }
       },
       "allOf": [
-        { "if": { "properties": { "type": { "const": "crafting" } } }, "then": { "required": ["label", "shape", "slots", "craftingSpeed"] } },
-        { "if": { "properties": { "type": { "const": "storage" } } }, "then": { "required": ["label", "shape", "holds"] } },
+        { "if": { "properties": { "type": { "const": "crafting" } } }, "then": { "required": ["shape", "slots", "craftingSpeed"] } },
+        { "if": { "properties": { "type": { "const": "storage" } } }, "then": { "required": ["shape", "holds"] } },
         { "if": { "properties": { "type": { "enum": ["gear", "utensil"] } } }, "then": { "required": ["usedIn", "line", "tier"] } },
         { "if": { "properties": { "type": { "const": "tray" } } }, "then": { "required": ["traySlots", "line", "tier"] } },
-        { "if": { "properties": { "type": { "const": "heater" } } }, "then": { "required": ["label", "shape", "heat", "fuel"] } }
+        { "if": { "properties": { "type": { "const": "heater" } } }, "then": { "required": ["shape", "heat", "fuel"] } }
       ]
     }
   }

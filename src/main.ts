@@ -6,12 +6,12 @@ import { holdInsight, updateInsight } from "./ui/innsight.js";
 import { grid, type CardSpec } from "./ui/cards.js";
 import { updateUpkeep } from "./upkeep.js";
 import { SELL_BACK_SHARE_WORDS } from "./shop.js";
-import { TUNING, type LocationId } from "./data.js";
-import { openInnPicker, openLocationPicker } from "./ui/location.js";
+import { SETUP_SOUNDS, SOUND_TUNING, TUNING, type LocationId } from "./data.js";
+import { dealKey, dealOpen, openDeal, openPressAnyKey, openSpread, openTitleScreen, setCardSound, type Dealt } from "./ui/deal.js";
 import { buildRooms } from "./sound/engine.js";
 import { updateTickets } from "./ui/tickets.js";
 import { openBillOfFare, openDeskScreen } from "./ui/desk.js";
-import { arrangeAnother, arrangeBuy, arrangeCancel, arrangeClick, arrangeHover, arrangeRemove, drawArrange } from "./ui/arrange.js";
+import { arrangeAnother, arrangeBuy, arrangeCancel, arrangeClick, arrangeHover, arrangeRemove, drawArrange, startPlacing } from "./ui/arrange.js";
 import { openCalendar } from "./ui/calendar.js";
 import { newWeather } from "./weather.js";
 import { Game } from "./game.js";
@@ -42,7 +42,7 @@ import { initPad, padActive, padGlyphs, padText, pollPad } from "./gamepad.js";
 import { updateHud, initDebug, toggleDebug } from "./ui/hud.js";
 import { askChoice, back, initMenus, menuKey, menuOpen } from "./ui/menu.js";
 import { drawVeil, prepareVeil, type StoppedLook } from "./ui/veil.js";
-import { initSound, isMuted, soundscape, toggleMute, unlockAudio } from "./sound.js";
+import { enterTheInn, initSound, soundsReady, isMuted, soundscape, toggleMute, unlockAudio } from "./sound.js";
 import { setBusVolume } from "./sound/engine.js";
 import { updateWinding } from "./sound/gramophone.js";
 import { BUILD } from "./version.js";
@@ -60,6 +60,26 @@ void document.fonts?.load('700 16px "Playfair Display"'); // the ticket numerals
 const canvas = document.getElementById("view") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
 let view: View = { ts: 24, ox: 0, oy: 0 };
+/** Where the pointer last was over the map (client pixels), and how far the camera's panned off the keeper while placing (canvas pixels). */
+let pointerAt: { clientX: number; clientY: number } | null = null;
+const pan: Vec = { x: 0, y: 0 };
+const PAN = { margin: 56, speed: 900 }; // client pixels from the map's edge that pan it; canvas pixels a second
+
+/** Placing hardware: the pointer near the map's edge pans the view that way. Back on the keeper when placing ends. */
+function edgePan(realDt: number): void {
+  if (!g.arranging || menuOpen()) { if (!g.arranging) { pan.x = 0; pan.y = 0; } return; }
+  if (!pointerAt) return;
+  const r = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const depth = (into: number) => 0.35 + 0.65 * Math.max(0, Math.min(1, 1 - into / PAN.margin));
+  const push = (at: number, lo: number, hi: number) => (at < lo + PAN.margin ? -depth(at - lo) : at > hi - PAN.margin ? depth(hi - at) : 0);
+  const dx = push(pointerAt.clientX, r.left, r.right), dy = push(pointerAt.clientY, r.top, r.bottom);
+  if (!dx && !dy) return;
+  const limit = Math.max(canvas.width, canvas.height) * 2;
+  pan.x = Math.max(-limit, Math.min(limit, pan.x + dx * PAN.speed * dpr * realDt));
+  pan.y = Math.max(-limit, Math.min(limit, pan.y + dy * PAN.speed * dpr * realDt));
+  arrangeHover(g, toTile(pointerAt));
+}
 let target: Target | null = null;
 let clickDest: Vec | null = null;
 
@@ -75,12 +95,7 @@ g.bus.on((e) => { if (e.type === "WalkthroughDone") walkthroughDoneAt = performa
 function sayWalkthroughDone(): void {
   if (walkthroughDoneAt === null || performance.now() - walkthroughDoneAt < 1600 || menuOpen()) return;
   walkthroughDoneAt = null;
-  openMenu({
-    title: "🎉 Your first patron",
-    modal: true,
-    body: `<p class="blurb">Congratulations on serving your first patron! This concludes the tutorial.</p><p class="blurb">Experiment with the ingredients, get back to your desk for management decisions, and keep striving for Delight.</p>`,
-    items: [{ label: "Carry on", button: "primary", confirmSound: true, action: () => closeAll() }],
-  });
+  openBasics(true);
 }
 initLight(g);
 // For checking from the browser console (and screenshots): the game state.
@@ -116,6 +131,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === " " || e.key.startsWith("Arrow") || e.key === "Backspace") e.preventDefault();
   // The debug view opens over anything, the pause screen included.
   if ((e.key === "`" || e.key === "F2") && !e.repeat) { toggleDebug(); e.preventDefault(); return; }
+  if (dealOpen()) { dealKey(e); return; }
   if (menuOpen()) {
     if (g.paused && (e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { resume(); return; }
     if (!e.repeat || e.key.startsWith("Arrow")) menuKey(e);
@@ -162,6 +178,9 @@ window.addEventListener("keydown", (e) => {
       break;
     case "o":
       g.showObjectives = !g.showObjectives;
+      break;
+    case "g":
+      startPlacing(g);
       break;
     case "h": case "?":
       openKeys();
@@ -354,7 +373,8 @@ canvas.addEventListener("pointerdown", (e) => {
   if (near) { touchHolding = true; g.holdingSpace = true; }
 });
 const endTouch = () => { mouseHeld = false; release(); if (touchHolding) { touchHolding = false; g.holdingSpace = false; } };
-canvas.addEventListener("pointermove", (e) => { if (g.arranging) arrangeHover(g, toTile(e)); if (mouseHeld) mouseAt = toTile(e); });
+canvas.addEventListener("pointermove", (e) => { pointerAt = { clientX: e.clientX, clientY: e.clientY }; if (g.arranging) arrangeHover(g, toTile(e)); if (mouseHeld) mouseAt = toTile(e); });
+canvas.addEventListener("pointerleave", () => { pointerAt = null; });
 window.addEventListener("pointerup", () => { mouseHeld = false; release(); });
 
 // The wheel zooms (a trackpad's small steps zoom a little; a mouse notch about 15%).
@@ -412,7 +432,7 @@ function showHandPick(): void {
   HAND.forEach((id, i) => document.getElementById(id)?.classList.toggle("picked", i === handIndex && padActive()));
 }
 initPad({
-  menuOpen,
+  menuOpen: () => menuOpen() || dealOpen(),
   arranging: () => !!g.arranging,
   paused: () => g.paused,
   setWalk: (v, run) => { padWalk = v; padRun = run; },
@@ -817,6 +837,17 @@ const PAUSE_TABS: { id: PauseTab; label: string }[] = [
 let pauseTab: PauseTab = "game";
 /** Which row of the pause screen the keys and controller are on: -1 is none (Enter resumes). */
 let pauseFocus = -1;
+/** The options row or button last pointed at, by its label: a redraw under a still pointer stays quiet. */
+let pauseHovered = "";
+const hoverTick = () => g.bus.emit({ type: "MenuSound", sound: "hover" });
+let settingTickAt = 0;
+/** A setting changed: the castanet, spaced out while a slider is dragged. */
+const settingTick = () => {
+  const now = performance.now();
+  if (now - settingTickAt < SOUND_TUNING.settingTickMs) return;
+  settingTickAt = now;
+  g.bus.emit({ type: "MenuSound", sound: "setting" });
+};
 
 function slider(key: string, icon: string, name: string, sub: string, value: number, min: number, max: number, step: number, shown: string): string {
   return `<label class="set-row"><span class="set-name">${icon} ${name}<small>${sub}</small></span>
@@ -824,19 +855,22 @@ function slider(key: string, icon: string, name: string, sub: string, value: num
     <b class="set-val" data-val="${key}">${shown}</b></label>`;
 }
 
-function openPause(): void {
+/** `fromTitle`: the options from the title screen, before any play: nothing to pause, no starting over, Back to the title. */
+function openPause(fromTitle = false): void {
   pauseFocus = -1;
-  g.paused = true;
-  g.bus.emit({ type: "Paused" });
+  if (!fromTitle) {
+    g.paused = true;
+    g.bus.emit({ type: "Paused" });
+  }
   const build = (): CardScreen => {
     const redraw = () => replaceMenu(build());
     let panel = "";
     if (pauseTab === "game") {
       panel = `<div class="set-list">
-        <button class="set-btn" data-pick="objectives">📋 Today's list in the log <small>${g.showObjectives ? "shown now" : "hidden now"}</small></button>
+        ${fromTitle ? "" : `<button class="set-btn" data-pick="objectives">📋 Today's list in the log <small>${g.showObjectives ? "shown now" : "hidden now"}</small></button>`}
         <button class="set-btn" data-pick="howto">❔ How to play</button>
         <button class="set-btn" data-pick="keys">⌨️ Keys and controls <small>keybind: H</small></button>
-        <button class="set-btn" data-pick="restart">🗑️ Start Over? <small>all your progress will be erased</small></button>
+        ${fromTitle ? "" : `<button class="set-btn" data-pick="restart">🗑️ Start Over? <small>all your progress will be erased</small></button>`}
       </div>`;
     } else if (pauseTab === "sound") {
       panel = `<div class="set-list">
@@ -856,19 +890,20 @@ function openPause(): void {
       </div>`;
     }
     return {
-      title: "Paused",
-      subtitle: "The clock is stopped. Change a setting, or resume",
+      title: fromTitle ? "Options" : "Paused",
+      subtitle: fromTitle ? "Sound, display, and how to play" : "The clock is stopped. Change a setting, or resume",
       modal: true,
       tabs: { list: PAUSE_TABS.map((t) => ({ id: t.id, label: t.label })), current: pauseTab, pick: (id) => { pauseTab = id as PauseTab; pauseFocus = -1; redraw(); } },
       cards: panel,
         onPick: (v) => {
           const [k] = v.split(":");
+          settingTick();
           if (k === "objectives") { g.showObjectives = !g.showObjectives; redraw(); }
           else if (k === "keys") openKeys(true);
           else if (k === "restart") askChoice({
             title: "Start over?",
             body: `<p>The inn, the purse, the journal and every regular you've met are forgotten, and a new game begins.</p><p class="muted">This can't be undone.</p>`,
-            confirm: "Start over", cancel: "Keep playing", danger: true, onConfirm: () => { resetSave(); location.reload(); }, onCancel: () => back(),
+            confirm: "Start over", cancel: "Keep playing", danger: true, onConfirm: resetAndReload, onCancel: () => back(),
           });
           else if (k === "howto") openMenu({ title: "How to play", body: welcomeBody(), items: [{ label: "Back", button: "secondary", cancel: true, action: () => back() }] });
           else if (k === "mute") { toggleMute(); redraw(); }
@@ -888,10 +923,16 @@ function openPause(): void {
           const slider = row?.querySelector<HTMLInputElement>("input[type=range]");
           const show = () => rows.forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
           switch (e.key) {
-            case "ArrowDown": case "s": case "S":
-              pauseFocus = Math.min(rows.length - 1, pauseFocus + 1); show(); return true;
-            case "ArrowUp": case "w": case "W":
-              pauseFocus = Math.max(-1, pauseFocus - 1); show(); return true;
+            case "ArrowDown": case "s": case "S": {
+              const to = Math.min(rows.length - 1, pauseFocus + 1);
+              if (to !== pauseFocus) hoverTick();
+              pauseFocus = to; show(); return true;
+            }
+            case "ArrowUp": case "w": case "W": {
+              const to = Math.max(-1, pauseFocus - 1);
+              if (to !== pauseFocus && to >= 0) hoverTick();
+              pauseFocus = to; show(); return true;
+            }
             case "ArrowLeft": case "ArrowRight": case "a": case "A": case "d": case "D": {
               if (!slider) return true;
               const dir = e.key === "ArrowLeft" || e.key.toLowerCase() === "a" ? -1 : 1;
@@ -910,11 +951,17 @@ function openPause(): void {
         },
         onMount: (root) => {
           root.querySelectorAll<HTMLElement>(".set-list > *").forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
+          root.querySelectorAll<HTMLElement>(".set-list > *, .menu-btn").forEach((el) => {
+            const id = el.dataset.pick ?? el.querySelector<HTMLElement>("[data-set]")?.dataset.set ?? el.textContent ?? "";
+            el.addEventListener("pointerenter", () => { if (id !== pauseHovered) hoverTick(); pauseHovered = id; });
+            el.addEventListener("pointerleave", () => { pauseHovered = ""; });
+          });
           root.querySelectorAll<HTMLInputElement>("input[data-set]").forEach((el) => {
             const key = el.dataset.set!;
             const label = root.querySelector<HTMLElement>(`[data-val="${key}"]`);
             el.oninput = () => {
               const v = Number(el.value) / 100;
+              settingTick();
               if (key === "ui") { if (label) label.textContent = `${Math.round(v * 100)}%`; return; } // applied on release: resizing mid-drag jumps the slider
               if (key === "zoom") { setZoom(v); if (label) label.textContent = `${Math.round(zoom() * 100)}%`; return; }
               settings[key as VolumeKey] = v;
@@ -929,7 +976,7 @@ function openPause(): void {
             };
           });
         },
-      confirm: { label: "Resume", run: () => resume() },
+      confirm: fromTitle ? { label: "Back", run: () => { closeAll(); openTitle(); } } : { label: "Resume", run: () => resume() },
       cancel: false,
     };
   };
@@ -950,8 +997,8 @@ const KEYS: { group: string; rows: [string, string][] }[] = [
     ["E", "garnish a drink (at the counter)"], ["C", "offer something unasked"],
     ["R (or Q)", "put down: a dish back where you picked it up, or else a tray on the nearest spot"], ["X", "empty a pot, urn or kettle"],
   ] },
-  { group: "Arranging the kitchen", rows: [
-    ["Click", "pick up a piece, then click where it goes"], ["B", "buy something else"], ["A", "another of what you just placed"],
+  { group: "Arranging the inn", rows: [
+    ["G", "start placing hardware (from anywhere)"], ["Click", "pick up a piece, then click where it goes"], ["Wheel · pointer at the edge", "zoom · pan the view"], ["B", "buy something else"], ["A", "another of what you just placed"],
     ["Delete", `sell the piece in hand (${SELL_BACK_SHARE_WORDS} its price)`], ["Esc", "put it back · finish"],
   ] },
   { group: "Looking", rows: [
@@ -963,7 +1010,7 @@ const KEYS: { group: string; rows: [string, string][] }[] = [
     ["D-pad ← →, ↑", "choose a card, play it"], ["D-pad ↓ / hold ↓", "put down (a dish back, or a tray) / empty a pot"], ["Right stick", "zoom ↑↓ · turn the camera ←→"],
     ["In menus", "D-pad over the cards · ✕ pick · □ confirm (Cook, Send order…) · △ the other button · ○ cancel, back or close · L3 take one off"],
     ["L1 / R1 · L2 / R2", "in menus: tabs · the tabs inside them (the meals)"],
-    ["R3 · Options · touchpad or Create", "isometric · pause · this list"], ["Arranging", "stick moves the cursor · ✕ click · □ buy · △ next delivered · L2 sell it"],
+    ["R3 · Options · touchpad or Create", "isometric · pause · this list"], ["L3", "start placing hardware"], ["Arranging", "left stick moves the cursor (to the edge: pans) · right stick zooms · ✕ click · □ buy · △ what's waiting · L2 sell it"],
   ] },
   { group: "The day", rows: [
     ["J", "journal"], ["K", "calendar"], ["O", "today's list in the log"], ["− / =", "slower / faster"],
@@ -983,12 +1030,8 @@ function openKeys(fromPause = false): void {
 
 // A welcome before anything moves. The clock starts when the player presses Start.
 const touch = window.matchMedia("(pointer: coarse)").matches;
-function welcomeBody(): string {
-  const day = [
-    ["🌅", "6:00", "wake up"], ["📜", "", "choose the menu"], ["🍲", "", "start the pots"], ["🚪", "", "open the door"],
-    ["🍺", "", "serve"], ["🔔", "", "last call"], ["🌙", "2:00", "turn in"],
-  ].map(([icon, time, what]) => `<li><span class="wd-ic">${icon}</span><b>${time}</b><span>${what}</span></li>`).join("");
-  const cards: CardSpec[] = [
+function basicsCards(): CardSpec[] {
+  return [
     { pick: "order", icon: "🧾", name: "Guests Order", fact: "Food at tables, drinks at the counter",
       body: `<div class="desc">Cook it in the kitchen, pour it at the taps, carry it over on your two trays.</div>` },
     { pick: "tastes", icon: "🎭", name: "Hidden Tastes", fact: "What goes in decides how it lands",
@@ -998,60 +1041,170 @@ function welcomeBody(): string {
     { pick: "rush", icon: "🌿", name: "No Rush", fact: "Nothing burns, nothing is ruined",
       body: `<div class="desc">The Today list on the left shows where to start.</div>` },
   ];
+}
+function dayOutline(): string {
+  const day = [
+    ["🌅", "6:00", "wake up"], ["📜", "", "choose the menu"], ["🍲", "", "start the pots"], ["🚪", "", "open the door"],
+    ["🍺", "", "serve"], ["🔔", "", "last call"], ["🌙", "2:00", "turn in"],
+  ].map(([icon, time, what]) => `<li><span class="wd-ic">${icon}</span><b>${time}</b><span>${what}</span></li>`).join("");
+  return `<ol class="wl-day">${day}</ol>`;
+}
+function keysLine(): string {
   const keys = touch ? [["Tap", "walk · use"], ["Double tap", "run"], ["Hold", "hurry · clean"]]
     : padActive() ? [["Left stick", "walk"], ["✕", "use"], ["□", "hurry"], ["L1 R1", "pick"], ["L2", "read the room"], ["Options", "pause"]]
     : [["WASD", "walk"], ["Space", "use"], ["F", "hurry"], ["Tab", "pick"], ["Alt", "read the room"], ["P", "pause"], ["H", "all keys"]];
+  return `<div class="wl-keys">${keys.map(([k, what]) => `<span><kbd>${padGlyphs(k)}</kbd>${what}</span>`).join("")}</div>`;
+}
+/** How to play, from the pause menu: a day in outline, the basics, the keys. */
+function welcomeBody(): string {
   return `<div class="welcome">
     <p class="wl-date">${longDate(g.date)}. You're the keeper.</p>
-    <ol class="wl-day">${day}</ol>
-    ${grid(cards, { cols: 4 })}
-    <div class="wl-keys">${keys.map(([k, what]) => `<span><kbd>${padGlyphs(k)}</kbd>${what}</span>`).join("")}</div>
+    ${dayOutline()}
+    ${grid(basicsCards(), { cols: 4 })}
+    ${keysLine()}
   </div>`;
 }
-if (g.location) {
-  openMenu({
-    title: g.day > 1 ? `Welcome back: ${shortDate(g.date)}` : "Welcome to the Travelling Inn",
-    modal: true,
-    body: welcomeBody(),
-    items: [{ label: g.day > 1 ? "Continue" : "Start game", button: "primary", action: () => {
-      closeAll(); unlockAudio();
-      const step = savedTutorialStep;
-      if (step === undefined) return;
-      askChoice({
-        title: "Carry on with the tutorial?",
-        body: `<p>You were on step ${step + 1} of ${STEPS.length}. Pick it up where you left off, or carry on without it.</p>`,
-        confirm: "Yes, carry on", cancel: "No, skip it", onConfirm: () => { startWalkthrough(g, step); save(g); closeAll(); }, onCancel: () => { save(g); closeAll(); },
-      });
-    } }],
-  });
-} else {
-  // A new save: the welcome, then where does the inn stand (it shapes the year, the weather and who comes
-  // in), then which inn: the big tavern or a small one.
-  const settle = (id: LocationId) => {
-    g.location = id;
-    openInnPicker((inn) => {
-      g.setInn(inn);
-      wearInStartingPieces(g);
-      buildRooms(g); // sound carries through this inn's rooms
-      g.weather = newWeather(g.date.season, g.loc);
-      g.log.length = 0;
-      beginDay(g); // the morning again, at the chosen place
-      const begin = (guided: boolean) => { if (guided) startWalkthrough(g); save(g); closeAll(); };
-      closeAll();
-      askChoice({
-        title: "Play the tutorial?",
-        body: `<p>Nine small steps through your first morning: the bill of fare, a pot of stew, your first guest served, and a first buy. Each one puts a little money in the purse.</p><p class="muted">Or skip it and find your own way.</p>`,
-        confirm: "Yes, show me", cancel: "No, skip it", onConfirm: () => begin(true), onCancel: () => begin(false),
-      });
-    });
-  };
-  openMenu({
-    title: "Welcome to the Travelling Inn",
-    modal: true,
-    body: welcomeBody(),
-    items: [{ label: "Start game", button: "primary", action: () => { unlockAudio(); openLocationPicker(settle, true); } }],
+// Starting up: the title screen (continue, a new game, options). A new game says what the game is about, then
+// deals the setup as cards; the basics come once the game's under way: straight after the setup, or when the
+// tutorial's done.
+/** Set just before a save is reset and the page reloads: the page then opens on the title, not the note before it. */
+const RESET_FLAG = "inn-reset";
+function resetAndReload(): void {
+  resetSave();
+  try { sessionStorage.setItem(RESET_FLAG, "1"); } catch { /* storage off */ }
+  location.reload();
+}
+/** Play has begun: the outside (weather, street) is heard from here on, not over the title and the setup. */
+let inTavern = false;
+function enterTavern(): void { inTavern = true; document.body.classList.remove("starting"); }
+setCardSound((sound) => g.bus.emit({ type: "MenuSound", sound }));
+
+/** The basics, as cards to keep: once the setup's done (here you go), or when the tutorial ends (well done). */
+function openBasics(afterTutorial: boolean): void {
+  g.modal = true;
+  openSpread({
+    kicker: afterTutorial ? "The tutorial's done" : `${longDate(g.date)} · ${g.loc.name}`,
+    title: afterTutorial ? "Well done, keeper!" : "Here you go: the inn is yours",
+    subtitle: afterTutorial
+      ? "You've served your first guest, and the rest is yours to find out. Here's the short version, to keep; it's under How to play in the pause menu too."
+      : "Here's how a day goes, in short. It's under How to play in the pause menu whenever you want it.",
+    above: dayOutline(),
+    cards: [...basicsCards(), {
+      pick: "go", icon: afterTutorial ? "🍀" : "🔑", name: afterTutorial ? "Carry on" : "Start the day", fact: afterTutorial ? "Back to your inn" : "The doors are yours to open",
+      body: `<div class="desc">${afterTutorial ? "Try new dishes, mind the weather, and keep striving for a Delight." : "Set the bill of fare at the desk, start a pot, and open the front door."}</div>`,
+    }],
+    focus: 4,
+    playable: ["go"],
+    hint: afterTutorial ? "Play Carry on when you're ready" : "Play Start the day when you're ready",
+    below: keysLine(),
+    onPlay: () => { g.modal = false; },
   });
 }
+
+/** What the game is about, before choosing the inn's details. */
+function openAbout(dealAfterMs = 0): void {
+  g.modal = true;
+  openSpread({
+    dealAfterMs,
+    kicker: "A new game",
+    title: "The Travelling Inn (prototype)",
+    subtitle: "A cosy game about keeping an inn, soup to nuts: cook, pour and serve—getting to know whoever comes through your doors.",
+    above: `<ul class="ab-pillars">${[
+      ["🍲", "Cook and serve", "Stew on the hob, tea in the kettle, ale at the tap. Carry it out on your two trays."],
+      ["🎭", "Learn your guests", "Everyone has their own tastes, and nobody tells you outright. Watch, remember, delight them."],
+      ["⛅", "Weather the year", "Rain, snow and summer heat change who comes in, what they want, and how warm to keep the room."],
+      ["🪙", "Grow the place", "Spend what you earn on supplies, better hardware, and a snugger old inn."],
+    ].map(([icon, name, line]) => `<li><span class="ab-ic">${icon}</span><b>${name}</b><span>${line}</span></li>`).join("")}</ul>`,
+    cards: [
+      { pick: "deal", icon: "🗺️", name: "Set up your inn", fact: "Where, which, when", body: `<div class="desc">You'll be dealt a few cards: where your inn stands, its size, the season you open in, and a guided first day if you like.</div>` },
+    ],
+    hint: "Play the card to set up your inn",
+    onBack: openTitle,
+    onPlay: () => openDeal(settle, openTitle),
+  });
+}
+
+/** The setup's done: the place, the inn, the season; the tutorial, or the basics straight away. */
+function settle(d: Dealt): void {
+  g.modal = false;
+  enterTavern();
+  g.location = d.location;
+  g.calendarStart = d.season;
+  g.setInn(d.inn);
+  wearInStartingPieces(g);
+  buildRooms(g); // sound carries through this inn's rooms
+  g.weather = newWeather(g.date.season, g.loc);
+  g.log.length = 0;
+  beginDay(g); // the morning again, at the chosen place and season
+  if (d.guided) startWalkthrough(g);
+  save(g);
+  if (!d.guided) openBasics(false);
+}
+
+/** Back to the inn as it was saved, with the tutorial picked up if it was under way. */
+function carryOn(): void {
+  g.modal = false;
+  enterTavern();
+  enterTheInn();
+  const step = savedTutorialStep;
+  if (step === undefined) return;
+  askChoice({
+    title: "Carry on with the tutorial?",
+    body: `<p>You were on step ${step + 1} of ${STEPS.length}. Pick it up where you left off, or carry on without it.</p>`,
+    confirm: "Yes, carry on", cancel: "No, skip it", onConfirm: () => { startWalkthrough(g, step); save(g); closeAll(); }, onCancel: () => { save(g); closeAll(); },
+  });
+}
+
+/** A new game: with an inn saved, after asking (the page starts afresh, on the title). */
+function newGame(): void {
+  if (!g.location) { openAbout(SOUND_TUNING.newGameDealAfterMs); return; }
+  g.modal = true;
+  askChoice({
+    title: "Start a new game?",
+    body: `<p>Your inn at the ${g.loc.name.toLowerCase()}, its purse, the journal and every regular you've met are forgotten.</p><p class="muted">This can't be undone.</p>`,
+    confirm: "Start a new game", cancel: "Keep my inn", danger: true,
+    onConfirm: resetAndReload,
+    onCancel: () => { closeAll(); openTitle(); },
+  });
+}
+
+/** The title screen: carry on with the saved inn, start a new game, or the options. */
+function openTitle(): void {
+  g.modal = true;
+  const saved = !!g.location;
+  openTitleScreen({
+    kicker: "Welcome to",
+    title: "The Travelling Inn",
+    subtitle: saved ? `Your inn at the ${g.loc.name.toLowerCase()} is waiting.` : "A cosy inn-keeping game.",
+    buttons: [
+      ...(saved ? [{ pick: "continue", label: "Continue", note: `Day ${g.day} · ${shortDate(g.date)}` }] : []),
+      { pick: "new", label: "New game", note: saved ? "Start afresh; your saved inn is forgotten" : "Open your own inn", sound: saved ? undefined : "newGame", hover: "hoverSpecial" },
+      { pick: "options", label: "Options", note: "Sound, display and keys" },
+    ],
+    onPick: (pick) => {
+      unlockAudio();
+      if (pick === "continue") carryOn();
+      else if (pick === "new") newGame();
+      else { g.modal = true; openPause(true); }
+    },
+  });
+}
+
+let justReset = false;
+try { justReset = sessionStorage.getItem(RESET_FLAG) === "1"; sessionStorage.removeItem(RESET_FLAG); } catch { /* storage off */ }
+if (justReset) openTitle();
+else openPressAnyKey({
+  kicker: "Welcome to",
+  title: "The Travelling Inn",
+  note: [
+    "Hei! Thanks for trying this out.\nThis is a very very early prototype—no art, but plenty of sounds, for example.\nThe goal is to test the systems, and find out if the loops I envision are fun to go through.",
+    "Right now, it's a small experience filled with systems you might not realize at first.\nYou cook, you clean, you choose the menu, you decide the open hours, order supplies in, arrange tables, etc. Even warmth is something to consider.",
+    "I hope you have fun—even for a little bit. That would've made it worth it already.\nIf you do—have fun, that is—let me know!",
+    "Cheers and good luck, Inn Keeper =D",
+  ],
+  ready: () => soundsReady(SETUP_SOUNDS, SOUND_TUNING.pressAnyKeyWaitMs),
+  onGo: openTitle,
+});
 
 let last = performance.now();
 let hudTimer = 0;
@@ -1095,9 +1248,15 @@ function frame(now: number): void {
   watchSkills(g);
   updateMenuGuide(g);
   watchObjectives(g);
-  soundscape(g, realDt);
+  soundscape(g, realDt, inTavern);
   const lens = updateInsight(realDt);
-  view = settings.iso ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0) : computeView(canvas, g, 22, statusClearance(), zoom() * lens);
+  edgePan(realDt);
+  view = settings.iso ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0, pan) : computeView(canvas, g, 22, statusClearance(), zoom() * lens, pan);
+  if (pan.x || pan.y) {
+    // Only as far as the map goes: what the edge stopped doesn't build up.
+    const still = settings.iso ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0) : computeView(canvas, g, 22, statusClearance(), zoom() * lens);
+    pan.x = still.ox - view.ox; pan.y = still.oy - view.oy;
+  }
   (view.iso ? drawIso : draw)(ctx, g, view, g.arranging ? null : target, clickDest);
   drawArrange(ctx, g, view);
   drawViewNote();

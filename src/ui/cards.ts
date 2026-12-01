@@ -104,7 +104,8 @@ function tilt(el: HTMLElement, x: number, y: number): void {
 function untilt(el: HTMLElement): void {
   for (const v of ["--rx", "--ry", "--mx", "--my"]) el.style.removeProperty(v);
 }
-function followPointer(el: HTMLElement): void {
+/** The card tilts towards the pointer over it, and settles when it leaves. */
+export function followPointer(el: HTMLElement): void {
   el.addEventListener("pointermove", (e) => {
     const r = el.getBoundingClientRect();
     tilt(el, ((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
@@ -140,7 +141,7 @@ const fitters = new WeakMap<HTMLElement, () => void>();
 
 /** The right stick on a controller: tilts the card picked up (or the one with the focus). */
 export function padTilt(x: number, y: number): void {
-  const el = pickedUp() ?? document.querySelector<HTMLElement>(".menu-view .icard.focus");
+  const el = pickedUp() ?? document.querySelector<HTMLElement>(".menu-view .icard.focus, #deal .dl-c.focused .icard");
   if (!el) return;
   if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01) untilt(el); else tilt(el, x, y);
 }
