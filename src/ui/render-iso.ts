@@ -624,7 +624,7 @@ export function isoPick(g: Game, v: View, sx: number, sy: number): Vec {
     const foot = P(v, p.pos.x, p.pos.y);
     if (Math.abs(sx - foot.x) < ts * 0.3 && sy < foot.y + ts * 0.12 && sy > foot.y - (HEAD_Z * ISO.z + HEAD_R) * ts) return { ...p.pos };
   }
-  const blocks = solids(g, v).filter((s) => s.t.def.kind !== "wall").sort((a, b) => turnedTile(v, b.t.x, b.t.y).d - turnedTile(v, a.t.x, a.t.y).d);
+  const blocks = solids(g, v).filter((s) => s.t.def.kind !== "wall" || s.t.def.name === "Window").sort((a, b) => turnedTile(v, b.t.x, b.t.y).d - turnedTile(v, a.t.x, a.t.y).d);
   for (const s of blocks) if (inside(boxOutline(v, s.t.x, s.t.y, s.z), { x: sx, y: sy })) return { x: s.t.x + 0.5, y: s.t.y + 0.5 };
   return unproject(v, sx, sy);
 }

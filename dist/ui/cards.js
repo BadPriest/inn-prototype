@@ -109,7 +109,7 @@ export function flipCard() {
 const fitters = new WeakMap();
 /** The right stick on a controller: tilts the card picked up (or the one with the focus). */
 export function padTilt(x, y) {
-    const el = pickedUp() ?? document.querySelector(".menu-view .icard.focus, #deal .dl-c.focused .icard");
+    const el = pickedUp() ?? document.querySelector(".menu-view .icard.focus, #deal .dl-c.focused .icard, #deal .fp");
     if (!el)
         return;
     if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01)

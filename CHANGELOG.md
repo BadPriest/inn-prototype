@@ -6,6 +6,23 @@ From build 92 on, every build that changes the game gets an entry here, with the
 
 ---
 
+## Build 135 · Dec 2, 2026 · deployed
+
+### Added
+- **The morning paper is a newspaper you hold.** It spins in from far off and lands as a broadsheet: *The Town Courier* (named after where the inn stands), the issue number and the date, three columns of news. The town's news comes as headlines with a short story under each, in modest type; a quiet day looks like a quiet day, filled out with the town's small affairs. The clock stops while you read it. It tilts towards the pointer, or with the right stick, like the cards.
+  - **The weather sits in the corner by the masthead every day:** a small woodcut and a line, and the reminder that forecasts may be wrong. The back has the full forecast: morning, midday, afternoon and evening, each with its sky and how warm it'll be.
+  - **The back of the paper** also has the Hearth & Table (cooking and keeping a house), Trade & Commerce, Town Notices, the Almanac, Letters to the Editor and the Classifieds. F, R3, a right-click or the ↻ tab turns it over.
+  - **Zoom in** with Z, L2 or the mouse wheel. Zoomed in, move the pointer, the right stick or the arrow keys to look around the page; Backspace (○) or a click zooms back out.
+  - **The first morning's paper** leads with the inn's opening: "A new tavern opens in the town centre", across two columns. With the guided first day, a notice points to the Today list. It lands before you have control, and the day starts when you fold it (Enter, Space or a click).
+  - The pictures are placeholders for now.
+
+### Changed
+- **The clock is 20% slower:** 3 seconds of real time per game minute, up from 2.5. The speed-up while the inn is closed or empty is unchanged.
+- **Resetting a game opens on setting up the new inn** (the Set up your inn card), not the title.
+
+### Fixed
+- **Clicking a window opens or closes it.** In the isometric view a click on a window used to walk the keeper to the floor behind it. And the bedroom window, with the desk and the wardrobe under it, couldn't be reached at all; the keeper now reaches a window across what stands under it (up to 2.1 tiles).
+
 ## Build 134 · Dec 2, 2026 · deployed
 
 ### Added

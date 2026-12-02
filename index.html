@@ -576,6 +576,79 @@
   #deal.title .dl-head { min-height:0; margin:0 0 30px; }
   #deal.title h2 { font-size:46px; }
   @keyframes pk-breathe { 0%, 100% { opacity:.45; } 50% { opacity:.95; } }
+  #deal.paper-screen { display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #deal .fp-fit { display:flex; flex-direction:column; align-items:center; gap:14px; flex:none; }
+  #deal .fp { width:1200px; height:780px; box-sizing:border-box; padding:20px 38px 24px; overflow:hidden; display:flex; flex-direction:column; text-align:left; color:#2b2117; font-family:Georgia, "Times New Roman", serif;
+    background:radial-gradient(120% 90% at 30% 20%, #f3ead2 0%, #e9dcbb 60%, #dccb9f 100%); box-shadow:0 30px 60px rgba(0,0,0,.6), inset 0 0 70px rgba(120,90,40,.25); border-radius:2px; position:relative;
+    transform:perspective(1400px) rotateX(calc(var(--rx, 0deg) * .5)) rotateY(calc(var(--ry, 0deg) * .5)) rotate(-1.5deg); transition:transform .2s cubic-bezier(.2,.8,.3,1); }
+  #deal .fp.zoomed { transform:perspective(1400px) rotateX(calc(var(--rx, 0deg) * .1)) rotateY(calc(var(--ry, 0deg) * .1)) rotate(-1.5deg); }
+  #deal .fp::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(55% 45% at var(--mx, 50%) var(--my, 50%), rgba(255,250,235,.35), rgba(255,250,235,0) 70%); mix-blend-mode:soft-light; }
+  #deal .fp.back { background:radial-gradient(120% 90% at 70% 20%, #efe5ca 0%, #e5d7b4 60%, #d8c698 100%); }
+  #deal .fp-side { flex:1; min-height:0; display:flex; flex-direction:column; }
+  #deal .fp-top { display:grid; grid-template-columns:230px 1fr 230px; align-items:center; gap:18px; padding-bottom:8px; border-bottom:3px double #2b2117; }
+  #deal .fp-mast { font:64px/1.05 "Old English Text MT", "Engravers Old English", "UnifrakturMaguntia", Georgia, serif; text-align:center; white-space:nowrap; }
+  #deal .fp-ear { display:flex; gap:9px; align-items:center; border:1px solid #2b2117; outline:1px solid rgba(43,33,23,.5); outline-offset:2px; padding:6px 9px; font:12px/1.3 Georgia, serif; }
+  #deal .fp-ear b { display:block; font:700 10px Georgia, serif; letter-spacing:.16em; text-transform:uppercase; margin-bottom:2px; }
+  #deal .fp-ear i { display:block; font-size:10.5px; line-height:1.25; margin-top:3px; opacity:.85; }
+  #deal .fp-ear.right { justify-content:center; text-align:center; font-style:italic; }
+  #deal .fp-ear.right b { font-style:normal; }
+  #deal .fp-glyph { width:40px; height:40px; flex:none; }
+  #deal .fp-glyph.ear { width:48px; height:48px; }
+  #deal .fp-line { display:flex; justify-content:space-between; font:600 11px Georgia, serif; letter-spacing:.14em; text-transform:uppercase; padding:5px 2px; border-bottom:1px solid #2b2117; }
+  #deal .fp-run { display:flex; justify-content:space-between; align-items:baseline; font:600 11px Georgia, serif; letter-spacing:.14em; text-transform:uppercase; padding-bottom:5px; border-bottom:3px double #2b2117; }
+  #deal .fp-run span:first-child { font:26px/1 "Old English Text MT", "Engravers Old English", "UnifrakturMaguntia", Georgia, serif; letter-spacing:0; text-transform:none; }
+  #deal .fp-grid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:minmax(0, 1fr); margin-top:12px; }
+  #deal .fp-col { min-height:0; overflow:hidden; padding:0 16px; border-left:1px solid rgba(43,33,23,.4); }
+  #deal .fp-col:first-child { padding-left:0; border-left:0; }
+  #deal .fp-col:last-child { padding-right:0; }
+  #deal .fp-col.span2 { grid-column:span 2; }
+  #deal .fp-sec { font:700 11.5px Georgia, serif; letter-spacing:.2em; text-transform:uppercase; text-align:center; margin:0 0 9px; padding:3px 0; border-top:2px solid #2b2117; border-bottom:1px solid #2b2117; }
+  #deal .fp-art { margin:0 0 12px; }
+  #deal .fp-art h3 { margin:0 0 5px; font-family:Georgia, serif; font-weight:700; }
+  #deal .fp-art.l1 h3 { font-size:38px; line-height:1.05; text-transform:uppercase; letter-spacing:.02em; text-align:center; }
+  #deal .fp-art.l2 h3 { font-size:21px; line-height:1.15; }
+  #deal .fp-art.l3 h3 { font-size:15.5px; line-height:1.2; }
+  #deal .fp-kick { font:700 10.5px Georgia, serif; letter-spacing:.2em; text-transform:uppercase; text-align:center; margin-bottom:4px; }
+  #deal .fp-deck { font:italic 16px/1.35 Georgia, serif; text-align:center; margin:4px 40px 10px; }
+  #deal .fp-body p, #deal .fp-alm { font:14px/1.45 Georgia, serif; text-align:justify; hyphens:auto; margin:0 0 8px; }
+  #deal .fp-alm { font-style:italic; }
+  #deal .span2 .fp-body { column-count:2; column-gap:30px; column-rule:1px solid rgba(43,33,23,.3); }
+  #deal .fp-art.cap .fp-body > p:first-child::first-letter { float:left; font:700 46px/.82 Georgia, serif; margin:4px 6px 0 0; }
+  #deal .fp-cut { margin:2px 0 10px; }
+  #deal .fp-cut-art { height:120px; display:flex; align-items:flex-end; justify-content:center; border:1.5px solid #2b2117; outline:1px solid rgba(43,33,23,.45); outline-offset:2px;
+    background:repeating-linear-gradient(135deg, rgba(43,33,23,.16) 0 1px, transparent 1px 6px), radial-gradient(70% 80% at 50% 40%, rgba(43,33,23,.12), transparent 70%); }
+  #deal .fp-cut.wide .fp-cut-art { height:190px; }
+  #deal .fp-cut.small .fp-cut-art { height:96px; }
+  #deal .fp-cut-art span { font:italic 11px Georgia, serif; background:#ece1c2; padding:2px 8px; margin-bottom:8px; border:1px solid rgba(43,33,23,.4); }
+  #deal .fp-orn { text-align:center; font-size:15px; margin:4px 0 10px; opacity:.8; }
+  #deal .fp-briefs { list-style:none; margin:0 0 10px; padding:0; }
+  #deal .fp-briefs li { font:13px/1.4 Georgia, serif; padding:4px 0; border-bottom:1px dotted rgba(43,33,23,.45); }
+  #deal .fp-briefs li:last-child { border-bottom:0; }
+  #deal .fp-notice { break-inside:avoid; border:2px solid #2b2117; outline:1px solid #2b2117; outline-offset:2px; padding:8px 12px; margin:6px 3px 10px; text-align:center; font:13.5px/1.4 Georgia, serif; }
+  #deal .fp-notice.plain { border-width:1px; outline-color:rgba(43,33,23,.45); font-style:italic; }
+  #deal .fp-notice > b { display:block; font:700 11px Georgia, serif; font-style:normal; letter-spacing:.14em; text-transform:uppercase; margin-bottom:4px; }
+  #deal .fp-notice p { margin:0; }
+  #deal .fp-weather { display:grid; grid-template-columns:1fr auto; gap:26px; align-items:center; margin-top:10px; padding-bottom:10px; border-bottom:3px double #2b2117; }
+  #deal .fp-wtext .fp-sec { text-align:left; }
+  #deal .fp-wtext p { font:14px/1.4 Georgia, serif; margin:0 0 4px; }
+  #deal .fp-wtext .fp-disc { font-style:italic; font-size:12.5px; }
+  #deal .fp-parts { display:flex; }
+  #deal .fp-part { width:104px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:0 6px; border-left:1px solid rgba(43,33,23,.4); text-align:center; }
+  #deal .fp-part .pn { font:700 10px Georgia, serif; letter-spacing:.16em; text-transform:uppercase; }
+  #deal .fp-part .sk { font:700 12.5px Georgia, serif; }
+  #deal .fp-part .tp { font:italic 12.5px Georgia, serif; }
+  #deal .fp-letter { margin:0 0 10px; font:italic 13.5px/1.45 Georgia, serif; text-align:justify; }
+  #deal .fp-letter cite { display:block; text-align:right; font:11px Georgia, serif; letter-spacing:.08em; text-transform:uppercase; margin-top:2px; }
+  #deal .fp-letter cite::before { content:"— "; }
+  #deal .fp-ads p { font:12.5px/1.35 Georgia, serif; margin:0; padding:5px 0; border-bottom:1px solid rgba(43,33,23,.35); }
+  #deal .fp-ads p:last-child { border-bottom:0; }
+  #deal .fp-turn { position:absolute; right:14px; bottom:12px; z-index:3; width:42px; height:42px; border-radius:50%; padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 35% 30%, #4a3826, #23170e); color:#ffd34d; border:2px solid #c9a24a; box-shadow:0 4px 10px rgba(0,0,0,.6); transition:transform .15s; }
+  #deal .fp-turn:hover { transform:scale(1.08) rotate(-15deg); }
+  #deal .fp-turn .fa { font:700 16px/1 system-ui; }
+  #deal .fp-turn .fk { font:700 10px/1.1 system-ui; color:#fff2cc; }
+  #deal .fp-hint { font:14px system-ui; color:#e9d5a8; opacity:0; transition:opacity .4s; }
+  #deal .fp-hint.shown { opacity:1; }
   #deal .pk-note { max-width:700px; margin:6px auto 0; padding:20px 28px; border-radius:12px; background:rgba(255,240,210,.04); border:1px solid rgba(233,213,168,.14); text-align:left; }
   #deal .pk-note p { margin:0 0 12px; font:italic 15px/1.55 Georgia, serif; color:#d8c6a2; }
   #deal .pk-note p:last-child { margin:0; color:#ffd34d; }

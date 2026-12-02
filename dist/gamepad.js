@@ -11,10 +11,12 @@
 // Menus:    D-pad or left stick move over the cards · ✕ pick (like Space: a card, an item) · the buttons under a card
 //           screen: □ confirm (Enter), △ the alternative (1), ○ cancel, else back or close (Backspace) · L3 take one off
 //           (Delete: a pack off the slip) · R3 turn the card in hand over (F) · right stick tilt it · L1/R1 switch tabs, L2/R2 the tabs inside them
+//           The paper: L2 zooms in, then the right stick moves round it
 // Kitchen:  left stick moves a cursor · ✕ pick up / place · ○ put back or finish · □ buy · △ another ·
 //           L2 get rid of the piece in hand
 import { padAlt, padCancel, padConfirm } from "./ui/menu.js";
 import { padTilt } from "./ui/cards.js";
+import { dealStick } from "./ui/deal.js";
 // Standard mapping (what Chrome and Edge give a DualSense or an Xbox pad). `share` is Create on a DualSense, View on Xbox.
 const B = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, share: 8, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15, ps: 16, touchpad: 17 };
 const DEAD = 0.22; // stick dead zone
@@ -166,12 +168,14 @@ export function pollPad(dt) {
             key("Delete");
         if (pressed(B.r3))
             key("f");
-        // The right stick tilts the card in hand.
+        // The right stick tilts the card in hand, or moves round the paper zoomed in.
         if (right) {
-            padTilt(right.x, right.y);
+            if (!dealStick(right.x, right.y))
+                padTilt(right.x, right.y);
             tilting = true;
         }
         else if (tilting) {
+            dealStick(0, 0);
             padTilt(0, 0);
             tilting = false;
         }

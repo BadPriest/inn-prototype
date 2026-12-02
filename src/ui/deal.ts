@@ -98,6 +98,12 @@ const SET_DOWN = { contact: 310, bellAfter: 70 };
 const FLY = { up: 420, lower: 460, deal: 480, stagger: 110, formed: 300, press: 110, clear: 240, glide: 640, settle: 180, beat: 160, comeBack: 620 };
 /** "Press any key": the prompt's answer to the press, at least this long, then the screen's fade. */
 const PRESS = { ack: 450, leave: 500 };
+/**
+ * The paper: spinning in, turning over (each half), folding away, then the screen behind it fading. The sheet's
+ * size (px, as in index.html's .fp); zoomed in, how much bigger, how fast it eases there (per second), and how fast
+ * the right stick moves across it (sheet widths per second).
+ */
+const PAPER = { in: 1100, out: 380, fade: 300, turn: 140, sheetW: 1200, sheetH: 780, zoom: 1.75, ease: 12, stickPan: 1.2, keyPan: 0.35 };
 /** Turning a card over in the hand: how long it takes to narrow to its edge (and as long to widen again). */
 const TURN_MS = 130;
 /** A card landing on the table:the halo's spread (px) and length, then the sheen across the card, starting a little after. */
@@ -179,6 +185,9 @@ export function setCardSound(fn: (s: MenuSound) => void): void { sound = fn; }
 export const dealOpen = (): boolean => !!root;
 /** A key while the deal is on screen. */
 export function dealKey(e: KeyboardEvent): void { onKey?.(e); }
+let onStick: ((x: number, y: number) => boolean) | null = null;
+/** The right stick while the deal is on screen: true if it used it (moving round the paper zoomed in), so it doesn't tilt it too. */
+export function dealStick(x: number, y: number): boolean { return onStick?.(x, y) ?? false; }
 
 /** Deal the new game. `onDone` gets what was played. */
 /** `onBack`: Esc or Backspace on the first hand, with nothing played yet. */
@@ -658,6 +667,138 @@ export function openTitleScreen(s: { kicker: string; title: string; subtitle: st
 }
 
 /**
+ * The paper: it spins in from afar until it fills the view, waits to be read, and folds away on Enter or a click,
+ * then `onDone`. Columns drop their `.fp-fill` pieces, last first, until they fit. F (R3), a right-click or its tab turns it over. Z, L2 or the wheel zooms in; zoomed, the pointer,
+ * the right stick or the arrows move round the page, and Backspace (○) or a click zooms out. E shows the next of
+ * `editions`. `foldTo` ends the hint ("start the day", "back to the desk").
+ */
+export function openFrontPage(s: { editions: string[][]; foldTo: string; onDone: () => void }): void {
+  closeDeal();
+  root = document.createElement("div");
+  root.id = "deal";
+  root.className = "paper-screen";
+  const pad = padActive();
+  root.innerHTML = `<div class="fp-fit"><div class="fp"><div class="fp-side">${s.editions[0][0]}</div><button class="fp-turn" title="Turn it over (F, right-click)"><span class="fa">↻</span><span class="fk">${pad ? "R3" : "F"}</span></button></div><div class="fp-hint"></div></div>`;
+  document.body.appendChild(root);
+  const screen = root;
+  const fitEl = screen.querySelector<HTMLElement>(".fp-fit")!;
+  const paper = screen.querySelector<HTMLElement>(".fp")!;
+  const side = screen.querySelector<HTMLElement>(".fp-side")!;
+  const hint = screen.querySelector<HTMLElement>(".fp-hint")!;
+  hint.textContent = `${pad ? "R3" : "F"} turns it over · ${pad ? "L2" : "Z or the wheel"} zooms in · ${pad ? padGlyphs("Space") : "Enter"} or a click: fold it up and ${s.foldTo}`;
+  let ready = false, gone = false, edition = 0, showing = 0;
+  const fitColumns = () => side.querySelectorAll<HTMLElement>(".fp-col").forEach((c) => {
+    let extra: HTMLElement | undefined;
+    while (c.scrollHeight > c.clientHeight + 1 && (extra = [...c.querySelectorAll<HTMLElement>(".fp-fill")].pop())) extra.remove();
+  });
+  fitColumns();
+  const view = { z: 1, zoomTo: 1, x: 0, y: 0, toX: 0, toY: 0, stickX: 0, stickY: 0 };
+  const fitScale = () => Math.min(1, (window.innerHeight - 60) / PAPER.sheetH, (window.innerWidth - 40) / PAPER.sheetW);
+  const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+  const place = () => {
+    const k = fitScale() * view.z;
+    const reachX = Math.max(0, (PAPER.sheetW * k - window.innerWidth) / 2 + 30);
+    const reachY = Math.max(0, (PAPER.sheetH * k - window.innerHeight) / 2 + 30);
+    fitEl.style.transform = `translate(${(-view.x * reachX).toFixed(1)}px, ${(-view.y * reachY).toFixed(1)}px) scale(${k.toFixed(4)})`;
+  };
+  place();
+  window.addEventListener("resize", place);
+  let last = performance.now();
+  const frame = (now: number) => {
+    if (root !== screen) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (view.zoomTo > 1 && (view.stickX || view.stickY)) {
+      view.toX = clamp(view.toX + view.stickX * PAPER.stickPan * dt * 2);
+      view.toY = clamp(view.toY + view.stickY * PAPER.stickPan * dt * 2);
+    }
+    const t = Math.min(1, dt * PAPER.ease);
+    view.z += (view.zoomTo - view.z) * t;
+    view.x += (view.toX - view.x) * t;
+    view.y += (view.toY - view.y) * t;
+    place();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  const zoomed = () => view.zoomTo > 1;
+  const zoom = (on: boolean, at: { x: number; y: number } | null = null) => {
+    if (!ready || on === zoomed()) return;
+    view.zoomTo = on ? PAPER.zoom : 1;
+    if (on && at) { view.toX = clamp((at.x / window.innerWidth) * 2 - 1); view.toY = clamp((at.y / window.innerHeight) * 2 - 1); }
+    if (!on) { view.toX = 0; view.toY = 0; }
+    paper.classList.toggle("zoomed", on);
+    hint.classList.toggle("shown", !on);
+    sound("pageTurn");
+  };
+  onStick = (x, y) => {
+    if (!zoomed()) return false;
+    view.stickX = x; view.stickY = y;
+    return true;
+  };
+  sound("paperOpen");
+  const flyIn = paper.animate([
+    { transform: "translateY(-30vh) scale(.04) rotate(-540deg)", opacity: 0 },
+    { opacity: 1, offset: 0.15 },
+    { transform: "scale(1.03) rotate(-1deg)", offset: 0.85 },
+    { transform: "scale(1) rotate(-1.5deg)", opacity: 1 },
+  ], { duration: PAPER.in, easing: "cubic-bezier(.2,.7,.25,1)", fill: "both" });
+  void flyIn.finished.then(() => { flyIn.cancel(); followPointer(paper); ready = true; hint.classList.add("shown"); });
+  const swap = async (next: () => void) => {
+    if (!ready || gone) return;
+    ready = false;
+    sound("pageTurn");
+    await paper.animate([{ transform: "rotate(-1.5deg) scaleX(1)" }, { transform: "rotate(-1.5deg) scaleX(0)" }], { duration: PAPER.turn, easing: "ease-in" }).finished;
+    next();
+    side.innerHTML = s.editions[edition][showing];
+    paper.classList.toggle("back", showing > 0);
+    fitColumns();
+    await paper.animate([{ transform: "rotate(-1.5deg) scaleX(0)" }, { transform: "rotate(-1.5deg) scaleX(1)" }], { duration: PAPER.turn, easing: "ease-out" }).finished;
+    ready = true;
+  };
+  const turnOver = () => swap(() => { showing = (showing + 1) % s.editions[edition].length; });
+  const nextEdition = () => swap(() => { edition = (edition + 1) % s.editions.length; showing = 0; });
+  const fold = async () => {
+    if (!ready || gone) return;
+    gone = true;
+    onStick = null;
+    sound("paperClose");
+    hint.classList.remove("shown");
+    await paper.animate([{ transform: "scale(1) rotate(-1.5deg)", opacity: 1 }, { transform: "translateY(20vh) scale(.6) rotate(4deg)", opacity: 0 }],
+      { duration: PAPER.out, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" }).finished;
+    await screen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PAPER.fade, easing: "ease-out", fill: "forwards" }).finished;
+    window.removeEventListener("resize", place);
+    if (root === screen) closeDeal();
+    s.onDone();
+  };
+  screen.querySelector(".fp-turn")!.addEventListener("click", (e) => { e.stopPropagation(); void turnOver(); });
+  screen.addEventListener("contextmenu", (e) => { e.preventDefault(); void turnOver(); });
+  screen.addEventListener("click", () => { if (zoomed()) zoom(false); else void fold(); });
+  screen.addEventListener("pointermove", (e) => {
+    if (!zoomed() || !e.isTrusted) return;
+    view.toX = clamp((e.clientX / window.innerWidth) * 2.4 - 1.2);
+    view.toY = clamp((e.clientY / window.innerHeight) * 2.4 - 1.2);
+  });
+  screen.addEventListener("wheel", (e) => { e.preventDefault(); zoom(e.deltaY < 0, { x: e.clientX, y: e.clientY }); }, { passive: false });
+  const nudge = (dx: number, dy: number) => { view.toX = clamp(view.toX + dx * PAPER.keyPan); view.toY = clamp(view.toY + dy * PAPER.keyPan); };
+  onKey = (e) => {
+    const k = e.key;
+    if (zoomed()) {
+      if (k === "ArrowLeft" || k === "a" || k === "A") return nudge(-1, 0);
+      if (k === "ArrowRight" || k === "d" || k === "D") return nudge(1, 0);
+      if (k === "ArrowUp" || k === "w" || k === "W") return nudge(0, -1);
+      if (k === "ArrowDown" || k === "s" || k === "S") return nudge(0, 1);
+    }
+    if (e.repeat) return;
+    if (k === "f" || k === "F") void turnOver();
+    else if (k === "e" || k === "E") void nextEdition();
+    else if (k === "z" || k === "Z" || k === "PageUp") zoom(!zoomed());
+    else if (k === "PageDown") zoom(false);
+    else if (zoomed() && (k === "Backspace" || k === "Escape")) { e.preventDefault(); zoom(false); }
+    else if (["Enter", " ", "Escape", "Backspace"].includes(k)) { e.preventDefault(); void fold(); }
+  };
+}
+
+/**
  * Before the title: the name and "press any key". That first press is what lets the browser play sound, so the
  * screen waits for `ready` (the title's sounds decoded) before it fades into `onGo`.
  */
@@ -699,4 +840,5 @@ function closeDeal(): void {
   root?.remove();
   root = null;
   onKey = null;
+  onStick = null;
 }

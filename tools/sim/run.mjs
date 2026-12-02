@@ -51,7 +51,7 @@ await evaluate(`(async () => {
   await play("new game"); await wait(1200); await play("set up your inn");
   await play(${JSON.stringify(String(args.location ?? "").toLowerCase())});
   await play("small tavern"); await play(""); await play("find my own way");
-  click("open the inn"); await wait(2400); await play("start the day");
+  click("open the inn"); await wait(3300); window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })); await wait(1000); await play("start the day");
 })()`);
 if (args.season) console.log(await evaluate(`(() => {
   const g = window.game;

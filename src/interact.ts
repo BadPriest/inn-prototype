@@ -121,7 +121,7 @@ export function findTargets(g: Game): Target[] {
   // Set-down trays win over the table or counter they sit on.
   for (const t of g.setDown) consider({ type: "tray", t }, { x: t.x + 0.45, y: t.y + 0.45 }, 1.5);
   for (const c of g.crates) consider({ type: "crate", c }, { x: c.x + 0.5, y: c.y + 0.5 }, 1.4);
-  for (const w of g.world.windows) consider({ type: "window", x: w.x, y: w.y }, { x: w.x + 0.5, y: w.y + 0.5 }, FURNITURE_RANGE, 0.05);
+  for (const w of g.world.windows) consider({ type: "window", x: w.x, y: w.y }, { x: w.x + 0.5, y: w.y + 0.5 }, TUNING.windowReach, 0.05);
   found.sort((a, b) => a.s - b.s);
   // Uninteresting furniture (walls of the room, as it were) doesn't crowd the choice.
   const quiet = new Set(["wardrobe", "coats"]);

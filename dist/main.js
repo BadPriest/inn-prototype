@@ -30,6 +30,7 @@ import { updateFrontDoor } from "./door.js";
 import { cancelPour, updatePour } from "./serving.js";
 import { watchObjectives } from "./objectives.js";
 import { initWalkthrough, startWalkthrough, updateWalkthrough, STEPS } from "./walkthrough.js";
+import { openNewspaper } from "./ui/newspaper.js";
 import { initLevelUp } from "./ui/levelup.js";
 import { updateMenuGuide } from "./ui/quest.js";
 import { watchSkills } from "./skills.js";
@@ -357,12 +358,12 @@ function clickAt(p, slop = 0) {
         return true;
     }
     if (g.world.windows.some((w) => w.x === tx && w.y === ty)) {
-        if (dist(g.keeper.pos, { x: tx + 0.5, y: ty + 0.5 }) <= 1.45) {
+        if (dist(g.keeper.pos, { x: tx + 0.5, y: ty + 0.5 }) <= TUNING.windowReach) {
             faceTowards({ x: tx + 0.5, y: ty + 0.5 });
             use({ type: "window", x: tx, y: ty });
             return true;
         }
-        const spot = nearestReachable({ x: tx + 0.5, y: ty + 0.5 }, 1.3);
+        const spot = nearestReachable({ x: tx + 0.5, y: ty + 0.5 }, TUNING.windowReach - 0.05);
         if (spot)
             go(spot, `window:${tx},${ty}`);
         return true;
@@ -696,7 +697,7 @@ function inReach(t) {
     if (t.type === "spill")
         return dist({ x: t.s.x + 0.5, y: t.s.y + 0.5 }, k) <= 1.2;
     if (t.type === "window")
-        return dist({ x: t.x + 0.5, y: t.y + 0.5 }, k) <= 1.45;
+        return dist({ x: t.x + 0.5, y: t.y + 0.5 }, k) <= TUNING.windowReach;
     return t.f.tiles.some((tt) => dist({ x: tt.x + 0.5, y: tt.y + 0.5 }, k) <= 1.45);
 }
 function targetPos(t) {
@@ -1282,7 +1283,7 @@ function welcomeBody() {
 // Starting up: the title screen (continue, a new game, options). A new game says what the game is about, then
 // deals the setup as cards; the basics come once the game's under way: straight after the setup, or when the
 // tutorial's done.
-/** Set just before a save is reset and the page reloads: the page then opens on the title, not the note before it. */
+/** Set just before a save is reset and the page reloads: the page then opens on setting up the new inn, not the note before it. */
 const RESET_FLAG = "inn-reset";
 function resetAndReload() {
     resetSave();
@@ -1351,11 +1352,17 @@ function settle(d) {
     g.weather = newWeather(g.date.season, g.loc);
     g.log.length = 0;
     beginDay(g); // the morning again, at the chosen place and season
-    if (d.guided)
-        startWalkthrough(g);
     save(g);
-    if (!d.guided)
-        openBasics(false);
+    g.modal = true;
+    openNewspaper(g, { guided: d.guided, foldTo: "start the day", onDone: () => {
+            g.modal = false;
+            if (d.guided) {
+                startWalkthrough(g);
+                save(g);
+            }
+            else
+                openBasics(false);
+        } });
 }
 /** Back to the inn as it was saved, with the tutorial picked up if it was under way. */
 function carryOn() {
@@ -1371,7 +1378,7 @@ function carryOn() {
         confirm: "Yes, carry on", cancel: "No, skip it", onConfirm: () => { startWalkthrough(g, step); save(g); closeAll(); }, onCancel: () => { save(g); closeAll(); },
     });
 }
-/** A new game: with an inn saved, after asking (the page starts afresh, on the title). */
+/** A new game: with an inn saved, after asking (the page starts afresh, on setting up the new inn). */
 function newGame() {
     if (!g.location) {
         openAbout(SOUND_TUNING.newGameDealAfterMs);
@@ -1419,7 +1426,7 @@ try {
 }
 catch { /* storage off */ }
 if (justReset)
-    openTitle();
+    openAbout();
 else
     openPressAnyKey({
         kicker: "Welcome to",

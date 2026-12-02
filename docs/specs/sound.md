@@ -136,7 +136,7 @@ Taking a card back off the table plays `cardRemoved` (`cards/sfx-card-removed-1`
 
 **Options (Dec 1, 2026).** Every button pressed and every slider step in Options (and the pause screen) plays a soft castanet (`menuSetting`, volume 0.18), at most every 70 ms while a slider is dragged (`SOUND_TUNING.settingTickMs`). On the sound sliders it plays at the level just set.
 
-**Press any key (Dec 1, 2026).** The page opens on the game's name and "Press any key". That press lets the browser play sound; the screen then waits for the setup sounds to decode (up to `SOUND_TUNING.pressAnyKeyWaitMs`, 1.5 s) and fades into the title, so the title's hovers and the music are heard from the start. After a save is reset (New game with a save, or Start over; the page reloads), the page opens straight on the title instead, so its sounds wait for the first key or click there.
+**Press any key (Dec 1, 2026).** The page opens on the game's name and "Press any key". That press lets the browser play sound; the screen then waits for the setup sounds to decode (up to `SOUND_TUNING.pressAnyKeyWaitMs`, 1.5 s) and fades into the title, so the title's hovers and the music are heard from the start. After a save is reset (New game with a save, or Start over; the page reloads), the page opens straight on setting up the new inn (the Set up your inn card) instead, so its sounds wait for the first key or click there.
 
 **Open the inn (Dec 1, 2026)** has the wave of gold too, with a wooden latch (`newGameLatch`) and the chord 320 ms later, as the latch clacks open (MenuSound `openInn`, `SOUND_TUNING.newGameChordAfterMs`), then into the inn.
 

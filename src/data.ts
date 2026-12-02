@@ -950,6 +950,83 @@ export const NEWS = {
   ],
 };
 
+/** The paper's story behind a news line (NEWS, ROADS.paper), keyed by the line: its headline, when shorter than the line, and its body. */
+export const NEWS_STORIES: Record<string, { head?: string; body: string }> = {
+  [NEWS.market]: { head: "Market day on the square", body: "Stalls go up from nine, with the usual cheese, cloth and crockery, and the knife-grinder by the pump. Traders expect a busy midday; keepers of eating houses may wish to lay in a little extra." },
+  "Branches down on the north road after last night's storm.": { head: "Branches down on the north road", body: "Last night's wind brought down two elms and a good deal of lesser timber. The road is passable with care. What lies on the verge may be taken for firewood, by leave of the parish." },
+  "The ferry was held at the far bank overnight, by the wind.": { head: "Ferry held overnight", body: "The ferryman judged the crossing unwise and kept his boat at the far bank until first light. His passengers spent the night in his shed, and report it draughty but dry." },
+  "A chimney pot came down on Weaver's Row in the night. Nobody hurt.": { head: "Chimney pot down on Weaver's Row", body: "It landed in a water butt, which was the best place for it. The owner says the pot has been loose these ten years, and he is only surprised it waited." },
+  "Lambing's begun up the valley.": { head: "Lambing begins up the valley", body: "The first lambs were born at the high farms this week, a little early. Shepherds ask walkers to keep dogs on a lead and gates shut, and to leave alone any lamb that seems lost: its mother is rarely far." },
+  "The orchards are in blossom along the river road.": { head: "Blossom along the river road", body: "The orchards are white from the bridge to the mill. Growers say a frost now would be unwelcome, and are watching the sky as closely as anyone." },
+  "Spring cleaning at the chapel; volunteers wanted.": { head: "Volunteers wanted at the chapel", body: "The chapel is to be scrubbed from top to bottom on Saturday. Brooms, buckets and strong arms are wanted; tea and seed cake are promised." },
+  "Hay's in early this year, they say.": { head: "Hay in early", body: "A dry fortnight has brought the hay in a week ahead of the usual. The farmers are pleased, which those who know them will agree is rare." },
+  "Swimming at the mill pond, for those who dare.": { head: "Swimming at the mill pond", body: "The young people of the town have taken to the mill pond on warm afternoons. The miller reminds them that the sluice is not a slide." },
+  "Strawberries at the market, while they last.": { head: "Strawberries at the market", body: "The first strawberries are in, small but sweet. Growers expect a short season; cooks who want them for tarts or preserves should not wait." },
+  "The apple harvest is under way; the cider presses are busy.": { head: "The apple harvest is under way", body: "The presses run from dawn and the lanes smell of cider. Growers report a good crop, and windfalls going cheap for anyone with a use for them." },
+  "Geese overhead, heading south.": { head: "Geese heading south", body: "Long skeins of geese passed over the town on Tuesday, calling as they went. Older residents take it for a sign of an early winter. Others take it for geese." },
+  "Mushroom pickers warned off the old wood.": { head: "Pickers warned off the old wood", body: "After two cases of a bad stomach, the doctor asks pickers to leave the old wood alone this year, or at least to show him what they find before it goes in the pot." },
+  "Ice on the mill pond. Skaters warned off.": { head: "Ice on the mill pond", body: "The pond froze over in the night. It will not yet bear a person, whatever the boys of the town may think, and the miller has put up a sign to say so." },
+  "Firewood prices up again.": { head: "Firewood dearer again", body: "Dealers blame the wet autumn and the long haul down from the hills. Householders are advised to keep doors shut and fires modest, and to bank them well at night." },
+  "Carollers were heard on the high street last night.": { head: "Carollers on the high street", body: "A party of carollers went from door to door last night, singing well and, by most accounts, in tune. They collected for the poor box, and were given a good deal of mince pie along the way." },
+  "Electric lamps were lit on the high street for the first time. Opinions differ.": { head: "Electric lamps lit on the high street", body: "The new lamps were switched on at dusk before a small crowd. Some found them a marvel; others say they make the street look like a dentist's. The lamplighter declined to comment." },
+  "Lost: one grey cat, answers to Pudding.": { head: "Lost: one grey cat", body: "Answers to Pudding, though not reliably. Last seen near the bakery, which those who know him will not find surprising. Sixpence for his safe return." },
+  "The miller's wheel is mended at last.": { head: "The miller's wheel is mended", body: "After three weeks of silence the mill is turning again, with a new paddle and a good deal of grease. Flour should be easier to come by from Monday." },
+  "A travelling tinker is in town, mending pots.": { head: "A tinker in town", body: "A travelling tinker has set up by the pump, mending pots, pans and kettles at fair prices. He leaves on Friday, or when the work runs out." },
+  "The council meets on the matter of the bridge. Again.": { head: "The bridge, again", body: "The council met on Monday on the matter of the bridge, and agreed to meet again. Members were united that something should be done, and divided on what." },
+  "Letters: a reader asks why the church clock runs four minutes slow.": { head: "The church clock", body: "A reader asks why the church clock runs four minutes slow, and whether anyone in authority has noticed. The verger replies that it has run four minutes slow since 1841, and the town has set its watches by it ever since." },
+  "Snow on the roads: carts expected late.": { head: "Snow on the roads", body: "Carts are expected late today. The carters ask for patience, and for the paths outside shops to be swept." },
+  "Carters report slow going in the snow.": { head: "Slow going in the snow", body: "The carters report the roads heavy and the horses unhappy. Deliveries will come, but later than usual." },
+  "The pass road is bad again: carts expected late.": { head: "The pass road is bad again", body: "Loose stones and ice above the second bend. Carts are expected late; travellers on foot are advised to wait for the afternoon." },
+  "Ice on the high road; carters are going slow.": { head: "Ice on the high road", body: "The carters are going at a walk, and asking for ashes to be spread on the hill. Expect deliveries late." },
+  "Roads closed by snow: no carts today.": { head: "Roads closed by snow", body: "No carts will come today. What was due should come tomorrow morning, if the snow allows." },
+};
+
+/** The paper's standing pieces, beside the day's news (ui/newspaper.ts): one of each a day. */
+export const PAPER_PIECES = {
+  hearth: [
+    { head: "On keeping a larder", body: ["Milk and meat turn first; bread and roots last. A cool larder buys a day or two, salt and smoke a good deal longer, and a crock with a tight lid keeps the mice honest.", "Look over the shelves each morning, before the day gets going, and throw out what has turned. Nobody thanks a cook for being thrifty with sour milk.", "What is close to turning but not yet gone is best used today, in a stew or a pie, where nobody need know its age."] },
+    { head: "A warm room", body: ["Guests linger where it is warm. A fire lit early takes the chill off before the first of them comes in, and a room that is warm at opening stays warm with less wood.", "But a fire banked high on a mild day drives them out into the street again, fanning themselves with the bill of fare.", "Open a window when the room grows close. Shut it again before the regulars start buttoning their coats."] },
+    { head: "On garlic", body: ["A reader in the hill country writes that garlic crushed under the flat of the knife gives more to a stew than garlic chopped.", "We tried it in the Courier's own kitchen, and must report that she is right. Crush it, let it sit a moment, and add it late.", "Our compositor, who sits nearest the kitchen door, asks that we not try it again this week."] },
+  ],
+  town: [
+    { head: "The bench: a decision postponed", body: ["The council has again put off a decision on a second bench for the square. Members could not agree which way it should face, and a motion that it face both ways was withdrawn.", "The matter returns next month. The present bench, facing the pump, remains in use."] },
+    { head: "A new sign for the bakery", body: ["Mr Pryce has had a new sign painted, showing a loaf of a size several customers describe as optimistic.", "The painter, a Mr Vane of the next town, says he painted what he was asked to paint."] },
+    { head: "Bells for a wedding", body: ["The chapel bells were rung on Saturday for the marriage of Miss Agnes Holt and Mr Thomas Reed, of the forge. The couple left for the coast by the afternoon cart.", "The bell-ringers report that the third bell is sticking again, and that they managed."] },
+    { head: "The reading room's new lamp", body: ["A brass lamp, the gift of an anonymous friend, now hangs over the long table in the reading room.", "Readers say the newspapers are much easier to see by it, this one included, and the librarian has asked that it not be turned up past the halfway mark."] },
+    { head: "Handed in at the pump", body: ["A set of keys, a child's mitten and a whole cheese were handed in at the pump this week. The cheese has since been claimed, and the claimant asked that his name not be printed."] },
+    { head: "The cobbler walks to the city", body: ["Mr Harker set out on foot for the city on Wednesday to buy leather, saying the cart is for people with less sense than shoes.", "He is expected back on Monday, or on the cart."] },
+  ],
+  trade: [
+    { head: "At the corn exchange", body: ["A quiet week. Flour steady, oats a little dearer, barley plentiful now the maltsters have bought what they need.", "Dealers expect little change before the next market."] },
+    { head: "Salt up from the coast", body: ["A larger load of salt than usual came up on Tuesday's cart. Merchants say it will keep the price fair through the season, for those putting meat or fish by."] },
+    { head: "The carters' rates", body: ["The carters have agreed to hold their rates till the quarter day, with a surcharge on the hill roads in snow. Shopkeepers say this is fair, and that they had expected worse."] },
+  ],
+  letters: [
+    { from: "A. Ratcliffe, Mill Lane", body: "Sir, I read that the council proposes a second bench for the square. May I ask which way it is to face? The first faces the pump, and I have looked at that pump for thirty years." },
+    { from: "Mrs E. Dunn", body: "Sir, the new lamps are very fine, but my hens no longer know when to go to bed." },
+    { from: "J. Pryce, Baker", body: "Sir, on the matter of loaves: mine weigh what they always weighed. It is the customers who have got bigger." },
+  ],
+  classifieds: [
+    "<b>COBBLER.</b> Boots soled and heeled while you wait. T. Harker, under the clock.",
+    "<b>WANTED,</b> a strong lad for the brewery yard. Apply at the gate, early.",
+    "<b>FOR SALE,</b> a mangle, little used, one leg shorter than the others. Offers.",
+    "<b>PIANOS TUNED.</b> Mr Lisle, lately of the city, is in town till the month's end.",
+    "<b>LESSONS</b> in penmanship and the keeping of accounts. Moderate terms.",
+    "<b>FOUND,</b> one glove, brown, left hand. At the Courier office.",
+  ],
+  notices: [
+    "The chapel bell will ring at noon on weekdays only, while the rope is mended.",
+    "Dogs are not to be bathed in the public trough. By order.",
+    "The reading room is open from ten till dusk. Quiet is requested, and mostly kept.",
+  ],
+  almanac: {
+    spring: "The hedges green and the evenings draw out. Sow beans when the elm leaves are the size of a mouse's ear, or so the old saying goes.",
+    summer: "Long light evenings: folk stay out late and come in thirsty. Rain before seven, fine by eleven.",
+    autumn: "Mists in the morning and apples in every loft. Lay in what keeps: onions, roots and good salt.",
+    winter: "Short days now, and the lamps lit by four. A hot dinner at midday and a fire by dusk keep a house cheerful.",
+  } as Record<CalendarSeasonId, string>,
+};
+
 // ---------------------------------------------------------------------------
 // Time of day. One value that greetings, chatter, cravings, flow and (later) weather all read.
 // Nothing hard-codes "evening": the inn can be open from the morning on.
@@ -1568,12 +1645,13 @@ export const LIGHT = {
 export const TUNING = {
   dayStartHour: 6,
   dayLengthMinutes: 20 * 60, // 6 AM to 2 AM
-  realSecondsPerGameMinute: 2.5, // at speed x1. A chill pace.
+  realSecondsPerGameMinute: 3, // at speed x1. A chill pace.
   speeds: [0.5, 1, 2, 4],
   lineStaleMinutes: 12,
   // How long a spoken line stays up, in real seconds: base + per character, clamped. With someone at the
   // table waiting to talk, a line can be cut after this share of it.
   speech: { baseSeconds: 1.4, perChar: 0.05, minSeconds: 2.2, maxSeconds: 6, cutShare: 0.5 }, // a guest's line that waited this long for their table to go quiet is dropped
+  windowReach: 2.1, // tiles from a window's middle the keeper can open it from: across a desk or a chest standing under it
   quietClockBoost: 5, // extra speed while the inn is closed or empty
   keeperWalk: 4.2, // tiles per real second
   keeperRun: 7,

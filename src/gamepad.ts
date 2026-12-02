@@ -11,12 +11,14 @@
 // Menus:    D-pad or left stick move over the cards · ✕ pick (like Space: a card, an item) · the buttons under a card
 //           screen: □ confirm (Enter), △ the alternative (1), ○ cancel, else back or close (Backspace) · L3 take one off
 //           (Delete: a pack off the slip) · R3 turn the card in hand over (F) · right stick tilt it · L1/R1 switch tabs, L2/R2 the tabs inside them
+//           The paper: L2 zooms in, then the right stick moves round it
 // Kitchen:  left stick moves a cursor · ✕ pick up / place · ○ put back or finish · □ buy · △ another ·
 //           L2 get rid of the piece in hand
 
 import type { Vec } from "./world.js";
 import { padAlt, padCancel, padConfirm } from "./ui/menu.js";
 import { padTilt } from "./ui/cards.js";
+import { dealStick } from "./ui/deal.js";
 
 /** What the game lends the controller: where things are and what's going on. */
 export interface PadHooks {
@@ -166,8 +168,8 @@ export function pollPad(dt: number): void {
     if (pressed(B.triangle) && !padAlt()) key("1");
     if (pressed(B.l3)) key("Delete");
     if (pressed(B.r3)) key("f");
-    // The right stick tilts the card in hand.
-    if (right) { padTilt(right.x, right.y); tilting = true; } else if (tilting) { padTilt(0, 0); tilting = false; }
+    // The right stick tilts the card in hand, or moves round the paper zoomed in.
+    if (right) { if (!dealStick(right.x, right.y)) padTilt(right.x, right.y); tilting = true; } else if (tilting) { dealStick(0, 0); padTilt(0, 0); tilting = false; }
     if (pressed(B.square)) padConfirm();
     if (pressed(B.circle) && !padCancel()) key(hooks.paused() ? "Escape" : "Backspace");
     // Tabs: L1/R1 the outer level, L2/R2 the inner one (the meals on the bill of fare).

@@ -10,7 +10,12 @@ import type { Game } from "./game.js";
 import { foresee } from "./weather.js";
 import { roadsNews } from "./roads.js";
 
-export interface Paper { day: number; forecast: string; news: string[]; read: boolean }
+/** How a part of the day is forecast to look: the sky's look, the paper's woodcut for it. */
+export type Sky = "clear" | "fair" | "grey" | "rain" | "snow" | "storm" | "blizzard";
+/** One part of the day in the forecast: its sky and its temperature step (WEATHER.temperature.steps). */
+export interface Outlook { part: TimeOfDay; sky: Sky; temp: number }
+
+export interface Paper { day: number; forecast: string; outlook?: Outlook[]; news: string[]; read: boolean }
 
 const PARTS: { id: TimeOfDay; name: string }[] = [
   { id: "morning", name: "in the morning" }, { id: "midday", name: "around midday" }, { id: "afternoon", name: "in the afternoon" },
@@ -18,30 +23,39 @@ const PARTS: { id: TimeOfDay; name: string }[] = [
 ];
 
 /** "Rain in the afternoon and evening, heavy at times. Cold first thing, mild by the afternoon." from a run of the day's weather. */
-function describe(g: Game): string {
+function describe(g: Game, outlook: Outlook[]): string {
   const temp = { morning: -1, afternoon: -1 };
-  const sky = describeSky(g, temp);
+  const sky = describeSky(g, temp, outlook);
   const name = (i: number) => WEATHER.temperature.steps[i].name;
   if (temp.morning === temp.afternoon) return `${sky} ${name(temp.morning)} all day.`;
   return `${sky} ${name(temp.morning)} morning, ${name(temp.afternoon).toLowerCase()} by the afternoon.`;
 }
 
-function describeSky(g: Game, temp: { morning: number; afternoon: number }): string {
-  const parts = new Map<TimeOfDay, { n: number; rain: number; storm: number; clear: number; grey: number }>();
+function describeSky(g: Game, temp: { morning: number; afternoon: number }, outlook: Outlook[]): string {
+  const parts = new Map<TimeOfDay, { n: number; rain: number; snow: number; storm: number; clear: number; grey: number; temp: number }>();
   let snowy = 0, rainy = 0;
   foresee(g, TUNING.dayLengthMinutes, (minute, w) => {
     const hour = Math.floor((TUNING.dayStartHour * 60 + minute) / 60) % 24;
     if (temp.morning < 0) temp.morning = w.tempStep;
     if (hour >= 13 && hour < 17) temp.afternoon = Math.max(temp.afternoon, w.tempStep);
     const tod = timeOfDayAt(hour);
-    const p = parts.get(tod) ?? { n: 0, rain: 0, storm: 0, clear: 0, grey: 0 };
+    const p = parts.get(tod) ?? { n: 0, rain: 0, snow: 0, storm: 0, clear: 0, grey: 0, temp: 0 };
     p.n++;
-    if (w.sky === "rain") { p.rain++; if (w.snow) snowy++; else rainy++; }
+    p.temp += w.tempStep;
+    if (w.sky === "rain") { p.rain++; if (w.snow) { snowy++; p.snow++; } else rainy++; }
     if (w.band === "storm") p.storm++;
     if (w.sky === "clear") p.clear++;
     if (w.sky === "overcast") p.grey++;
     parts.set(tod, p);
   });
+  for (const part of PARTS) {
+    const x = parts.get(part.id);
+    if (!x || part.id === "night") continue;
+    const snow = x.snow * 2 > x.rain;
+    const sky: Sky = x.storm / x.n > 0.2 ? (snow ? "blizzard" : "storm") : x.rain / x.n > 0.35 ? (snow ? "snow" : "rain")
+      : x.clear / x.n > 0.5 ? "clear" : x.grey / x.n > 0.5 ? "grey" : "fair";
+    outlook.push({ part: part.id, sky, temp: Math.round(x.temp / x.n) });
+  }
   const wet = PARTS.filter((p) => { const x = parts.get(p.id); return x && x.rain / x.n > 0.35; });
   const stormy = PARTS.filter((p) => { const x = parts.get(p.id); return x && x.storm / x.n > 0.2; });
   const list = (ps: typeof PARTS) => ps.length === 1 ? ps[0].name : `${ps.slice(0, -1).map((p) => p.name).join(", ")} and ${ps[ps.length - 1].name}`;
@@ -75,5 +89,7 @@ export function deliverPaper(g: Game, stormLastNight: boolean): void {
   news.push(pick(NEWS.seasons[g.date.season]));
   const gossip = [...NEWS.gossip].sort(() => Math.random() - 0.5);
   news.push(...gossip.slice(0, 2));
-  g.paper = { day: g.day, forecast: describe(g), news, read: false };
+  const outlook: Outlook[] = [];
+  const forecast = describe(g, outlook);
+  g.paper = { day: g.day, forecast, outlook, news, read: false };
 }
