@@ -4,7 +4,7 @@
 import type { Game } from "../game.js";
 import { longDate } from "../calendar.js";
 import { INNS, NEWS_STORIES, PAPER_PIECES, WEATHER } from "../data.js";
-import type { Outlook, Sky } from "../newspaper.js";
+import { rotatePaperPieces, type Outlook, type Sky } from "../newspaper.js";
 import { openFrontPage } from "./deal.js";
 
 /** The paper's name, after the place: The Town Courier, The Dockside Courier. */
@@ -76,8 +76,6 @@ function weatherBand(g: Game): string {
   return `<section class="fp-weather"><div class="fp-wtext">${section("The Day's Weather")}<p>${p.forecast}</p><p class="fp-disc">${DISCLAIMER}</p></div>${parts ? `<div class="fp-parts">${parts}</div>` : ""}</section>`;
 }
 
-const pieceOf = <T>(g: Game, xs: T[], k = 0): T => xs[(g.day + k) % xs.length];
-
 function front(g: Game, body: string): string {
   return `<header class="fp-top">${weatherEar(g)}<div class="fp-mast">${paperTitle(g)}</div><div class="fp-ear right"><div><b>Est. 1838</b>All the news of the town, and some of the gossip.</div></div></header>
     <div class="fp-line"><span>No. ${g.day}</span><span>${longDate(g.date)}</span><span>One penny</span></div>
@@ -86,21 +84,28 @@ function front(g: Game, body: string): string {
 
 /** The back: a running header, the weather, then whatever news the front had no room for and the standing columns. */
 function back(g: Game, rest: Story[]): string {
-  const hearth = pieceOf(g, PAPER_PIECES.hearth);
-  const letters = [pieceOf(g, PAPER_PIECES.letters), pieceOf(g, PAPER_PIECES.letters, 1)];
-  const ads = [0, 1, 2, 3, 4, 5].map((k) => pieceOf(g, PAPER_PIECES.classifieds, k));
-  const trade = pieceOf(g, PAPER_PIECES.trade);
-  const first = (rest.length ? section("Around Town") + rest.map((s) => story(s, 3)).join("") + ORNAMENT : "")
-    + section("Town Notices") + `<ul class="fp-briefs">${PAPER_PIECES.notices.map((n) => `<li>${n}</li>`).join("")}</ul>`;
+  const [hearth] = rotatePaperPieces(PAPER_PIECES.hearth, g.day, 1);
+  const letters = rotatePaperPieces(PAPER_PIECES.letters, g.day, 2);
+  const ads = rotatePaperPieces(PAPER_PIECES.classifieds, g.day, 4);
+  const [trade] = rotatePaperPieces(PAPER_PIECES.trade, g.day, 1);
+  const [almanac] = rotatePaperPieces(PAPER_PIECES.almanac[g.date.season], g.date.dayOfSeason, 1);
+  const [, notice] = rotatePaperPieces(PAPER_PIECES.notices, g.day, 2);
+  const first = (rest.length ? section("Around Town") + rest.map((s) => story(s, 3)).join("") : "")
+    + (notice ? fill((rest.length ? ORNAMENT : "") + section("Town Notices") + `<ul class="fp-briefs"><li>${notice}</li></ul>`) : "");
   return `<header class="fp-run"><span>${paperTitle(g)}</span><span>${longDate(g.date)}</span><span>Page 2</span></header>
     ${weatherBand(g)}
     <div class="fp-grid">
-      ${col(first + ORNAMENT + section("The Almanac") + `<p class="fp-alm">${PAPER_PIECES.almanac[g.date.season]}</p>`)}
+      ${col(first + fill(ORNAMENT + section("The Almanac") + `<p class="fp-alm">${almanac}</p>`))}
       ${col(section("The Hearth & Table") + article({ head: hearth.head, body: hearth.body, level: 2, cut: woodcut("A cook at the hearth", "small"), cap: true })
         + section("Trade & Commerce") + article({ head: trade.head, body: trade.body, level: 3 }))}
       ${col(section("Letters to the Editor") + letters.map((l, i) => (i ? fill : (h: string) => h)(`<blockquote class="fp-letter">${l.body}<cite>${l.from}</cite></blockquote>`)).join("")
         + section("The Classifieds") + `<div class="fp-ads">${ads.map((a, i) => i < 3 ? `<p>${a}</p>` : fill(`<p>${a}</p>`)).join("")}</div>`)}
     </div>`;
+}
+
+function frontNotice(g: Game): string {
+  const [notice] = rotatePaperPieces(PAPER_PIECES.notices, g.day, 2);
+  return notice ? `<div class="fp-notice plain"><b>Town notices</b>${notice}</div>` : "";
 }
 
 /** Day one: the inn's opening across two columns, the town's news beside it; with `guided`, a notice pointing to the Today list. */
@@ -117,8 +122,8 @@ function openingEdition(g: Game, guided: boolean): string[] {
   });
   const notice = guided ? `<div class="fp-notice"><b>Notice to the new keeper</b><p>Today's work is pinned up on the left, under <b>Today</b>. Take it one step at a time; each step done puts a little coin in the purse.</p></div>` : "";
   const side = told.slice(0, 2);
-  const notices = `<div class="fp-notice plain"><b>Town notices</b>${pieceOf(g, PAPER_PIECES.notices)}</div>`;
-  const frontPage = front(g, col(lead + notice, 2) + col(section("Around Town") + side.map((s) => story(s, 3)).join("") + briefs(ss.filter((s) => !s.body)) + notices + fill(article({ ...pieceOf(g, PAPER_PIECES.town), level: 3 }))));
+  const [town] = rotatePaperPieces(PAPER_PIECES.town, g.day, 3);
+  const frontPage = front(g, col(lead + notice, 2) + col(section("Around Town") + side.map((s) => story(s, 3)).join("") + briefs(ss.filter((s) => !s.body)) + frontNotice(g) + (town ? fill(article({ ...town, level: 3 })) : "")));
   return [frontPage, back(g, told.slice(2))];
 }
 
@@ -127,11 +132,11 @@ function quietEdition(g: Game): string[] {
   const ss = stories(g);
   const told = ss.filter((s) => s.body);
   const [a, b, c, ...rest] = told;
-  const town = (k: number) => { const t = pieceOf(g, PAPER_PIECES.town, k); return article({ head: t.head, body: t.body, level: 3 }); };
-  const notices = `<div class="fp-notice plain"><b>Town notices</b>${pieceOf(g, PAPER_PIECES.notices)}</div>`;
-  const body = col(section("Around Town") + (a ? story(a, 2, true) : "") + woodcut("The square on a quiet morning", "small") + town(0) + fill(town(3)))
-    + col((b ? story(b, 2) : "") + notices + town(1) + fill(town(4)))
-    + col((c ? story(c, 2) : "") + briefs(ss.filter((s) => !s.body)) + ORNAMENT + town(2) + fill(town(5)));
+  const [firstTown = "", secondTown = "", thirdTown = ""] = rotatePaperPieces(PAPER_PIECES.town, g.day, 3)
+    .map((piece) => article({ ...piece, level: 3 }));
+  const body = col(section("Around Town") + (a ? story(a, 2, true) : "") + woodcut("The square on a quiet morning", "small") + firstTown)
+    + col((b ? story(b, 2) : "") + frontNotice(g) + secondTown)
+    + col((c ? story(c, 2) : "") + briefs(ss.filter((s) => !s.body)) + ORNAMENT + thirdTown);
   return [front(g, body), back(g, rest)];
 }
 

@@ -78,17 +78,23 @@ export function marketDay(g: Game): boolean {
   return !!g.loc.marketDay && g.date.weekday === g.loc.marketDay;
 }
 
+/** Take the next batch in print order, wrapping when the pool runs out. */
+export function rotatePaperPieces<T>(pool: readonly T[], day: number, limit: number): T[] {
+  const count = Math.min(limit, pool.length);
+  const start = (day - 1) * count;
+  return Array.from({ length: count }, (_, i) => pool[(start + i) % pool.length]);
+}
+
 /** Each morning: a fresh paper. */
 export function deliverPaper(g: Game, stormLastNight: boolean): void {
   const news: string[] = [];
   if (marketDay(g)) news.push(NEWS.market);
-  else if (g.loc.marketDay) news.push(NEWS.marketSoon.replace("{day}", g.loc.marketDay));
+  else if (g.day === 1 && g.loc.marketDay) news.push(NEWS.marketSoon.replace("{day}", g.loc.marketDay));
   const roads = roadsNews(g);
   if (roads) news.push(roads);
-  if (stormLastNight) news.push(pick(NEWS.afterStorm));
-  news.push(pick(NEWS.seasons[g.date.season]));
-  const gossip = [...NEWS.gossip].sort(() => Math.random() - 0.5);
-  news.push(...gossip.slice(0, 2));
+  if (stormLastNight) news.push(...rotatePaperPieces(NEWS.afterStorm, g.day, 1));
+  news.push(...rotatePaperPieces(NEWS.seasons[g.date.season], g.date.dayOfSeason, 1));
+  news.push(...rotatePaperPieces(NEWS.gossip, g.day, 2));
   const outlook: Outlook[] = [];
   const forecast = describe(g, outlook);
   g.paper = { day: g.day, forecast, outlook, news, read: false };

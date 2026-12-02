@@ -6,6 +6,16 @@ From build 92 on, every build that changes the game gets an entry here, with the
 
 ---
 
+## Build 136 · Dec 2, 2026 · deployed
+
+### Added
+- **A season's worth of newspaper.** The paper now has enough copy for 28 days without repeating itself: 181 news stories (two gossip stories a day, a seasonal one, more for the morning after a storm), 84 town pieces, 56 letters to the editor, 112 small ads, 56 town notices, 28 Hearth & Table and 28 Trade & Commerce pieces, and an almanac line for every day of every season. A few of the town stories carry on over several issues (the crossing at the washhouse, Mr Bale's bell, the seed ledger). Recurring names turn up across the columns.
+
+### Changed
+- **The paper goes through its copy in order** instead of drawing at random, so a piece comes back only after the rest of its pile has been printed. Seasonal news and the almanac follow the day of the season.
+- **"Market day is Saturday" is only in the first morning's paper**; on market day itself the paper still says so.
+- **On a busy news day the back drops the town notice and the almanac** rather than cut a column off mid-sentence.
+
 ## Build 135 · Dec 2, 2026 · deployed
 
 ### Added
