@@ -1,6 +1,6 @@
 # Travelling Inn prototype: where we are
 
-Updated Dec 2, 2026 · build 136 (deployed) · https://inn-prototype.vercel.app
+Updated Dec 2, 2026 · build 137 (deployed) · https://inn-prototype.vercel.app
 
 History by build: [../CHANGELOG.md](../CHANGELOG.md). What the prototype is and how to play: [../README.md](../README.md).
 
@@ -26,11 +26,11 @@ Tasks live on the Kanzo board, project **inn** (`inn#N` below), with what was do
 - sound settings: Cues and Atmosphere volume, Music on/off (pause screen)
 - #34 tea: boil the kettle for 2–4 cups; guests ask for a leaf or bean by name
 
-## Built and deployed (Dec 2, builds 135–136)
+## Built and deployed (Dec 2, builds 135–137)
 
 - #131 the first morning: the day's paper flies in with the inn's opening as the headline (weather, town news, a notice for the tutorial) and holds the clock until folded; the clock 20% slower (3 s per game minute); the desk's paper is the same newspaper, and day one's has the usual paper on its back; a reset opens on setting up the new inn; clicking a window opens it (also across the desk under the bedroom window); in review
 - #133 the newspaper's layout: a landscape broadsheet on a three-column grid; the weather by the masthead and in full on the back (morning to evening, woodcut placeholders); news lines as headlines with stories; the back's standing columns; pieces that don't fit are dropped; zoom (Z, L2, the wheel) and panning; papers stop the clock; E switches between the opening and the quiet edition; in review
-- #134 the newspaper's copy: a season (28 days) without repeats (181 news stories, 84 town pieces, 56 letters, 112 ads, 56 notices, 28 hearth and trade, an almanac line a day); pieces rotate in order; the back drops the notice and almanac on a heavy news day; in review
+- #134 the newspaper's copy: a season (28 days) without repeats (181 news stories, 84 town pieces, 56 letters, 112 ads, 56 notices, 28 hearth and trade, an almanac line a day); pieces rotate in order; the back drops the notice and almanac on a heavy news day; build 137: `where:` and weather tags (ferry and quay pieces at the docks only; hot/cold/rain/snow pieces wait for a matching forecast, then rest 28 days); in review
 
 ## Built and deployed (Dec 2, build 134; from [the onboarding session](design-session-new-game-onboarding-experience-nov-27.md))
 

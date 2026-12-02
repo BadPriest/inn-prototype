@@ -1,9 +1,8 @@
-// Extra news and almanac copy in print order.
 export const MONTHLY_GOSSIP = [
     { head: "The stair that creaks twice", body: "A tenant in Rope Lane complained of a stair that creaks twice when trodden on once. The joiner has mended it and asks that the tenant come down to try it in his boots." },
     { head: "Pudding takes the warm chair", body: "The baker's grey cat was found asleep on the one chair the barber had warmed with a towel. The barber set him down twice before fetching a second chair." },
     { head: "A whistler at the well", body: "A passer-by whistled into the well to see how long the note would last. A man drawing water asked for quiet until his bucket was up." },
-    { head: "A neat parcel of smoke", body: "A customer at the fish quay asked for her purchase to be wrapped twice. On opening it at home she found that the second paper had kept the smoke in as well." },
+    { where: ["dockside"], head: "A neat parcel of smoke", body: "A customer at the fish quay asked for her purchase to be wrapped twice. On opening it at home she found that the second paper had kept the smoke in as well." },
     { head: "The mayor's hat travels first", body: "The mayor sent his good hat ahead to a dinner in a box. He was detained on the road and the host put the box on a chair until he arrived." },
     { head: "The number on the milk can", body: "Two families have been receiving one another's milk cans since the figures wore off. The milkman painted the numbers afresh and says he can now stop judging by the dents." },
     { head: "A clean pair of hands", body: "A blacksmith's apprentice boasting of his clean hands was sent to close the forge shutters. His boast was true again after tea." },
@@ -12,7 +11,7 @@ export const MONTHLY_GOSSIP = [
     { head: "The roadman's pencil", body: "The roadman keeps a pencil behind his ear to mark the stones that need lifting. He lent it to a clerk and spent the morning marking them with chalk from the school." },
     { head: "A borrowed Sunday suit", body: "A man borrowed his brother's Sunday suit for a christening and forgot which pocket held the gift. The parents received a watch key before the silver spoon was found." },
     { head: "A cake too wide for its tin", body: "A baker made a seed cake wider than the tin set out for it. A thin piece was removed all round, and the household declared the tin satisfactory." },
-    { head: "A loaf for the ferryman", body: "A child sent to buy bread took a warm loaf down to the ferry instead of going home. His mother fetched him and bought two loaves the following morning." },
+    { where: ["dockside"], head: "A loaf for the ferryman", body: "A child sent to buy bread took a warm loaf down to the ferry instead of going home. His mother fetched him and bought two loaves the following morning." },
     { head: "The horse knows the stop", body: "A carter tried a new route past the inn. The horse halted at the old watering place on the way back and declined to be shown the map." },
     { head: "An umbrella borrowed indoors", body: "An umbrella vanished from the reading room during a shower. It was found upstairs, open above a chair directly below a drip in the ceiling." },
     { head: "A tune in the yard", body: "A pupil was asked to practise his flute with the kitchen door shut. After three days, the dog has learnt to go to the yard before the flute case is opened." },
@@ -68,11 +67,11 @@ export const MONTHLY_SEASONAL_NEWS = {
         { head: "Beans out of doors", body: "The older children have planted their beans beside the school fence. Each was allowed to take a second bean home in case the first was eaten by a mouse." },
     ],
     summer: [
-        { head: "A boat waits in the shade", body: "The ferryman has tied his boat a little farther under the willow between crossings. Passengers will find the bell on its usual post." },
+        { where: ["dockside"], head: "A boat waits in the shade", body: "The ferryman has tied his boat a little farther under the willow between crossings. Passengers will find the bell on its usual post." },
         { head: "Cherries behind netting", body: "The orchard keeper has covered the low cherry trees with netting. Birds have taken to sitting on the posts and watching him take his dinner." },
         { head: "Cut grass for the school path", body: "The school gardener swept the new cuttings off the path before lessons. A pair of sparrows came behind him and took most of the work back into the hedge." },
         { head: "Rushes drying by the bridge", body: "Bundles of rushes are laid out on the dry bank. The basket maker asks swimmers to come in at the steps beyond them." },
-        { head: "A jug at the toll gate", body: "The toll keeper has put out a jug for travellers. A second cup has been hung on the post for those on the high seat of a cart." },
+        { where: ["crossroads"], head: "A jug at the toll gate", body: "The toll keeper has put out a jug for travellers. A second cup has been hung on the post for those on the high seat of a cart." },
         { head: "The dairy takes the early road", body: "Milk from the hill farm is leaving before the first coach. The dairy maid says customers on the shady side of the road are easy to find, since they are already at their doors." },
         { head: "The school looks for butterflies", body: "The youngest pupils went to the meadow with a slate and kept a count of the butterflies. Two put down the same yellow one for every occasion on which it passed." },
         { head: "A shelter in the hayfield", body: "Haymakers are taking their dinner beneath sails stretched between two carts. The farmer reports that it took longer to put up than a house ought to, but comes down a great deal faster." },

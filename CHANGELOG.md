@@ -6,6 +6,12 @@ From build 92 on, every build that changes the game gets an entry here, with the
 
 ---
 
+## Build 137 · Dec 2, 2026 · deployed
+
+### Added
+- **The paper knows where it's printed.** A piece can be marked for some places only, and then it doesn't turn up anywhere else. The ferry and the quay (19 pieces) are now news at the docks only, the high street only in the town centre and at the docks, and the toll gate only at the crossroads.
+- **Some pieces wait for the weather.** A piece can wait for rain, snow, a hot day or a cold one, going by the day's forecast. On a day that matches it leads its column, and it isn't printed again for 28 days. Swimming at the mill pond, the school shutters, the awning on the square and the almanac's milk jug wait for a warm or hot day; ice on the mill pond for a cold one; sand on the chapel path for cold or snow.
+
 ## Build 136 · Dec 2, 2026 · deployed
 
 ### Added

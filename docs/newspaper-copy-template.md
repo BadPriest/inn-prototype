@@ -87,7 +87,9 @@ anywhere.
 **`when:`** one or more of:
 - a season: `spring`, `summer`, `autumn`, `winter`
 - `market day` (the day of the local market) or `not market day`
-- weather: `after a storm`, `rain`, `snow`, `hot`, `cold`
+- weather: `after a storm`, `rain`, `snow`, `hot`, `cold`, read from the day's forecast: `rain` or `snow` when
+  any part of the day has it, `hot` when any part is warm or hot, `cold` when any part is cold or freezing. A piece
+  with weather waits for a day that brings it, leads its column that day, and isn't printed again for 28 days.
 - `bad roads` (the carter is held up by snow or a bad road)
 - `first day` (the morning the inn opens)
 
@@ -99,6 +101,9 @@ anywhere.
 - `hills`: the hill country: farms, orchards, a village green
 
 A piece that mentions a high street or a ferry should say `where:`, so it doesn't turn up somewhere that has none.
+
+The game reads `where:` and the weather words. Seasons work by section (seasonal news and the almanac); `market
+day`, `not market day`, `bad roads` and `first day` on an ordinary piece aren't read yet.
 
 ## Stories that run
 

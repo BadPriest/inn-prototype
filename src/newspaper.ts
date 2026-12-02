@@ -5,7 +5,7 @@
 // NEWS in data.ts: market day, the calendar season, last night's weather, and a little gossip.
 
 import { pick } from "./core.js";
-import { NEWS, TUNING, WEATHER, timeOfDayAt, type TimeOfDay } from "./data.js";
+import { NEWS, NEWS_STORIES, PAPER_TUNING, TUNING, WEATHER, timeOfDayAt, type PaperTags, type PaperWeather, type TimeOfDay } from "./data.js";
 import type { Game } from "./game.js";
 import { foresee } from "./weather.js";
 import { roadsNews } from "./roads.js";
@@ -79,11 +79,47 @@ export function marketDay(g: Game): boolean {
 }
 
 /** Take the next batch in print order, wrapping when the pool runs out. */
-export function rotatePaperPieces<T>(pool: readonly T[], day: number, limit: number): T[] {
+function rotatePaperPieces<T>(pool: readonly T[], day: number, limit: number): T[] {
   const count = Math.min(limit, pool.length);
   const start = (day - 1) * count;
   return Array.from({ length: count }, (_, i) => pool[(start + i) % pool.length]);
 }
+
+const tempStep = (id: string) => WEATHER.temperature.steps.findIndex((s) => s.id === id);
+
+/** The weather words today's forecast answers to, for pieces that wait on the weather (`when`). */
+export function paperWeather(outlook: readonly Outlook[] = []): PaperWeather[] {
+  const words = new Set<PaperWeather>();
+  for (const o of outlook) {
+    if (o.sky === "rain" || o.sky === "storm") words.add("rain");
+    if (o.sky === "snow" || o.sky === "blizzard") words.add("snow");
+    if (o.temp >= tempStep("warm")) words.add("hot");
+    if (o.temp <= tempStep("cold")) words.add("cold");
+  }
+  return [...words];
+}
+
+/**
+ * The day's pieces from a pool, in print order. Pieces for other places are left out. A piece that waits on the
+ * weather is held back until a day the forecast brings it, leads its column that day, and rests a season before it
+ * can lead again.
+ */
+export function printPieces<T>(g: Game, weather: readonly PaperWeather[], pool: readonly T[], turn: number, count: number,
+  read: (piece: T) => { key: string; tags: PaperTags }): T[] {
+  const here = pool.filter((p) => read(p).tags.where?.includes(g.loc.id) ?? true);
+  const ordinary = rotatePaperPieces(here.filter((p) => !read(p).tags.when), turn, count);
+  const rested = (key: string) => {
+    const last = g.paperPrinted[key];
+    return last === undefined || last === g.day || g.day - last >= PAPER_TUNING.weatherRestDays;
+  };
+  const due = here.filter((p) => read(p).tags.when?.some((w) => weather.includes(w)) && rested(read(p).key));
+  const lead = due.find((p) => g.paperPrinted[read(p).key] === g.day) ?? due[0];
+  if (!lead) return ordinary;
+  g.paperPrinted[read(lead).key] = g.day;
+  return [lead, ...ordinary].slice(0, Math.max(count, 1));
+}
+
+const newsTags = (line: string) => ({ key: line, tags: NEWS_STORIES[line] ?? {} });
 
 /** Each morning: a fresh paper. */
 export function deliverPaper(g: Game, stormLastNight: boolean): void {
@@ -92,10 +128,11 @@ export function deliverPaper(g: Game, stormLastNight: boolean): void {
   else if (g.day === 1 && g.loc.marketDay) news.push(NEWS.marketSoon.replace("{day}", g.loc.marketDay));
   const roads = roadsNews(g);
   if (roads) news.push(roads);
-  if (stormLastNight) news.push(...rotatePaperPieces(NEWS.afterStorm, g.day, 1));
-  news.push(...rotatePaperPieces(NEWS.seasons[g.date.season], g.date.dayOfSeason, 1));
-  news.push(...rotatePaperPieces(NEWS.gossip, g.day, 2));
   const outlook: Outlook[] = [];
   const forecast = describe(g, outlook);
+  const weather = paperWeather(outlook);
+  if (stormLastNight) news.push(...printPieces(g, weather, NEWS.afterStorm, g.day, 1, newsTags));
+  news.push(...printPieces(g, weather, NEWS.seasons[g.date.season], g.date.dayOfSeason, 1, newsTags));
+  news.push(...printPieces(g, weather, NEWS.gossip, g.day, 2, newsTags));
   g.paper = { day: g.day, forecast, outlook, news, read: false };
 }

@@ -303,6 +303,8 @@ export class Game {
   gramophone = { on: false, record: 0, spring: 0, resumeAt: null as number | null };
   /** The keeper winding the gramophone (real seconds; walking away stops it). */
   winding: { progress: number; total: number; at: { x: number; y: number } } | null = null;
+  /** The day each weather-bound paper piece last led its column, by the piece's key (newspaper.ts printPieces). */
+  paperPrinted: Record<string, number> = {};
   /** This morning's paper (newspaper.ts). */
   paper?: Paper; // the keeper lights the lamps when it gets gloomy (ui/light.ts)
   flowMultiplier = 1;

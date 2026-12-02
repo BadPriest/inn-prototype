@@ -3,8 +3,8 @@
 
 import type { Game } from "../game.js";
 import { longDate } from "../calendar.js";
-import { INNS, NEWS_STORIES, PAPER_PIECES, WEATHER } from "../data.js";
-import { rotatePaperPieces, type Outlook, type Sky } from "../newspaper.js";
+import { INNS, NEWS_STORIES, PAPER_PIECES, WEATHER, lineText, type PaperLetter, type PaperLine, type PaperPiece } from "../data.js";
+import { paperWeather, printPieces, type Outlook, type Sky } from "../newspaper.js";
 import { openFrontPage } from "./deal.js";
 
 /** The paper's name, after the place: The Town Courier, The Dockside Courier. */
@@ -38,6 +38,15 @@ const skyGlyph = (sky: Sky, cls = "") => `<svg class="fp-glyph ${cls}" viewBox="
 
 /** A placeholder where a woodcut will go: a hatched block with a line saying what it shows. */
 const woodcut = (what: string, cls = "") => `<figure class="fp-cut ${cls}"><div class="fp-cut-art"><span>${what}</span></div></figure>`;
+
+const byHead = (p: PaperPiece) => ({ key: p.head, tags: p });
+const byLetter = (p: PaperLetter) => ({ key: p.body, tags: p });
+const byLine = (p: PaperLine) => ({ key: lineText(p), tags: typeof p === "string" ? {} : p });
+
+/** Today's pieces from a standing column (newspaper.ts printPieces). */
+const pieces = (g: Game, pool: readonly PaperPiece[], count: number) => printPieces(g, paperWeather(g.paper?.outlook), pool, g.day, count, byHead);
+const lines = (g: Game, pool: readonly PaperLine[], turn: number, count: number) =>
+  printPieces(g, paperWeather(g.paper?.outlook), pool, turn, count, byLine).map(lineText);
 
 interface Story { head: string; body?: string; line: string }
 function stories(g: Game): Story[] {
@@ -84,12 +93,12 @@ function front(g: Game, body: string): string {
 
 /** The back: a running header, the weather, then whatever news the front had no room for and the standing columns. */
 function back(g: Game, rest: Story[]): string {
-  const [hearth] = rotatePaperPieces(PAPER_PIECES.hearth, g.day, 1);
-  const letters = rotatePaperPieces(PAPER_PIECES.letters, g.day, 2);
-  const ads = rotatePaperPieces(PAPER_PIECES.classifieds, g.day, 4);
-  const [trade] = rotatePaperPieces(PAPER_PIECES.trade, g.day, 1);
-  const [almanac] = rotatePaperPieces(PAPER_PIECES.almanac[g.date.season], g.date.dayOfSeason, 1);
-  const [, notice] = rotatePaperPieces(PAPER_PIECES.notices, g.day, 2);
+  const [hearth] = pieces(g, PAPER_PIECES.hearth, 1);
+  const letters = printPieces(g, paperWeather(g.paper?.outlook), PAPER_PIECES.letters, g.day, 2, byLetter);
+  const ads = lines(g, PAPER_PIECES.classifieds, g.day, 4);
+  const [trade] = pieces(g, PAPER_PIECES.trade, 1);
+  const [almanac] = lines(g, PAPER_PIECES.almanac[g.date.season], g.date.dayOfSeason, 1);
+  const [, notice] = lines(g, PAPER_PIECES.notices, g.day, 2);
   const first = (rest.length ? section("Around Town") + rest.map((s) => story(s, 3)).join("") : "")
     + (notice ? fill((rest.length ? ORNAMENT : "") + section("Town Notices") + `<ul class="fp-briefs"><li>${notice}</li></ul>`) : "");
   return `<header class="fp-run"><span>${paperTitle(g)}</span><span>${longDate(g.date)}</span><span>Page 2</span></header>
@@ -104,7 +113,7 @@ function back(g: Game, rest: Story[]): string {
 }
 
 function frontNotice(g: Game): string {
-  const [notice] = rotatePaperPieces(PAPER_PIECES.notices, g.day, 2);
+  const [notice] = lines(g, PAPER_PIECES.notices, g.day, 2);
   return notice ? `<div class="fp-notice plain"><b>Town notices</b>${notice}</div>` : "";
 }
 
@@ -122,7 +131,7 @@ function openingEdition(g: Game, guided: boolean): string[] {
   });
   const notice = guided ? `<div class="fp-notice"><b>Notice to the new keeper</b><p>Today's work is pinned up on the left, under <b>Today</b>. Take it one step at a time; each step done puts a little coin in the purse.</p></div>` : "";
   const side = told.slice(0, 2);
-  const [town] = rotatePaperPieces(PAPER_PIECES.town, g.day, 3);
+  const [town] = pieces(g, PAPER_PIECES.town, 3);
   const frontPage = front(g, col(lead + notice, 2) + col(section("Around Town") + side.map((s) => story(s, 3)).join("") + briefs(ss.filter((s) => !s.body)) + frontNotice(g) + (town ? fill(article({ ...town, level: 3 })) : "")));
   return [frontPage, back(g, told.slice(2))];
 }
@@ -132,7 +141,7 @@ function quietEdition(g: Game): string[] {
   const ss = stories(g);
   const told = ss.filter((s) => s.body);
   const [a, b, c, ...rest] = told;
-  const [firstTown = "", secondTown = "", thirdTown = ""] = rotatePaperPieces(PAPER_PIECES.town, g.day, 3)
+  const [firstTown = "", secondTown = "", thirdTown = ""] = pieces(g, PAPER_PIECES.town, 3)
     .map((piece) => article({ ...piece, level: 3 }));
   const body = col(section("Around Town") + (a ? story(a, 2, true) : "") + woodcut("The square on a quiet morning", "small") + firstTown)
     + col((b ? story(b, 2) : "") + frontNotice(g) + secondTown)

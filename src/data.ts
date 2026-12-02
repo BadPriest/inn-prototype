@@ -998,26 +998,38 @@ export const NEWS = {
   ],
 };
 
+/** Weather a paper piece waits for, read from the day's forecast: rain or snow in any part of the day, hot when a part is warm or hot, cold when a part is cold or freezing. */
+export type PaperWeather = "rain" | "snow" | "hot" | "cold";
+/** Where a paper piece may be printed (`where`), and the weather it waits for (`when`). Without them it prints anywhere, any day. */
+export interface PaperTags { where?: LocationId[]; when?: PaperWeather[] }
+/** A one-line paper piece (a notice, an ad, an almanac line): the text alone, or with tags. */
+export type PaperLine = string | ({ text: string } & PaperTags);
+/** The text of a one-line paper piece. */
+export const lineText = (line: PaperLine): string => typeof line === "string" ? line : line.text;
+
+/** The paper's selection: days a weather piece waits before it can be printed again. */
+export const PAPER_TUNING = { weatherRestDays: 28 };
+
 /** The paper's story behind a news line (NEWS, ROADS.paper), keyed by the line: its headline, when shorter than the line, and its body. */
-export const NEWS_STORIES: Record<string, { head?: string; body: string }> = {
+export const NEWS_STORIES: Record<string, { head?: string; body: string } & PaperTags> = {
   ...Object.fromEntries(extraNews.map((story) => [newsLine(story), story])),
   [NEWS.market]: { head: "Market day on the square", body: "Stalls go up from nine, with the usual cheese, cloth and crockery, and the knife-grinder by the pump. Traders expect a busy midday; keepers of eating houses may wish to lay in a little extra." },
   "Branches down on the north road after last night's storm.": { head: "Branches down on the north road", body: "Last night's wind brought down two elms and a good deal of lesser timber. The road is passable with care. What lies on the verge may be taken for firewood, by leave of the parish." },
-  "The ferry was held at the far bank overnight, by the wind.": { head: "Ferry held overnight", body: "The ferryman judged the crossing unwise and kept his boat at the far bank until first light. His passengers spent the night in his shed, and report it draughty but dry." },
+  "The ferry was held at the far bank overnight, by the wind.": { where: ["dockside"], head: "Ferry held overnight", body: "The ferryman judged the crossing unwise and kept his boat at the far bank until first light. His passengers spent the night in his shed, and report it draughty but dry." },
   "A chimney pot came down on Weaver's Row in the night. Nobody hurt.": { head: "Chimney pot down on Weaver's Row", body: "It landed in a water butt, which was the best place for it. The owner says the pot has been loose these ten years, and he is only surprised it waited." },
   "Lambing's begun up the valley.": { head: "Lambing begins up the valley", body: "The first lambs were born at the high farms this week, a little early. Shepherds ask walkers to keep dogs on a lead and gates shut, and to leave alone any lamb that seems lost: its mother is rarely far." },
   "The orchards are in blossom along the river road.": { head: "Blossom along the river road", body: "The orchards are white from the bridge to the mill. Growers say a frost now would be unwelcome, and are watching the sky as closely as anyone." },
   "Spring cleaning at the chapel; volunteers wanted.": { head: "Volunteers wanted at the chapel", body: "The chapel is to be scrubbed from top to bottom on Saturday. Brooms, buckets and strong arms are wanted; tea and seed cake are promised." },
   "Hay's in early this year, they say.": { head: "Hay in early", body: "A dry fortnight has brought the hay in a week ahead of the usual. The farmers are pleased, which those who know them will agree is rare." },
-  "Swimming at the mill pond, for those who dare.": { head: "Swimming at the mill pond", body: "The young people of the town have taken to the mill pond on warm afternoons. The miller reminds them that the sluice is not a slide." },
+  "Swimming at the mill pond, for those who dare.": { when: ["hot"], head: "Swimming at the mill pond", body: "The young people of the town have taken to the mill pond on warm afternoons. The miller reminds them that the sluice is not a slide." },
   "Strawberries at the market, while they last.": { head: "Strawberries at the market", body: "The first strawberries are in, small but sweet. Growers expect a short season; cooks who want them for tarts or preserves should not wait." },
   "The apple harvest is under way; the cider presses are busy.": { head: "The apple harvest is under way", body: "The presses run from dawn and the lanes smell of cider. Growers report a good crop, and windfalls going cheap for anyone with a use for them." },
   "Geese overhead, heading south.": { head: "Geese heading south", body: "Long skeins of geese passed over the town on Tuesday, calling as they went. Older residents take it for a sign of an early winter. Others take it for geese." },
   "Mushroom pickers warned off the old wood.": { head: "Pickers warned off the old wood", body: "After two cases of a bad stomach, the doctor asks pickers to leave the old wood alone this year, or at least to show him what they find before it goes in the pot." },
-  "Ice on the mill pond. Skaters warned off.": { head: "Ice on the mill pond", body: "The pond froze over in the night. It will not yet bear a person, whatever the boys of the town may think, and the miller has put up a sign to say so." },
+  "Ice on the mill pond. Skaters warned off.": { when: ["cold"], head: "Ice on the mill pond", body: "The pond froze over in the night. It will not yet bear a person, whatever the boys of the town may think, and the miller has put up a sign to say so." },
   "Firewood prices up again.": { head: "Firewood dearer again", body: "Dealers blame the wet autumn and the long haul down from the hills. Householders are advised to keep doors shut and fires modest, and to bank them well at night." },
-  "Carollers were heard on the high street last night.": { head: "Carollers on the high street", body: "A party of carollers went from door to door last night, singing well and, by most accounts, in tune. They collected for the poor box, and were given a good deal of mince pie along the way." },
-  "Electric lamps were lit on the high street for the first time. Opinions differ.": { head: "Electric lamps lit on the high street", body: "The new lamps were switched on at dusk before a small crowd. Some found them a marvel; others say they make the street look like a dentist's. The lamplighter declined to comment." },
+  "Carollers were heard on the high street last night.": { where: ["town", "dockside"], head: "Carollers on the high street", body: "A party of carollers went from door to door last night, singing well and, by most accounts, in tune. They collected for the poor box, and were given a good deal of mince pie along the way." },
+  "Electric lamps were lit on the high street for the first time. Opinions differ.": { where: ["town", "dockside"], head: "Electric lamps lit on the high street", body: "The new lamps were switched on at dusk before a small crowd. Some found them a marvel; others say they make the street look like a dentist's. The lamplighter declined to comment." },
   "Lost: one grey cat, answers to Pudding.": { head: "Lost: one grey cat", body: "Answers to Pudding, though not reliably. Last seen near the bakery, which those who know him will not find surprising. Sixpence for his safe return." },
   "The miller's wheel is mended at last.": { head: "The miller's wheel is mended", body: "After three weeks of silence the mill is turning again, with a new paddle and a good deal of grease. Flour should be easier to come by from Monday." },
   "A travelling tinker is in town, mending pots.": { head: "A tinker in town", body: "A travelling tinker has set up by the pump, mending pots, pans and kettles at fair prices. He leaves on Friday, or when the work runs out." },
@@ -1035,9 +1047,9 @@ export const NEWS_STORIES: Record<string, { head?: string; body: string }> = {
   "The school brings in frogspawn.": { head: "The school brings in frogspawn", body: "The school has put a jar of frogspawn on the window ledge. The children have been asked to write down what changes each morning before they give the tadpoles names." },
   "Willows cut along the brook.": { head: "Willows cut along the brook", body: "The basket maker has taken his first bundle of willow from the brook. He left the straightest stems on one stool for next year's growth." },
   "Pea sticks at the corner.": { head: "Pea sticks at the corner", body: "Bundles of hazel have appeared by the seed shop. Two gardeners carried theirs home together and had to negotiate the corner like a pair of carters." },
-  "The ferry's spring rope.": { head: "The ferry's spring rope", body: "The ferryman has put on a new rope after the high water. He is keeping the old one for jobs ashore, where a frayed end can be seen before anyone trusts it." },
-  "Shutters open at the school.": { head: "Shutters open at the school", body: "The school has moved the afternoon reading lesson to the shaded side of the building. The youngest class says it can now hear the mill better than the teacher." },
-  "A cloth awning on the square.": { head: "A cloth awning on the square", body: "The cheese seller has hung an awning over his stall. Customers waiting in the shade have been asked to make room for anyone who means to buy cheese." },
+  "The ferry's spring rope.": { where: ["dockside"], head: "The ferry's spring rope", body: "The ferryman has put on a new rope after the high water. He is keeping the old one for jobs ashore, where a frayed end can be seen before anyone trusts it." },
+  "Shutters open at the school.": { when: ["hot"], head: "Shutters open at the school", body: "The school has moved the afternoon reading lesson to the shaded side of the building. The youngest class says it can now hear the mill better than the teacher." },
+  "A cloth awning on the square.": { when: ["hot"], head: "A cloth awning on the square", body: "The cheese seller has hung an awning over his stall. Customers waiting in the shade have been asked to make room for anyone who means to buy cheese." },
   "The cricket club borrows a roller.": { head: "The cricket club borrows a roller", body: "The cricket club has borrowed the roadman's roller for its pitch. The roadman wants it back with the handle attached, a condition he says experience has taught him to put in writing." },
   "A trough filled before noon.": { head: "A trough filled before noon", body: "The keeper of the yard is filling the horse trough early while the carts are on the road. He asks carters to give the smaller horses room to drink." },
   "Onions hung in the loft.": { head: "Onions hung in the loft", body: "The growers have twisted their onions into strings for winter. The smaller ones are being sold loose for households without much room to hang a string." },
@@ -1046,7 +1058,7 @@ export const NEWS_STORIES: Record<string, { head?: string; body: string }> = {
   "The first walnut sacks.": { head: "The first walnut sacks", body: "Walnuts have come in from the farms along the ridge. The grocer is selling them in their shells and has put a small hammer on the counter for anyone who doubts the sample." },
   "A second scraper at the school.": { head: "A second scraper at the school", body: "The school has laid a second boot scraper beside the gate. The infants are using it as a place to stand while the older children scrape their boots." },
   "Shutters mended at the reading room.": { head: "Shutters mended at the reading room", body: "A joiner has fitted a new catch on the west shutter. Readers at the end of the long table report that the pages now stay where they put them." },
-  "Sand laid on the chapel path.": { head: "Sand laid on the chapel path", body: "The verger has set a pail of sand by the chapel door for the slippery stretch of path. He asks that the pail be returned with its scoop." },
+  "Sand laid on the chapel path.": { when: ["cold", "snow"], head: "Sand laid on the chapel path", body: "The verger has set a pail of sand by the chapel door for the slippery stretch of path. He asks that the pail be returned with its scoop." },
   "A lamp kept at the crossing.": { head: "A lamp kept at the crossing", body: "The crossing keeper has hung a lantern on the outside of his hut. Carters say they can see it before the bend, provided he remembers to clean the glass." },
   "A goose in the booking office.": { head: "A goose in the booking office", body: "The conductor found a goose in the booking office and asked whose it was. A woman in the queue said she had paid for one passenger and meant to get her money's worth." },
   "A basket of wrong hats.": { head: "A basket of wrong hats", body: "The chapel porter put out a basket for hats left after practice. Two men came away with better hats than they remembered owning and returned at once to put matters right." },
@@ -1058,8 +1070,16 @@ export const NEWS_STORIES: Record<string, { head?: string; body: string }> = {
   "A tune at the window.": { head: "A tune at the window", body: "Someone practising the cornet on Weaver's Row has learnt the first half of a march. A neighbour has offered him the sheet music for the second half." },
 };
 
+/** A standing-column piece: a headline and its paragraphs. */
+export interface PaperPiece extends PaperTags { head: string; body: string[] }
+/** A letter to the editor: who it's from and what it says. */
+export interface PaperLetter extends PaperTags { from: string; body: string }
+
 /** The paper's standing columns, rotated alongside the day's news. */
-export const PAPER_PIECES = {
+export const PAPER_PIECES: {
+  hearth: PaperPiece[]; town: PaperPiece[]; trade: PaperPiece[]; letters: PaperLetter[];
+  classifieds: PaperLine[]; notices: PaperLine[]; almanac: Record<CalendarSeasonId, PaperLine[]>;
+} = {
   hearth: [
     { head: "A pie without a wet bottom", body: ["Let the filling cool before you put the pastry on, says Ada Pell. A hot filling softens the paste before the oven has a chance to set it."] },
     { head: "A bowl for the bread ends", body: ["Keep the dry ends of the loaf for crumbs. Ada Pell puts them through a coarse sieve and sets the larger bits aside to toast under cheese."] },
@@ -1097,7 +1117,7 @@ export const PAPER_PIECES = {
   trade: [
     { head: "A smaller sack of oats", body: ["The grain dealer has begun selling oats by the half sack. Several households welcome the change, particularly those whose loft is reached by a ladder."] },
     { head: "Orders at the pottery", body: ["The potter will take orders for plain crocks while his next kiln is filling. A plain glaze comes cheaper, and lids should be asked for when the order is placed."] },
-    { head: "New measures at the quay", body: ["The fish sellers have agreed where to hang the common scales. Buyers who wish to see a basket weighed may now do so without crossing the cart track."] },
+    { where: ["dockside"], head: "New measures at the quay", body: ["The fish sellers have agreed where to hang the common scales. Buyers who wish to see a basket weighed may now do so without crossing the cart track."] },
     { head: "Boot leather in short lengths", body: ["Mr Harker is buying offcuts from the saddler for children's heels. Pieces too small to be of use on a harness can still mend a pair of school boots."] },
     { head: "At the corn exchange", body: ["A quiet week. Flour steady, oats a little dearer, barley plentiful now the maltsters have bought what they need.", "Dealers expect little change before the next market."] },
     { head: "Salt up from the coast", body: ["A larger load of salt than usual came up on Tuesday's cart. Merchants say it will keep the price fair through the season, for those putting meat or fish by."] },
@@ -1109,7 +1129,7 @@ export const PAPER_PIECES = {
     { from: "R. Webb, carter", body: "Sir, a white mark on a gate is easy to see from a cart. A house number painted on a brick behind a rose bush is a private matter between the painter and the rose." },
     { from: "E. Vale, Mill Lane", body: "Sir, my neighbour's clock gains what the church clock loses. If they could be induced to strike together, I would know when to put the potatoes on." },
     { from: "A reader at the long table", body: "Sir, the pen tied to the reading room desk will reach the ink or the paper. It will reach both if the ink is brought an inch nearer." },
-    { from: "N. Sorrow, fish quay", body: "Sir, I lend baskets so a customer may get her fish home. The basket is also happiest when it gets home." },
+    { where: ["dockside"], from: "N. Sorrow, fish quay", body: "Sir, I lend baskets so a customer may get her fish home. The basket is also happiest when it gets home." },
     { from: "T. Reed, the forge", body: "Sir, there is nothing wrong with the chapel rail. It follows the steps, which is what I was asked to do. The steps follow no rule I know." },
     { from: "P. Shaw, schoolmaster", body: "Sir, the pear tree has enough water. What we chiefly require now is for the children to stop digging round it to see whether it has taken." },
     { from: "B. Holt, Weaver's Row", body: "Sir, the laundry that went home with the wrong basket contained a shirt I spent two evenings mending. I should know my stitches in any light." },
@@ -1162,7 +1182,7 @@ export const PAPER_PIECES = {
     "The chapel requests the return of its spare benches before the next practice.",
     "Water from the yard pump is for washing. Drinking water may be drawn at the square.",
     "Lost property at the weigh house will be laid out on the long table at noon.",
-    "Empty baskets must be taken off the quay before the first cart arrives.",
+    { text: "Empty baskets must be taken off the quay before the first cart arrives.", where: ["dockside"] },
     "The passage beside the school is reserved for children while lessons are letting out.",
     "Please put the pump pail back on its hook so it can drip into the drain.",
     "The chapel bell will ring at noon on weekdays only, while the rope is mended.",
@@ -1188,7 +1208,7 @@ export const PAPER_PIECES = {
       "Turn hay where air can get to it before the evening damp comes down. Gather it only when the stems have lost their cool feel.",
       "Pick soft fruit into a shallow dish. A deep basket leaves most of the bruises at the bottom, where they are found last.",
       "Take mint for the kitchen before the stems go woody. A few cuttings in water will keep a small bunch fresh for supper.",
-      "Shade the milk jug from the afternoon sun. A clean cloth over the mouth will keep flies out while the jug stands.",
+      { text: "Shade the milk jug from the afternoon sun. A clean cloth over the mouth will keep flies out while the jug stands.", when: ["hot"] },
       ...MONTHLY_ALMANAC.summer,
     ],
     autumn: [
@@ -1211,7 +1231,7 @@ export const PAPER_PIECES = {
       "Roll a dry newspaper loosely to light the morning fire. Keep the rest of the bundle back from the hearth so the edges do not scorch.",
       ...MONTHLY_ALMANAC.winter,
     ],
-  } satisfies Record<CalendarSeasonId, string[]>,
+  },
 };
 
 // ---------------------------------------------------------------------------

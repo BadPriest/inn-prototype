@@ -1,6 +1,10 @@
 // Extra standing-column copy in print order. The three town stories about the washhouse crossing,
 // Mr Bale's bell and the seed ledger each unfold over several issues.
-export const MONTHLY_COLUMNS = {
+import type { PaperLetter, PaperLine, PaperPiece } from "./data.js";
+
+export const MONTHLY_COLUMNS: {
+  town: PaperPiece[]; hearth: PaperPiece[]; trade: PaperPiece[]; letters: PaperLetter[]; classifieds: PaperLine[]; notices: PaperLine[];
+} = {
   town: [
     { head: "A board over the brook", body: ["A single plank has been laid across the brook below the washhouse. People carrying baskets have been turning sideways to pass, which works better for those without baskets."] },
     { head: "A mark at the washhouse wall", body: ["The caretaker found an old water mark halfway up the washhouse wall while scraping off loose lime. She has left a hand's breadth of it uncovered for anyone who remembers the flood."] },
@@ -110,7 +114,7 @@ export const MONTHLY_COLUMNS = {
     { head: "Second-hand crockery weighed", body: ["The dealer by the bridge is setting aside cracked dishes before weighing mixed lots. Buyers after a sound set are still advised to look at the rims."] },
     { head: "Flour from the upper mill", body: ["The upper mill has offered small lots of flour while its store is being cleaned. Ada Pell has ordered a trial sack for bread before taking more."] },
     { head: "The ironmonger hires a boy", body: ["The new boy will carry orders to Rope Lane in the afternoons. Small parcels can go with him if the address is written on the outside."] },
-    { head: "A book for orders at the quay", body: ["The fish sellers have opened an order book at the weighing stand. Buyers who are delayed should send word, so the fish can be put back on ice."] },
+    { where: ["dockside"], head: "A book for orders at the quay", body: ["The fish sellers have opened an order book at the weighing stand. Buyers who are delayed should send word, so the fish can be put back on ice."] },
   ],
   letters: [
     { from: "A washer at the brook", body: "Sir, if anyone means to put a second plank over the brook, please measure a washing basket when full. It is a much broader thing on the way home." },
@@ -133,11 +137,11 @@ export const MONTHLY_COLUMNS = {
     { from: "A reader at the long table", body: "Sir, when someone wishes to read an article aloud to the reading room, I would be glad if they first waited for someone to ask." },
     { from: "H. Ward, above the baker's", body: "Sir, the gentleman with the cornet now knows both halves of his march. If he should care to take Sunday off I will say nothing further on the matter." },
     { from: "E. Mabb, the stores", body: "Sir, if a customer tells me to put it on the account, I am willing to do so. He must allow that I will eventually tell him what I have put on it." },
-    { from: "A reader from the far bank", body: "Sir, the ferry is a good place to find out what the town thinks. It happens to be the same town on the return voyage, although it thinks the contrary." },
+    { where: ["dockside"], from: "A reader from the far bank", body: "Sir, the ferry is a good place to find out what the town thinks. It happens to be the same town on the return voyage, although it thinks the contrary." },
     { from: "A mother on Rope Lane", body: "Sir, the doctor says the bread should be a little stale before it is given to the children. I should be obliged if he would tell them that himself." },
     { from: "T. Harker, under the clock", body: "Sir, I am glad to inspect anyone's boots. I cannot tell which is tight by inspecting the loose one." },
     { from: "A gardener on the lower road", body: "Sir, the blackbird and I have reached an understanding over the currants. He waits until I turn my back and I have learnt to keep turning it." },
-    { from: "A customer at the fish quay", body: "Sir, the gulls watch the scales as closely as anyone. I have yet to hear one protest that its share is underweight." },
+    { where: ["dockside"], from: "A customer at the fish quay", body: "Sir, the gulls watch the scales as closely as anyone. I have yet to hear one protest that its share is underweight." },
     { from: "A reader at the bridge", body: "Sir, the rail need not match my front door. It might, however, be painted the same colour at both ends." },
     { from: "A niece on Weaver's Row", body: "Sir, my aunt knows which is the good scissors and which is the bad. What she does not know is which cupboard I put each in." },
     { from: "J. Bale, formerly of the square", body: "Sir, I meant the muffin bell to be heard over the sound of carts. It pleases me that the new clapper can be heard over my grandchildren." },
@@ -149,7 +153,7 @@ export const MONTHLY_COLUMNS = {
     { from: "A visitor from the coast", body: "Sir, I asked when the town clock struck noon and was told shortly after the chapel bell. I have found this as good an answer as any." },
     { from: "Mrs Finch, by the square", body: "Sir, the flowers outside the forge are a pleasant sight. The men who sit amongst them might leave a few when they get up." },
     { from: "A regular at the pump", body: "Sir, I cannot recommend a cup without a handle for drawing water. I have tried, and the pump seems equally opposed to it." },
-    { from: "N. Sorrow, fish quay", body: "Sir, a fish bone is easier to find on a white plate. That is why I serve fish on our old ones with the blue edge." },
+    { where: ["dockside"], from: "N. Sorrow, fish quay", body: "Sir, a fish bone is easier to find on a white plate. That is why I serve fish on our old ones with the blue edge." },
     { from: "A hill-road reader", body: "Sir, weekday callers are welcome to leave their bicycles under our roof. On Sundays I ask that they keep clear of the washing." },
     { from: "P. Shaw, schoolmaster", body: "Sir, the spare seed at the weigh house is for anybody wishing to grow it. It is not an invitation to buy small paper envelopes." },
     { from: "A former apprentice", body: "Sir, I was taught to sweep towards the door. My present employer says to sweep towards the pan. I find the pan is more often missing." },
@@ -209,7 +213,7 @@ export const MONTHLY_COLUMNS = {
     "<b>TO LET.</b> Use of a covered handcart by the hour. Return it before dusk.",
     "<b>FOR SALE.</b> A small iron grate suitable for an upstairs room.",
     "<b>COAT CLEANING.</b> Dust brushed out and pockets turned. Loose buttons sewn on by request.",
-    "<b>FOUND.</b> A small tin whistle near the ferry steps. Claim at the landing.",
+    { text: "<b>FOUND.</b> A small tin whistle near the ferry steps. Claim at the landing.", where: ["dockside"] },
     "<b>WANTED.</b> Good dry pegs for hanging washing. Apply at the washhouse.",
     "<b>BOX WOOD.</b> Small squares for turning or carving. Ends sold by the basket.",
     "<b>FOR SALE.</b> A pair of curtains, both faded to much the same shade.",
@@ -252,7 +256,7 @@ export const MONTHLY_COLUMNS = {
     "Those bringing coal to the school should use the west gate, where there is room to turn a cart.",
     "The lower path beside the brook is narrow. Please let anyone with a laden barrow go first.",
     "Candles left for the sick room should be handed to the nurse and may be left at the back door.",
-    "The keeper of the ferry asks passengers to stand back until the boat is made fast.",
+    { text: "The keeper of the ferry asks passengers to stand back until the boat is made fast.", where: ["dockside"] },
     "Please bring the parish ladder back to the shed when the last window has been washed.",
     "The box by the chapel door is for dry kindling. Loose ashes should be taken to the yard.",
     "The baker's passage will be swept after the midday cart. Please set empty trays on the high ledge.",
