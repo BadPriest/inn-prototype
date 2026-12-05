@@ -49,7 +49,11 @@ export function openMenu(spec) {
     if (isScreen(spec))
         stack.push({ screen: spec, index: 0 });
     else
-        stack.push({ list: spec, index: spec.focus ?? Math.max(0, spec.items.findIndex((i) => !i.disabled)) });
+        stack.push({
+            list: spec,
+            index: spec.focus ??
+                Math.max(0, spec.items.findIndex((i) => !i.disabled)),
+        });
     render();
 }
 /** Replace the current menu (for multi-step flows without growing the back stack). */
@@ -260,12 +264,26 @@ function render() {
             ? `<span class="pad-glyph tx g-tr">${padText("△")}</span><kbd class="key-glyph">1</kbd>`
             : `<span class="pad-glyph ${k}"></span>`;
         const btn = (a, k, cls) => `<button class="menu-btn ${cls}" data-act="${k}" ${a.disabled ? "disabled" : ""}><span class="btn-row">${glyph(k)}<span>${a.label}</span></span>${a.sub ? `<span class="sub">${a.sub}</span>` : ""}</button>`;
-        const buttons = [sc.confirm ? btn(sc.confirm, "sq", "primary sel") : "", sc.alt ? btn(sc.alt, "tr", "secondary") : "", cancel ? btn(cancel, "ci", "secondary") : ""].join("");
-        const parts = [sc.tabs ? (padActive() ? "L1/R1 tabs" : "Tab tabs") : "", sc.modes ? (padActive() ? "L2/R2 pages" : "PgUp/PgDn pages") : "", sc.keys ?? ""].filter(Boolean).join(" · ");
+        const buttons = [
+            sc.confirm ? btn(sc.confirm, "sq", "primary sel") : "",
+            sc.alt ? btn(sc.alt, "tr", "secondary") : "",
+            cancel ? btn(cancel, "ci", "secondary") : "",
+        ].join("");
+        const parts = [
+            sc.tabs ? (padActive() ? "L1/R1 tabs" : "Tab tabs") : "",
+            sc.modes ? (padActive() ? "L2/R2 pages" : "PgUp/PgDn pages") : "",
+            sc.keys ?? "",
+        ]
+            .filter(Boolean)
+            .join(" · ");
         const hint = padActive()
             ? padGlyphs(`D-pad choose · Space picks${parts ? ` · ${parts}` : ""}`)
             : `Arrows choose · Space picks${parts ? ` · ${parts}` : ""} · Esc close`;
-        const pinned = [sc.tabs ? tabRow(sc.tabs, "tab") : "", sc.modes ? tabRow(sc.modes, "mode") : "", sc.summary ?? ""].join("");
+        const pinned = [
+            sc.tabs ? tabRow(sc.tabs, "tab") : "",
+            sc.modes ? tabRow(sc.modes, "mode") : "",
+            sc.summary ?? "",
+        ].join("");
         root.innerHTML = `
     <div class="menu wide ${sc.modal ? "modal" : ""}">${head}
       ${pinned ? `<div class="menu-pinned">${pinned}</div>` : ""}
@@ -306,12 +324,18 @@ function render() {
         const onlyButtons = l.items.length > 0 && l.items.every((it) => it.button);
         const hint = padActive()
             ? padGlyphs(`D-pad choose · Space confirms${l.modal && stack.length === 1 ? "" : " · ○ back"}`)
-            : l.modal && stack.length === 1 ? `${onlyButtons ? "←→" : "↑↓"} choose · Enter confirm` : "↑↓ choose · Enter confirm · Backspace back · Esc close";
+            : l.modal && stack.length === 1
+                ? `${onlyButtons ? "←→" : "↑↓"} choose · Enter confirm`
+                : "↑↓ choose · Enter confirm · Backspace back · Esc close";
         const row = (it, i) => `
           <div class="menu-item ${i === top.index ? "sel" : ""} ${it.disabled ? "dis" : ""}" data-i="${i}">
             <span>${it.label}</span>${it.sub ? `<span class="sub">${it.sub}</span>` : ""}
           </div>`;
-        const glyph = (it) => (it.button === "primary" ? `<span class="pad-glyph sq"></span>` : it.cancel ? `<span class="pad-glyph ci"></span>` : "");
+        const glyph = (it) => it.button === "primary"
+            ? `<span class="pad-glyph sq"></span>`
+            : it.cancel
+                ? `<span class="pad-glyph ci"></span>`
+                : "";
         const btn = (it, i) => `<button class="menu-btn ${it.button} ${i === top.index ? "sel" : ""}" data-i="${i}" ${it.disabled ? "disabled" : ""}><span class="btn-row">${glyph(it)}<span>${it.label}</span></span>${it.sub ? `<span class="sub">${it.sub}</span>` : ""}</button>`;
         const listed = l.items.map((it, i) => (it.button ? "" : row(it, i))).join("");
         const buttons = l.items.map((it, i) => (it.button ? btn(it, i) : "")).join("");

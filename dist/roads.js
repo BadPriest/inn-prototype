@@ -8,7 +8,7 @@ import { deliveriesArrive } from "./supplies.js";
 /** Chance the roads are bad this morning: snow falling or just fallen, and the location's own roads. */
 export function badRoadsChance(g) {
     const w = g.weather;
-    const snow = w.band && w.snow ? ROADS.snow[w.band] ?? 0 : w.afterSnow > 0 ? ROADS.afterSnow : 0;
+    const snow = w.band && w.snow ? (ROADS.snow[w.band] ?? 0) : w.afterSnow > 0 ? ROADS.afterSnow : 0;
     const roads = g.loc.climate[g.date.season].carterLate ?? 0;
     return 1 - (1 - snow) * (1 - roads);
 }

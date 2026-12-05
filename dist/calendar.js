@@ -21,8 +21,12 @@ export function dateOf(day, startSeason, lengths) {
     }
     const s = CALENDAR.seasons[i];
     return {
-        year: Math.floor(offset / year) + 1, season: s.id, seasonName: s.name, dayOfSeason: inYear + 1,
-        weekday: CALENDAR.weekdays[offset % CALENDAR.weekdays.length], offset,
+        year: Math.floor(offset / year) + 1,
+        season: s.id,
+        seasonName: s.name,
+        dayOfSeason: inYear + 1,
+        weekday: CALENDAR.weekdays[offset % CALENDAR.weekdays.length],
+        offset,
     };
 }
 /**

@@ -4,7 +4,7 @@
 //                     ingredient cards, then one main button saying what happens and for whom
 //   steep tea         the same panel and cards; picking a leaf pours the cup
 // Click an ingredient to add it, again to take it out.
-import { amount, describeUses, have, optionStages, previewTaken, shortOf, stageName, stagesInPantry, usesOf } from "../stock.js";
+import { amount, describeUses, have, optionStages, previewTaken, shortOf, stageName, stagesInPantry, usesOf, } from "../stock.js";
 import { INGREDIENTS, RECIPES, defaultForRole } from "../data.js";
 import { startPour } from "../serving.js";
 import { makeItem, recipesFor, slotName, startJob, ticketFor } from "../crafting.js";
@@ -16,7 +16,10 @@ const toneOf = stageTone;
 function effectText(index, e) {
     if (index === 0)
         return "keeps it fresh";
-    const bits = [...e.addTags.filter((t) => t !== "fresh"), ...(e.removeTags.includes("fresh") && !e.addTags.length ? ["not fresh"] : [])];
+    const bits = [
+        ...e.addTags.filter((t) => t !== "fresh"),
+        ...(e.removeTags.includes("fresh") && !e.addTags.length ? ["not fresh"] : []),
+    ];
     if (e.tastePenalty < 0)
         bits.push(`${e.tastePenalty === -1 ? "−1" : `−${-e.tastePenalty}`} taste`);
     if (e.priceFactor < 1)
@@ -34,22 +37,37 @@ export function ingredientsHtml(g, r, pantry = true) {
         const short = left !== Infinity && left < units;
         return `<span class="ing${short ? " short" : ""}">${ing?.icon ?? ""} ${ing?.name.toLowerCase() ?? id}${left === Infinity ? "" : ` <small>${amount(id, left)}</small>`}</span>`;
     };
-    const part = ([lo, hi]) => (lo === hi ? `choose ${lo}` : lo === 0 ? `up to ${hi}` : `${lo} to ${hi}`);
+    const part = ([lo, hi]) => lo === hi ? `choose ${lo}` : lo === 0 ? `up to ${hi}` : `${lo} to ${hi}`;
     const rows = [
-        r.fundamental.length ? `<div><b>Always in it:</b> ${r.fundamental.map((u) => one(u.id, u.units)).join(", ")}</div>` : "",
-        r.base.pick[1] > 0 ? `<div><b>Base</b> (${part(r.base.pick)}): ${r.base.options.map((o) => one(o.id, o.units)).join(", ")}</div>` : "",
-        r.optional.pick[1] > 0 ? `<div><b>Extras</b> (${part(r.optional.pick)}): ${r.optional.options.map((o) => one(o.id, o.units)).join(", ")}</div>` : "",
+        r.fundamental.length
+            ? `<div><b>Always in it:</b> ${r.fundamental.map((u) => one(u.id, u.units)).join(", ")}</div>`
+            : "",
+        r.base.pick[1] > 0
+            ? `<div><b>Base</b> (${part(r.base.pick)}): ${r.base.options.map((o) => one(o.id, o.units)).join(", ")}</div>`
+            : "",
+        r.optional.pick[1] > 0
+            ? `<div><b>Extras</b> (${part(r.optional.pick)}): ${r.optional.options.map((o) => one(o.id, o.units)).join(", ")}</div>`
+            : "",
     ].filter(Boolean);
     if (!rows.length && r.boughtAs)
         rows.push(`<div><b>Bought in:</b> ${one(r.boughtAs, 1)}</div>`);
     return rows.length ? `<div class="ings">${rows.join("")}</div>` : "";
 }
 /** What always goes in, as icons (a role, like the liquid, shows its plainest). */
-const fundamentalIcons = (r) => r.fundamental.map((u) => INGREDIENTS.find((x) => x.id === u.id)?.icon ?? (u.role ? defaultForRole(u.role)?.icon : "") ?? "").join("");
+const fundamentalIcons = (r) => r.fundamental
+    .map((u) => INGREDIENTS.find((x) => x.id === u.id)?.icon ?? (u.role ? defaultForRole(u.role)?.icon : "") ?? "")
+    .join("");
 /** Under a dish card's name, as small pills: how long, whether you stay with it, how much it makes. */
 function cardPills(r) {
-    const serves = r.storedIn === "piesafe" ? `${r.servings?.[0] ?? 6} slices` : r.servings ? `${r.servings[0]} servings` : "1 serving";
-    return [`⏱ ${Math.round(r.minutes[0])} min`, r.tended ? "tended" : "", r.id === "water" ? "" : serves].filter(Boolean).map((t) => `<span class="pill">${t}</span>`).join("");
+    const serves = r.storedIn === "piesafe"
+        ? `${r.servings?.[0] ?? 6} slices`
+        : r.servings
+            ? `${r.servings[0]} servings`
+            : "1 serving";
+    return [`⏱ ${Math.round(r.minutes[0])} min`, r.tended ? "tended" : "", r.id === "water" ? "" : serves]
+        .filter(Boolean)
+        .map((t) => `<span class="pill">${t}</span>`)
+        .join("");
 }
 /** The base choices as icons, for a card's face. */
 export const baseIcons = (r) => r.base.options.map((o) => INGREDIENTS.find((x) => x.id === o.id)?.icon ?? "").join("");
@@ -92,7 +110,12 @@ export function openRecipeScreen(g, slot) {
         return;
     }
     const st = { focus: 0 };
-    const own = hasSnacks ? [{ id: "dishes", name: "🍲 Dishes" }, { id: "snacks", name: "🥜 Table snacks" }] : [{ id: "cook", name: "🔥 Cook" }];
+    const own = hasSnacks
+        ? [
+            { id: "dishes", name: "🍲 Dishes" },
+            { id: "snacks", name: "🥜 Table snacks" },
+        ]
+        : [{ id: "cook", name: "🔥 Cook" }];
     /** Back from Manage stove: the stove may have changed, so the screen opens afresh on that tab. */
     const leave = (tab) => {
         if (tab === "dishes" || tab === "snacks")
@@ -102,28 +125,51 @@ export function openRecipeScreen(g, slot) {
         if (fresh)
             openRecipeScreen(g, fresh);
     };
-    const showManage = () => { g.bus.emit({ type: "MenuSound", sound: "pageTurn" }); replaceMenu(manageStoveSpec(g, slot.f.id, own, leave)); };
+    const showManage = () => {
+        g.bus.emit({ type: "MenuSound", sound: "pageTurn" });
+        replaceMenu(manageStoveSpec(g, slot.f.id, own, leave));
+    };
     const build = () => {
         // What guests are waiting for comes first.
-        const list = recipes.filter((r) => !!r.tableSnack === (recipeTab === "snacks")).sort((a, b) => waiting(b) - waiting(a));
-        const switchTab = () => { recipeTab = recipeTab === "dishes" ? "snacks" : "dishes"; st.focus = 0; g.bus.emit({ type: "MenuSound", sound: "pageTurn" }); replaceMenu(build()); };
-        const pickTab = (id) => { if (id === "manage")
-            showManage();
-        else if (hasSnacks && id !== recipeTab)
-            switchTab(); };
-        const tabs = manage ? stoveTabs(own, hasSnacks ? recipeTab : "cook", pickTab) : hasSnacks ? { list: own.map((t) => ({ id: t.id, label: t.name })), current: recipeTab, pick: pickTab } : undefined;
+        const list = recipes
+            .filter((r) => !!r.tableSnack === (recipeTab === "snacks"))
+            .sort((a, b) => waiting(b) - waiting(a));
+        const switchTab = () => {
+            recipeTab = recipeTab === "dishes" ? "snacks" : "dishes";
+            st.focus = 0;
+            g.bus.emit({ type: "MenuSound", sound: "pageTurn" });
+            replaceMenu(build());
+        };
+        const pickTab = (id) => {
+            if (id === "manage")
+                showManage();
+            else if (hasSnacks && id !== recipeTab)
+                switchTab();
+        };
+        const tabs = manage
+            ? stoveTabs(own, hasSnacks ? recipeTab : "cook", pickTab)
+            : hasSnacks
+                ? { list: own.map((t) => ({ id: t.id, label: t.name })), current: recipeTab, pick: pickTab }
+                : undefined;
         const cards = list.map((r, i) => {
             const n = waiting(r);
             const onBoard = g.billNow().has(r.id);
             const extras = r.optional.pick[1];
             const lines = [
                 r.fundamental.length ? `<div class="icons" title="Always in it">${fundamentalIcons(r)}</div>` : "",
-                r.base.options.length ? `<div class="icons" title="Base: choose ${r.base.pick[0] === r.base.pick[1] ? r.base.pick[0] : `${r.base.pick[0]}–${r.base.pick[1]}`}">${baseIcons(r)}</div>` : "",
+                r.base.options.length
+                    ? `<div class="icons" title="Base: choose ${r.base.pick[0] === r.base.pick[1] ? r.base.pick[0] : `${r.base.pick[0]}–${r.base.pick[1]}`}">${baseIcons(r)}</div>`
+                    : "",
                 extras ? `<div class="extras">+ up to ${extras} extra${extras === 1 ? "" : "s"}</div>` : "",
                 r.blurb ? `<div class="flav">${r.blurb}</div>` : "",
-            ].filter(Boolean).join("");
+            ]
+                .filter(Boolean)
+                .join("");
             return {
-                pick: String(i), icon: r.icon, name: r.name, focus: i === st.focus,
+                pick: String(i),
+                icon: r.icon,
+                name: r.name,
+                focus: i === st.focus,
                 sub: cardPills(r),
                 status: r.internal ? "" : n ? `${n} waiting for it` : onBoard ? "On the menu" : "",
                 tone: n ? "warn" : "good",
@@ -133,15 +179,26 @@ export function openRecipeScreen(g, slot) {
                 flavour: r.blurb,
             };
         });
-        const pick = (i) => { const r = list[i]; if (r)
-            openCookScreen(g, slot, r); };
+        const pick = (i) => {
+            const r = list[i];
+            if (r)
+                openCookScreen(g, slot, r);
+        };
         return {
             title: `${slot.f.name}${(slot.f.slots?.length ?? 1) > 1 ? `: ${slot.name.toLowerCase()}` : ""}`,
             subtitle: "What will you make? Pick a dish to choose what goes in it",
             tabs,
             cards: `<div class="dishes">${grid(cards, { size: "l" })}</div>`,
             onPick: (v) => pick(Number(v)),
-            nav: { count: () => cards.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: pick },
+            nav: {
+                count: () => cards.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: pick,
+            },
         };
     };
     openMenu(build());
@@ -155,28 +212,50 @@ export function openSteepScreen(g, f) {
     const st = { focus: 0 };
     const build = () => {
         const waiting = g.orders.filter((o) => o.open && o.recipeId === "tea").sort((a, b) => a.placedAt - b.placedAt);
-        const wanted = (id) => waiting.filter((o) => o.wantOption === id).map((o) => g.patron(o.patronId)?.name).filter(Boolean);
-        const steep = (id) => { closeAll(); startPour(g, f.id, `leaf:${id}`); };
+        const wanted = (id) => waiting
+            .filter((o) => o.wantOption === id)
+            .map((o) => g.patron(o.patronId)?.name)
+            .filter(Boolean);
+        const steep = (id) => {
+            closeAll();
+            startPour(g, f.id, `leaf:${id}`);
+        };
         const leaves = tea.base.options.map((o) => o.id);
         const cards = leaves.map((id, i) => {
             const ing = INGREDIENTS.find((x) => x.id === id);
             const who = wanted(id);
             return {
-                pick: id, icon: ing.icon, name: ing.name, tags: ing.tags, focus: i === st.focus,
-                status: who.length ? `for ${who.join(", ")}` : "", tone: "good", on: who.length > 0,
+                pick: id,
+                icon: ing.icon,
+                name: ing.name,
+                tags: ing.tags,
+                focus: i === st.focus,
+                status: who.length ? `for ${who.join(", ")}` : "",
+                tone: "good",
+                on: who.length > 0,
                 detail: `A cup of tea with ${ing.name.toLowerCase()}: ${[...tea.baseTags, ...ing.tags].join(", ")}.`,
                 does: "Steep a cup with it",
             };
         });
         const first = waiting[0];
-        const forWho = first ? `Next: <b>${g.patron(first.patronId)?.name ?? "someone"}</b>${first.wantOption ? `, who asked for ${INGREDIENTS.find((x) => x.id === first.wantOption)?.name.toLowerCase()}` : ""}${waiting.length > 1 ? ` · ${waiting.length} waiting` : ""}` : "Nobody's waiting: it goes to whoever asks.";
+        const forWho = first
+            ? `Next: <b>${g.patron(first.patronId)?.name ?? "someone"}</b>${first.wantOption ? `, who asked for ${INGREDIENTS.find((x) => x.id === first.wantOption)?.name.toLowerCase()}` : ""}${waiting.length > 1 ? ` · ${waiting.length} waiting` : ""}`
+            : "Nobody's waiting: it goes to whoever asks.";
         return {
             title: "🍵 Steep a cup",
             subtitle: `Pick a leaf to steep a cup · hot water for ${water?.left ?? 0} more`,
             summary: resultPanel({ icon: tea.icon, name: "Tea", tags: tea.baseTags, meta: `One cup, steeped now`, forWho }),
             cards: `${heading(`Leaves`, `choose one`)}${grid(cards)}`,
             onPick: steep,
-            nav: { count: () => leaves.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: (i) => steep(leaves[i]) },
+            nav: {
+                count: () => leaves.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: (i) => steep(leaves[i]),
+            },
         };
     };
     openMenu(build());
@@ -247,7 +326,11 @@ function cookSpec(g, f, r, st) {
     };
     // The dish as it stands, with what its ingredients' stages do to it
     const item = makeItem(r, chosen, previewTaken(g, uses) ?? undefined);
-    const forWho = r.servings ? "" : ticket ? `For <b>${ticket.name}</b>: the oldest order for it` : "Nobody's asked for it yet: it goes to whoever does";
+    const forWho = r.servings
+        ? ""
+        : ticket
+            ? `For <b>${ticket.name}</b>: the oldest order for it`
+            : "Nobody's asked for it yet: it goes to whoever does";
     // Ingredient cards, a section per group: what each adds to the dish.
     let n = 0;
     const sections = groups.map((grp) => {
@@ -266,15 +349,46 @@ function cookSpec(g, f, r, st) {
             const top = deck[at];
             const rest = top ? [...deck.slice(at + 1), ...deck.slice(0, at)] : [];
             const topTone = top ? toneOf(top.index, top.effect) : undefined;
-            const pantry = deck.map((x) => `${amount(o.id, x.units)} ${stageName(x.stage)}${x.index ? ` (${effectText(x.index, x.effect)})` : ""}`).join(" · ");
+            const pantry = deck
+                .map((x) => `${amount(o.id, x.units)} ${stageName(x.stage)}${x.index ? ` (${effectText(x.index, x.effect)})` : ""}`)
+                .join(" · ");
             return {
-                pick: String(i), icon: ing.icon, name: ing.name, tags: ing.tags, on, off: blocked, focus: i === st.focus,
-                band: top ? { label: stageName(top.stage), tone: topTone, at: deck.length > 1 ? `${at + 1}/${deck.length}` : undefined, shuffle: deck.length > 1 ? `shuffle:${i}` : undefined } : undefined,
+                pick: String(i),
+                icon: ing.icon,
+                name: ing.name,
+                tags: ing.tags,
+                on,
+                off: blocked,
+                focus: i === st.focus,
+                band: top
+                    ? {
+                        label: stageName(top.stage),
+                        tone: topTone,
+                        at: deck.length > 1 ? `${at + 1}/${deck.length}` : undefined,
+                        shuffle: deck.length > 1 ? `shuffle:${i}` : undefined,
+                    }
+                    : undefined,
                 under: rest.map((x) => toneOf(x.index, x.effect)),
-                status: left === Infinity ? "" : !enough ? `short: needs ${amount(o.id, o.units)}` : top?.index ? `${amount(o.id, top.units)} · ${effectText(top.index, top.effect)}` : top ? `${amount(o.id, top.units)} in the pantry` : `${amount(o.id, left)} in the pantry`,
+                status: left === Infinity
+                    ? ""
+                    : !enough
+                        ? `short: needs ${amount(o.id, o.units)}`
+                        : top?.index
+                            ? `${amount(o.id, top.units)} · ${effectText(top.index, top.effect)}`
+                            : top
+                                ? `${amount(o.id, top.units)} in the pantry`
+                                : `${amount(o.id, left)} in the pantry`,
                 tone: !enough || topTone === "cost" ? "warn" : undefined,
                 detail: `${adds.length ? `Adds ${adds.join(" and ")} to the ${r.name.toLowerCase()}.` : `Keeps the ${r.name.toLowerCase()} as it is.`}${deck.length ? `<br>In the pantry: ${pantry}.` : ""}${deck.length > 1 ? `<br>Tab or ⇄ puts the next one on top; the top one goes in first.` : ""}`,
-                does: on ? "Take it out" : !enough ? "Not enough in the pantry: order more at the desk" : blocked ? `Full: take one out first (${max} at most)` : max === 1 && grp.chosen.length ? "Use this instead" : "Add it",
+                does: on
+                    ? "Take it out"
+                    : !enough
+                        ? "Not enough in the pantry: order more at the desk"
+                        : blocked
+                            ? `Full: take one out first (${max} at most)`
+                            : max === 1 && grp.chosen.length
+                                ? "Use this instead"
+                                : "Add it",
             };
         });
         const [lo, hi] = grp.choice.pick;
@@ -283,7 +397,10 @@ function cookSpec(g, f, r, st) {
     });
     const always = r.fundamental.length ? `${heading(`Always in it`, `${alwaysIn(r)}`)}` : "";
     const shortNote = short.length ? `${heading(`Short`, `${describeUses(short)}: order more at the desk`)}` : "";
-    const missing = groups.filter((grp) => grp.chosen.length < grp.choice.pick[0]).map((grp) => `${grp.choice.pick[0] - grp.chosen.length} ${grp.title.toLowerCase()}`).join(" and ");
+    const missing = groups
+        .filter((grp) => grp.chosen.length < grp.choice.pick[0])
+        .map((grp) => `${grp.choice.pick[0] - grp.chosen.length} ${grp.title.toLowerCase()}`)
+        .join(" and ");
     const cook = (forTicket) => {
         if (!ready)
             return;
@@ -297,7 +414,15 @@ function cookSpec(g, f, r, st) {
         title: `${r.icon} ${r.name}`,
         subtitle: `At the ${slotName(f)} · ${timeOf(r)} · pick what goes in it`,
         flavour: r.blurb,
-        summary: resultPanel({ icon: r.icon, name: chosen.length ? item.name : r.name, tags: item.tags, lit: item.tags.filter((t) => !r.baseTags.includes(t)), meta: makesOf(r, f), forWho, empty: !chosen.length }),
+        summary: resultPanel({
+            icon: r.icon,
+            name: chosen.length ? item.name : r.name,
+            tags: item.tags,
+            lit: item.tags.filter((t) => !r.baseTags.includes(t)),
+            meta: makesOf(r, f),
+            forWho,
+            empty: !chosen.length,
+        }),
         cards: always + shortNote + sections.join(""),
         keys: Object.values(picks).some((p) => deckOf(p.id).length > 1) ? "Tab shuffles the stage" : undefined,
         onPick: (v) => (v.startsWith("shuffle:") ? shuffle(Number(v.slice(8))) : toggle(Number(v))),
@@ -309,8 +434,23 @@ function cookSpec(g, f, r, st) {
             }
             return false;
         },
-        nav: { count: () => picks.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; refresh(); }, use: toggle },
-        confirm: { label: ticket ? `${verb} it for ${ticket.name}` : verb, sub: short.length ? "not enough in the pantry" : !ready ? `choose ${missing}` : timeOf(r), disabled: !ready, run: () => cook(true) },
-        alt: ticket ? { label: `${verb} it for nobody in particular`, disabled: !ready, run: () => cook(false) } : undefined,
+        nav: {
+            count: () => picks.length,
+            focus: () => st.focus,
+            setFocus: (i) => {
+                st.focus = i;
+                refresh();
+            },
+            use: toggle,
+        },
+        confirm: {
+            label: ticket ? `${verb} it for ${ticket.name}` : verb,
+            sub: short.length ? "not enough in the pantry" : !ready ? `choose ${missing}` : timeOf(r),
+            disabled: !ready,
+            run: () => cook(true),
+        },
+        alt: ticket
+            ? { label: `${verb} it for nobody in particular`, disabled: !ready, run: () => cook(false) }
+            : undefined,
     };
 }

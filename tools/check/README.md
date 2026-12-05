@@ -16,25 +16,25 @@ node tools/check/run.mjs tools/check/steps/screens.json --new-game
 
 Screenshots land in `tools/check/out/` (not kept in git). Options:
 
-| Option | Does |
-| --- | --- |
-| `--new-game` | Clicks through the welcome, the location and the inn, and skips the tutorial |
-| `--inn medium` | With `--new-game`: the big tavern instead of the small one |
-| `--pad` | Stands in a DualSense; steps press its buttons through `window.__pad` |
-| `--ui 1.6` | The UI size setting |
-| `--size 1920x1080` | The window |
-| `--out dir` | Where screenshots go |
+| Option             | Does                                                                         |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `--new-game`       | Clicks through the welcome, the location and the inn, and skips the tutorial |
+| `--inn medium`     | With `--new-game`: the big tavern instead of the small one                   |
+| `--pad`            | Stands in a DualSense; steps press its buttons through `window.__pad`        |
+| `--ui 1.6`         | The UI size setting                                                          |
+| `--size 1920x1080` | The window                                                                   |
+| `--out dir`        | Where screenshots go                                                         |
 
 A steps file is a JSON list, run in order:
 
-| Step | Does |
-| --- | --- |
-| `{ "eval": "js" }` | Runs in the page and is awaited; a returned value prints as `eval: …` |
-| `{ "evalFile": "tools/check/crawl.js" }` | The same, from a file |
-| `{ "wait": 500 }` | Waits, in milliseconds |
-| `{ "key": "Escape", "code": "Escape" }` | A key press |
+| Step                                                   | Does                                                                                                |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `{ "eval": "js" }`                                     | Runs in the page and is awaited; a returned value prints as `eval: …`                               |
+| `{ "evalFile": "tools/check/crawl.js" }`               | The same, from a file                                                                               |
+| `{ "wait": 500 }`                                      | Waits, in milliseconds                                                                              |
+| `{ "key": "Escape", "code": "Escape" }`                | A key press                                                                                         |
 | `{ "cdp": "Input.dispatchKeyEvent", "params": { … } }` | Any DevTools Protocol call; use it to hold a key down, as `screens.json` does with Alt for Innsight |
-| `{ "shot": "name" }` | A screenshot, `out/name.png` |
+| `{ "shot": "name" }`                                   | A screenshot, `out/name.png`                                                                        |
 
 From a step, the game is `window.game`, and any module can be imported by its path under `src/`, as compiled:
 `await import('inn:ui/menu.js')`. These are the same module instances the game runs, so opening a screen from a step
@@ -63,11 +63,15 @@ Headless Chrome draws without a graphics card and waits for the display, so fram
 the cost of drawing, call the renderer directly from a step and force the canvas to finish:
 
 ```js
-const R = await import('inn:ui/render-iso.js');
-const cv = document.querySelector('canvas'), ctx = cv.getContext('2d');
+const R = await import("inn:ui/render-iso.js");
+const cv = document.querySelector("canvas"),
+  ctx = cv.getContext("2d");
 const v = R.computeIsoView(cv, window.game, 34, 0, 1, 0);
 const t = performance.now();
-for (let i = 0; i < 40; i++) { R.drawIso(ctx, window.game, v, null, null); ctx.getImageData(0, 0, 1, 1); }
+for (let i = 0; i < 40; i++) {
+  R.drawIso(ctx, window.game, v, null, null);
+  ctx.getImageData(0, 0, 1, 1);
+}
 return (performance.now() - t) / 40;
 ```
 

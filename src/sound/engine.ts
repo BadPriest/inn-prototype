@@ -3,7 +3,15 @@
 // beyond where the keeper stands and which tile is in which room. What plays when: sound.ts and sound/*.
 
 import type { Game } from "../game.js";
-import { BGM, GRAMOPHONE_TONE as GT, ROOM_OF_TILE, SETUP_SOUNDS, SOUNDS, SOUND_TUNING as T, type SoundDef } from "../data.js";
+import {
+  BGM,
+  GRAMOPHONE_TONE as GT,
+  ROOM_OF_TILE,
+  SETUP_SOUNDS,
+  SOUNDS,
+  SOUND_TUNING as T,
+  type SoundDef,
+} from "../data.js";
 import { dist, type Vec } from "../world.js";
 
 let ac: AudioContext | null = null;
@@ -69,10 +77,17 @@ function slice(buf: AudioBuffer): AudioBuffer[] {
   const rms = windows(buf, ms);
   const thr = Math.max(0.002, Math.max(...rms) * 0.12);
   const spans: [number, number][] = [];
-  let start = -1, quiet = 0;
+  let start = -1,
+    quiet = 0;
   rms.forEach((r, i) => {
-    if (r >= thr) { if (start < 0) start = i; quiet = 0; }
-    else if (start >= 0 && ++quiet >= 6) { spans.push([start, i - quiet + 1]); start = -1; quiet = 0; }
+    if (r >= thr) {
+      if (start < 0) start = i;
+      quiet = 0;
+    } else if (start >= 0 && ++quiet >= 6) {
+      spans.push([start, i - quiet + 1]);
+      start = -1;
+      quiet = 0;
+    }
   });
   if (start >= 0) spans.push([start, rms.length]);
   const sr = buf.sampleRate;
@@ -82,7 +97,8 @@ function slice(buf: AudioBuffer): AudioBuffer[] {
       const from = Math.max(0, Math.floor(((a * ms - 15) * sr) / 1000));
       const to = Math.min(buf.length, Math.floor(((b * ms + 60) * sr) / 1000));
       const out = new AudioBuffer({ numberOfChannels: buf.numberOfChannels, length: to - from, sampleRate: sr });
-      const fadeIn = Math.floor(0.004 * sr), fadeOut = Math.floor(0.03 * sr);
+      const fadeIn = Math.floor(0.004 * sr),
+        fadeOut = Math.floor(0.03 * sr);
       for (let c = 0; c < buf.numberOfChannels; c++) {
         const src = buf.getChannelData(c).subarray(from, to);
         const dst = out.getChannelData(c);
@@ -102,7 +118,11 @@ function trimStart(buf: AudioBuffer): AudioBuffer {
   const first = rms.findIndex((r) => r >= thr);
   const from = Math.floor((Math.max(0, first * ms - 5) * buf.sampleRate) / 1000);
   if (first <= 1) return buf;
-  const out = new AudioBuffer({ numberOfChannels: buf.numberOfChannels, length: buf.length - from, sampleRate: buf.sampleRate });
+  const out = new AudioBuffer({
+    numberOfChannels: buf.numberOfChannels,
+    length: buf.length - from,
+    sampleRate: buf.sampleRate,
+  });
   for (let c = 0; c < buf.numberOfChannels; c++) out.getChannelData(c).set(buf.getChannelData(c).subarray(from));
   return out;
 }
@@ -136,7 +156,9 @@ const bytes = new Map<string, Promise<ArrayBuffer | null>>();
 function fetchFile(path: string): Promise<ArrayBuffer | null> {
   let p = bytes.get(path);
   if (!p) {
-    p = fetch(urlFor(path)).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    p = fetch(urlFor(path))
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
     bytes.set(path, p);
   }
   return p;
@@ -153,33 +175,43 @@ async function loadAll(): Promise<void> {
   const defs = Object.values(SOUNDS);
   const sliced = new Set(defs.filter((d) => d.slice).flatMap((d) => d.files));
   const trimmed = new Set(defs.filter((d) => d.trim).flatMap((d) => d.files));
-  for (const stage of loadOrder()) await Promise.all(stage.map(async (path) => {
-    try {
-      const data = await fetchFile(path);
-      bytes.delete(path);
-      if (!data) return;
-      let buf = await ac!.decodeAudioData(data);
-      if (trimmed.has(path)) buf = trimStart(buf);
-      if (sliced.has(path)) {
-        const keys = slice(buf).map((b, i) => { const k = `${path}#${i}`; store(k, b); return k; });
-        slices.set(path, keys);
-      } else store(path, buf);
-    } catch {
-      // Couldn't load or decode (old browser, opened oddly): that sound is simply missing.
-    }
-  }));
+  for (const stage of loadOrder())
+    await Promise.all(
+      stage.map(async (path) => {
+        try {
+          const data = await fetchFile(path);
+          bytes.delete(path);
+          if (!data) return;
+          let buf = await ac!.decodeAudioData(data);
+          if (trimmed.has(path)) buf = trimStart(buf);
+          if (sliced.has(path)) {
+            const keys = slice(buf).map((b, i) => {
+              const k = `${path}#${i}`;
+              store(k, b);
+              return k;
+            });
+            slices.set(path, keys);
+          } else store(path, buf);
+        } catch {
+          // Couldn't load or decode (old browser, opened oddly): that sound is simply missing.
+        }
+      }),
+    );
 }
 
 /** The buffers a sound can pick from. */
 function choices(def: SoundDef): string[] {
-  return def.files.flatMap((f) => (def.slice ? slices.get(f) ?? [] : buffers.has(f) ? [f] : []));
+  return def.files.flatMap((f) => (def.slice ? (slices.get(f) ?? []) : buffers.has(f) ? [f] : []));
 }
 
 // ---------------------------------------------------------------------------
 // Switching on, muting
 
 export function unlockAudio(): void {
-  if (ac) { if (ac.state === "suspended" && !game?.paused) void ac.resume(); return; }
+  if (ac) {
+    if (ac.state === "suspended" && !game?.paused) void ac.resume();
+    return;
+  }
   try {
     ac = new AudioContext();
     master = ac.createGain();
@@ -193,7 +225,9 @@ export function unlockAudio(): void {
       n.connect(wake);
       buses[b] = n;
     }
-  } catch { ac = null; }
+  } catch {
+    ac = null;
+  }
   void loadAll();
 }
 
@@ -216,7 +250,8 @@ export function hushAtmosphere(fadeSeconds = 0.4): void {
 export function restoreAtmosphere(afterSeconds: number, overSeconds: number): void {
   hushed = false;
   if (!ac) return;
-  for (const b of ["ambience", "music"] as Bus[]) buses[b]?.gain.setTargetAtTime(busLevel[b], ac.currentTime + afterSeconds, overSeconds / 3);
+  for (const b of ["ambience", "music"] as Bus[])
+    buses[b]?.gain.setTargetAtTime(busLevel[b], ac.currentTime + afterSeconds, overSeconds / 3);
 }
 /** Play begins without a morning (Continue): the atmosphere comes up from silence. Music carries on. */
 export function enterAtmosphere(overSeconds: number): void {
@@ -242,14 +277,18 @@ let pauseTimer: ReturnType<typeof setTimeout> | undefined;
 export function suspend(afterMs = 0): void {
   if (!ac) return;
   clearTimeout(pauseTimer);
-  if (afterMs <= 0) { void ac.suspend(); return; }
+  if (afterMs <= 0) {
+    void ac.suspend();
+    return;
+  }
   for (const b of ["ambience", "music"] as Bus[]) buses[b]?.gain.setTargetAtTime(0, ac.currentTime, 0.03);
   pauseTimer = setTimeout(() => void ac?.suspend(), afterMs);
 }
 export function resume(): void {
   if (!ac) return;
   clearTimeout(pauseTimer);
-  if (!hushed) for (const b of ["ambience", "music"] as Bus[]) buses[b]?.gain.setTargetAtTime(busLevel[b], ac.currentTime, 0.03);
+  if (!hushed)
+    for (const b of ["ambience", "music"] as Bus[]) buses[b]?.gain.setTargetAtTime(busLevel[b], ac.currentTime, 0.03);
   void ac.resume();
 }
 
@@ -285,15 +324,22 @@ export function buildRooms(g: Game): void {
   const { w: W, h: H, tiles } = g.world;
   const base = tiles.map((row) => row.map((t) => ROOM_OF_TILE[t.ch] ?? null));
   // Furniture, doors and walls take the most common room around them.
-  roomGrid = base.map((row, y) => row.map((r, x) => {
-    if (r || x >= W || y >= H) return r;
-    const count = new Map<string, number>();
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const n = base[y + dy]?.[x + dx];
-      if (n) count.set(n, (count.get(n) ?? 0) + 1);
-    }
-    return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  }));
+  roomGrid = base.map((row, y) =>
+    row.map((r, x) => {
+      if (r || x >= W || y >= H) return r;
+      const count = new Map<string, number>();
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const n = base[y + dy]?.[x + dx];
+        if (n) count.set(n, (count.get(n) ?? 0) + 1);
+      }
+      return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+    }),
+  );
   for (const from of new Set(ROOM_LINKS.flat())) {
     const seen = new Map([[from, 0]]);
     const queue = [from];
@@ -301,7 +347,10 @@ export function buildRooms(g: Game): void {
       const r = queue.shift()!;
       for (const [a, b] of ROOM_LINKS) {
         const next = a === r ? b : b === r ? a : null;
-        if (next && !seen.has(next)) { seen.set(next, seen.get(r)! + 1); queue.push(next); }
+        if (next && !seen.has(next)) {
+          seen.set(next, seen.get(r)! + 1);
+          queue.push(next);
+        }
       }
     }
     for (const [to, n] of seen) roomSteps.set(`${from}|${to}`, n);
@@ -313,7 +362,7 @@ export function roomAt(p: Vec): string | null {
 }
 
 function throughWalls(a: string | null, b: string | null): number {
-  const steps = a && b ? roomSteps.get(`${a}|${b}`) ?? 9 : 0;
+  const steps = a && b ? (roomSteps.get(`${a}|${b}`) ?? 9) : 0;
   return steps === 0 ? 1 : steps === 1 ? T.nextRoom : 0;
 }
 
@@ -333,7 +382,15 @@ export function placement(at: Vec | null, def: SoundDef): { gain: number; pan: n
 // ---------------------------------------------------------------------------
 // Voices: a sound playing from somewhere. Loops with several files take turns, crossfading.
 
-interface Source { src: AudioBufferSourceNode; gain: GainNode; endsAt: number; rings: number; wobble?: OscillatorNode[]; startedAt: number; offset: number }
+interface Source {
+  src: AudioBufferSourceNode;
+  gain: GainNode;
+  endsAt: number;
+  rings: number;
+  wobble?: OscillatorNode[];
+  startedAt: number;
+  offset: number;
+}
 export interface Voice {
   key: string;
   def: SoundDef;
@@ -365,8 +422,10 @@ function startSource(v: Voice, when: number, from: number | "random", fadeIn: nu
   src.playbackRate.value = vary(v.rate, v.def.pitch);
   const gain = ac.createGain();
   const target = (evenOut.get(keyPick) ?? 1) * vary(v.def.volume, 0.1);
-  if (fadeIn > 0) { gain.gain.setValueAtTime(0, when); gain.gain.linearRampToValueAtTime(target, when + fadeIn); }
-  else gain.gain.setValueAtTime(target, when);
+  if (fadeIn > 0) {
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(target, when + fadeIn);
+  } else gain.gain.setValueAtTime(target, when);
   src.connect(gain).connect(v.input);
   // The turntable: the speed wobbles slowly (wow) and shimmers fast (flutter).
   let wobble: OscillatorNode[] | undefined;
@@ -380,18 +439,39 @@ function startSource(v: Voice, when: number, from: number | "random", fadeIn: nu
       osc.start(when);
       return osc;
     });
-    src.addEventListener("ended", () => wobble?.forEach((o) => { try { o.stop(); } catch { /* done */ } }));
+    src.addEventListener("ended", () =>
+      wobble?.forEach((o) => {
+        try {
+          o.stop();
+        } catch {
+          /* done */
+        }
+      }),
+    );
   }
-  const offset = from === "random" ? Math.random() * buf.duration * 0.9 : Math.max(0, Math.min(from, buf.duration - 0.05));
+  const offset =
+    from === "random" ? Math.random() * buf.duration * 0.9 : Math.max(0, Math.min(from, buf.duration - 0.05));
   src.start(when, offset);
   const rate = src.playbackRate.value;
-  const s: Source = { src, gain, endsAt: when + (buf.duration - offset) / rate, rings: (ringsFor.get(keyPick) ?? buf.duration) / rate, wobble, startedAt: when, offset };
-  src.onended = () => { if (!src.loop && (v.stopped || !v.turns) && v.current === s) voices.delete(v); };
+  const s: Source = {
+    src,
+    gain,
+    endsAt: when + (buf.duration - offset) / rate,
+    rings: (ringsFor.get(keyPick) ?? buf.duration) / rate,
+    wobble,
+    startedAt: when,
+    offset,
+  };
+  src.onended = () => {
+    if (!src.loop && (v.stopped || !v.turns) && v.current === s) voices.delete(v);
+  };
   return s;
 }
 
 export interface PlayOptions {
-  rate?: number; fadeInMs?: number; level?: number /* start at this level, for setLevel */
+  rate?: number;
+  fadeInMs?: number;
+  level?: number; /* start at this level, for setLevel */
   offset?: number; // seconds into the file to start from (not for loops)
   spinUpFrom?: number; // start at this fraction of the speed and come up to speed over `spinUpSeconds`
   spinUpSeconds?: number;
@@ -405,21 +485,41 @@ export function play(key: string, at: Vec | null, opts: PlayOptions = {}): Voice
   const level = ac.createGain();
   const t = ac.currentTime;
   const fade = (opts.fadeInMs ?? 0) / 1000;
-  if (fade > 0) { level.gain.setValueAtTime(0, t); level.gain.linearRampToValueAtTime(1, t + fade); }
-  else if (opts.level !== undefined) level.gain.setValueAtTime(opts.level, t);
+  if (fade > 0) {
+    level.gain.setValueAtTime(0, t);
+    level.gain.linearRampToValueAtTime(1, t + fade);
+  } else if (opts.level !== undefined) level.gain.setValueAtTime(opts.level, t);
   const spatial = ac.createGain();
   const { gain, pan } = placement(at, def);
   spatial.gain.value = gain;
   let panner: StereoPannerNode | null = null;
-  try { panner = ac.createStereoPanner(); panner.pan.value = pan; } catch { panner = null; }
+  try {
+    panner = ac.createStereoPanner();
+    panner.pan.value = pan;
+  } catch {
+    panner = null;
+  }
   level.connect(spatial);
   const out = buses[def.bus ?? "ambience"] ?? master;
-  if (panner) spatial.connect(panner).connect(out); else spatial.connect(out);
-  const v: Voice = { key, def, at, rate: opts.rate ?? 1, level, input: def.tone === "gramophone" ? gramophoneChain(level) : level, spatial, panner, current: null,
-    turns: def.loop === true && choices(def).length > 1, stopped: false };
-  v.current = startSource(v, t, def.loop === true ? "random" : opts.offset ?? 0, 0);
+  if (panner) spatial.connect(panner).connect(out);
+  else spatial.connect(out);
+  const v: Voice = {
+    key,
+    def,
+    at,
+    rate: opts.rate ?? 1,
+    level,
+    input: def.tone === "gramophone" ? gramophoneChain(level) : level,
+    spatial,
+    panner,
+    current: null,
+    turns: def.loop === true && choices(def).length > 1,
+    stopped: false,
+  };
+  v.current = startSource(v, t, def.loop === true ? "random" : (opts.offset ?? 0), 0);
   if (v.current && opts.spinUpFrom !== undefined && opts.spinUpSeconds) {
-    const pr = v.current.src.playbackRate, full = pr.value;
+    const pr = v.current.src.playbackRate,
+      full = pr.value;
     pr.setValueAtTime(full * opts.spinUpFrom, t);
     pr.linearRampToValueAtTime(full, t + opts.spinUpSeconds);
   }
@@ -430,14 +530,30 @@ export function play(key: string, at: Vec | null, opts: PlayOptions = {}): Voice
 /** The horn: band-limit, resonance, a soft edge. Returns the node sources plug into; it feeds `out`. */
 function gramophoneChain(out: AudioNode): AudioNode {
   const c = ac!;
-  const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = GT.highpass; hp.Q.value = 0.8;
-  const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = GT.lowpass; lp.Q.value = 0.9;
-  const horn = c.createBiquadFilter(); horn.type = "peaking"; horn.frequency.value = GT.horn.freq; horn.gain.value = GT.horn.gain; horn.Q.value = GT.horn.q;
+  const hp = c.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = GT.highpass;
+  hp.Q.value = 0.8;
+  const lp = c.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = GT.lowpass;
+  lp.Q.value = 0.9;
+  const horn = c.createBiquadFilter();
+  horn.type = "peaking";
+  horn.frequency.value = GT.horn.freq;
+  horn.gain.value = GT.horn.gain;
+  horn.Q.value = GT.horn.q;
   const drive = c.createWaveShaper();
-  const n = 1024, curve = new Float32Array(n), k = GT.drive;
-  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(k * x) / Math.tanh(k); }
+  const n = 1024,
+    curve = new Float32Array(n),
+    k = GT.drive;
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    curve[i] = Math.tanh(k * x) / Math.tanh(k);
+  }
   drive.curve = curve;
-  const makeUp = c.createGain(); makeUp.gain.value = GT.makeUp;
+  const makeUp = c.createGain();
+  makeUp.gain.value = GT.makeUp;
   hp.connect(lp).connect(horn).connect(drive).connect(makeUp).connect(out);
   return hp;
 }
@@ -450,8 +566,18 @@ export function stop(v: Voice | null | undefined, fadeMs = 70): void {
   v.level.gain.cancelScheduledValues(t);
   v.level.gain.setValueAtTime(v.level.gain.value, t);
   v.level.gain.linearRampToValueAtTime(0, t + fadeMs / 1000);
-  try { v.current?.src.stop(t + fadeMs / 1000 + 0.02); } catch { /* already stopped */ }
-  v.current?.wobble?.forEach((o) => { try { o.stop(t + fadeMs / 1000 + 0.02); } catch { /* done */ } });
+  try {
+    v.current?.src.stop(t + fadeMs / 1000 + 0.02);
+  } catch {
+    /* already stopped */
+  }
+  v.current?.wobble?.forEach((o) => {
+    try {
+      o.stop(t + fadeMs / 1000 + 0.02);
+    } catch {
+      /* done */
+    }
+  });
   setTimeout(() => voices.delete(v), fadeMs + 100);
 }
 
@@ -476,7 +602,9 @@ export function ringsOut(v: Voice | null): number {
 
 /** What's sounding right now, and how loud where the keeper stands (0..1): for the debug view. */
 export function voicesNow(): { key: string; gain: number }[] {
-  return [...voices].filter((v) => !v.stopped).map((v) => ({ key: v.key, gain: v.spatial.gain.value * v.level.gain.value }));
+  return [...voices]
+    .filter((v) => !v.stopped)
+    .map((v) => ({ key: v.key, gain: v.spatial.gain.value * v.level.gain.value }));
 }
 
 /** Set a volume group (0..1), now or once sound starts. */
@@ -548,6 +676,7 @@ export function updateVoices(): void {
 // For checking from the browser console.
 const w = window as unknown as Record<string, unknown>;
 w.innSoundsLoaded = () => buffers.size;
-w.innSoundsPlaying = () => [...voices].filter((v) => !v.stopped).map((v) => ({ key: v.key, gain: +v.spatial.gain.value.toFixed(3) }));
+w.innSoundsPlaying = () =>
+  [...voices].filter((v) => !v.stopped).map((v) => ({ key: v.key, gain: +v.spatial.gain.value.toFixed(3) }));
 w.innDurations = () => Object.fromEntries([...buffers].map(([k, b]) => [k.split("/").pop(), +b.duration.toFixed(2)]));
 w.innSlices = () => Object.fromEntries([...slices].map(([f, k]) => [f.split("/").pop(), k.length]));

@@ -4,12 +4,15 @@
 // day rolls its own, so the forecast is a likely future, and sometimes wrong. Town news comes from
 // NEWS in data.ts: market day, the calendar season, last night's weather, and a little gossip.
 import { pick } from "./core.js";
-import { NEWS, NEWS_STORIES, PAPER_TUNING, TUNING, WEATHER, timeOfDayAt } from "./data.js";
+import { NEWS, NEWS_STORIES, PAPER_TUNING, TUNING, WEATHER, timeOfDayAt, } from "./data.js";
 import { foresee } from "./weather.js";
 import { roadsNews } from "./roads.js";
 const PARTS = [
-    { id: "morning", name: "in the morning" }, { id: "midday", name: "around midday" }, { id: "afternoon", name: "in the afternoon" },
-    { id: "evening", name: "in the evening" }, { id: "night", name: "overnight" },
+    { id: "morning", name: "in the morning" },
+    { id: "midday", name: "around midday" },
+    { id: "afternoon", name: "in the afternoon" },
+    { id: "evening", name: "in the evening" },
+    { id: "night", name: "overnight" },
 ];
 /** "Rain in the afternoon and evening, heavy at times. Cold first thing, mild by the afternoon." from a run of the day's weather. */
 function describe(g, outlook) {
@@ -55,13 +58,35 @@ function describeSky(g, temp, outlook) {
         if (!x || part.id === "night")
             continue;
         const snow = x.snow * 2 > x.rain;
-        const sky = x.storm / x.n > 0.2 ? (snow ? "blizzard" : "storm") : x.rain / x.n > 0.35 ? (snow ? "snow" : "rain")
-            : x.clear / x.n > 0.5 ? "clear" : x.grey / x.n > 0.5 ? "grey" : "fair";
+        const sky = x.storm / x.n > 0.2
+            ? snow
+                ? "blizzard"
+                : "storm"
+            : x.rain / x.n > 0.35
+                ? snow
+                    ? "snow"
+                    : "rain"
+                : x.clear / x.n > 0.5
+                    ? "clear"
+                    : x.grey / x.n > 0.5
+                        ? "grey"
+                        : "fair";
         outlook.push({ part: part.id, sky, temp: Math.round(x.temp / x.n) });
     }
-    const wet = PARTS.filter((p) => { const x = parts.get(p.id); return x && x.rain / x.n > 0.35; });
-    const stormy = PARTS.filter((p) => { const x = parts.get(p.id); return x && x.storm / x.n > 0.2; });
-    const list = (ps) => ps.length === 1 ? ps[0].name : `${ps.slice(0, -1).map((p) => p.name).join(", ")} and ${ps[ps.length - 1].name}`;
+    const wet = PARTS.filter((p) => {
+        const x = parts.get(p.id);
+        return x && x.rain / x.n > 0.35;
+    });
+    const stormy = PARTS.filter((p) => {
+        const x = parts.get(p.id);
+        return x && x.storm / x.n > 0.2;
+    });
+    const list = (ps) => ps.length === 1
+        ? ps[0].name
+        : `${ps
+            .slice(0, -1)
+            .map((p) => p.name)
+            .join(", ")} and ${ps[ps.length - 1].name}`;
     if (snowy > rainy) {
         if (stormy.length)
             return `A blizzard likely ${list(stormy)}, ${wet.length > 2 ? "with snow on and off most of the day" : "and snow around it"}.`;

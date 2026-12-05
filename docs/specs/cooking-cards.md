@@ -35,6 +35,7 @@ This spec makes cooking deeper without making it heavier:
 Today a fundamental is chosen for you: a role takes its cheapest ingredient (the liquid is water).
 
 **Suggestion:**
+
 - The fundamental's card in the cooking screen has a small quality switch: plain, good, best (water, stock, rich stock; milk, farm milk, Jersey cream). One press, no extra screen.
 - Better quality strengthens the dish's own tags (rich stock: savoury +1; Jersey milk: creamy +1), inside the same rules as everything else. It never adds a slot.
 - The price follows on its own, since prices are worked out from ingredient worth.
@@ -49,24 +50,25 @@ Today a fundamental is chosen for you: a role takes its cheapest ingredient (the
 
 **Suggestion,** a first set of about ten:
 
-| Card | Flavour line | Typical effect |
-| --- | --- | --- |
-| Precise cutting (dice) | Small, even, patient | Evens out the ingredient's tags |
-| Slice | Long, thin, quick | Lighter, crisper |
-| Crush | The flat of the knife, and your weight | Releases aroma; can reveal a secret |
-| Bruise | A gentle rub between the palms | For herbs: fragrant |
-| Sweat | Low heat, a lid, time | Sweet up, sharp down |
-| Char | Right in the flames | Smoky |
-| Toast | A dry pan, a watchful eye | Nutty |
-| Sear | Hot fat, no moving it | Savoury, a crust |
-| Salt it | A pinch, early | Draws out flavour; tomatoes change |
-| Slap | Firmly. With feeling. | Nobody knows. Possibly tender |
+| Card                   | Flavour line                           | Typical effect                      |
+| ---------------------- | -------------------------------------- | ----------------------------------- |
+| Precise cutting (dice) | Small, even, patient                   | Evens out the ingredient's tags     |
+| Slice                  | Long, thin, quick                      | Lighter, crisper                    |
+| Crush                  | The flat of the knife, and your weight | Releases aroma; can reveal a secret |
+| Bruise                 | A gentle rub between the palms         | For herbs: fragrant                 |
+| Sweat                  | Low heat, a lid, time                  | Sweet up, sharp down                |
+| Char                   | Right in the flames                    | Smoky                               |
+| Toast                  | A dry pan, a watchful eye              | Nutty                               |
+| Sear                   | Hot fat, no moving it                  | Savoury, a crust                    |
+| Salt it                | A pinch, early                         | Draws out flavour; tomatoes change  |
+| Slap                   | Firmly. With feeling.                  | Nobody knows. Possibly tender       |
 
 **Decided:** techniques can strengthen the quiet tags of fancy ingredients (see §5).
 
 **Decided: the ingredient card changes when a technique has an effect.** Garlic + Crush → the card becomes **Crushed garlic**: new name, its art changes, its tags update. The change is the confirmation that the card did something.
 
 **Suggestion:**
+
 - The name comes from the ingredient's data, with a default ("Crushed" + "garlic") for when none is written.
 - A technique the ingredient doesn't take never lands: the card won't drop there (it slides back, the ingredient shakes its head). Better than a card that lands and does nothing.
 - Taking the technique card back off restores the ingredient.
@@ -78,13 +80,13 @@ Today a fundamental is chosen for you: a role takes its cheapest ingredient (the
 
 **Suggestion:** each kind of craftable has its own technique cards, sharing the rules:
 
-| Kind | Example techniques | Example |
-| --- | --- | --- |
-| Kitchen | Crush, Sweat, Sear, Toast, Slap | Crushed garlic |
-| Brews (tea, coffee) | Steep long, Bruise (mint), Grind fine, Warm the pot | Long-steeped black tea |
-| Brews later (ale, cider) | Dry hop, Age in oak, Mull | Mulled cider |
-| Baking | Fold, Prove slowly, Blind bake | Slow-proved dough |
-| Snacks | Roast, Spice, Pickle | Spiced nuts |
+| Kind                     | Example techniques                                  | Example                |
+| ------------------------ | --------------------------------------------------- | ---------------------- |
+| Kitchen                  | Crush, Sweat, Sear, Toast, Slap                     | Crushed garlic         |
+| Brews (tea, coffee)      | Steep long, Bruise (mint), Grind fine, Warm the pot | Long-steeped black tea |
+| Brews later (ale, cider) | Dry hop, Age in oak, Mull                           | Mulled cider           |
+| Baking                   | Fold, Prove slowly, Blind bake                      | Slow-proved dough      |
+| Snacks                   | Roast, Spice, Pickle                                | Spiced nuts            |
 
 - Stars and hold apply to every craftable: a tea can be mastered like a stew.
 - **Q:** garnishing (drinks today, a garnish board for dishes) is already a tag operation after cooking. Does a garnish become a card too, laid on the finished craftable, or stay as it is? Bruno needs to think about it: inn#86.
@@ -96,12 +98,14 @@ Today a fundamental is chosen for you: a role takes its cheapest ingredient (the
 **Decided (Nov 21): how far the prototype goes.** The crafting board gets the full treatment (B below); every other card in the game gets the physical feel (A). WebGL 3D (thickness, wobble, real lighting, foil) is not for the prototype: the engine for the full game isn't chosen, and it wouldn't carry over.
 
 **A. Cards that feel physical** (every card, plain CSS):
+
 - The card tilts towards the pointer, and a sheen moves across it like light on card stock.
 - Picking it up lifts it with a soft shadow; dropping it lands with a soft snap and a paper sound.
 - Flip it to see the back.
 - **On a controller (Decided):** the selected card leans forward, and the **right stick tilts it** accordingly.
 
 **B. The crafting board, with choreography** (A, plus):
+
 - Your hand of techniques fans out at the bottom and opens up as you point at it.
 - A dragged card arcs; only ingredients that take it glow.
 - On landing it tucks under the ingredient, which flips over to its new face (Crushed garlic).
@@ -109,30 +113,31 @@ Today a fundamental is chosen for you: a role takes its cheapest ingredient (the
 - A golden tag shimmers, with its own sound.
 
 **Suggestion:**
+
 - **Front:** name, art, tags as pills. **Back (flip):** the flavour line, which techniques this ingredient takes and what you've discovered (secrets found, from the journal), and for a technique card, what it does.
 - Flip with a key or button (and on a controller), or a right-click / long press.
 - Builds on [ui.md](ui.md)'s cards; the flip may replace the drawer for crafting cards.
 
 ## 4. Three kinds of tags
 
-| Kind | What it is | Where it comes from |
-| --- | --- | --- |
-| **Plain** | Realistic and descriptive: jalapeños are hot, sugar is sweet | Ingredients |
-| **Feel** | Experiential or fantastical: comforting, jolly, wistful, tastes like a holiday | **Decided:** combinations of tags (chords, §6). Later also the keeper's mood (§10) and equipment character (#67) |
-| **Golden** | A secret, found by playing | **Decided:** brought out by a technique (crushed garlic) or by another ingredient (salt on tomato) |
+| Kind       | What it is                                                                     | Where it comes from                                                                                              |
+| ---------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| **Plain**  | Realistic and descriptive: jalapeños are hot, sugar is sweet                   | Ingredients                                                                                                      |
+| **Feel**   | Experiential or fantastical: comforting, jolly, wistful, tastes like a holiday | **Decided:** combinations of tags (chords, §6). Later also the keeper's mood (§10) and equipment character (#67) |
+| **Golden** | A secret, found by playing                                                     | **Decided:** brought out by a technique (crushed garlic) or by another ingredient (salt on tomato)               |
 
 **Decided:** not just a dozen plain tags. **Suggestion,** families to start from (about 35):
 
-| Family | Tags |
-| --- | --- |
-| Taste | sweet, sour, salty, bitter, savoury |
-| Heat | spicy, warming, cooling |
-| Aroma | fragrant, herby, smoky, nutty, earthy, floral, citrusy, yeasty |
-| Body | hearty, light, rich, creamy, juicy |
-| Texture | crisp, tender, crumbly, chewy |
-| Temperature | warm, cold |
-| Strength | strong, mild |
-| Origin | briny, gamey, bright |
+| Family        | Tags                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| Taste         | sweet, sour, salty, bitter, savoury                                                                        |
+| Heat          | spicy, warming, cooling                                                                                    |
+| Aroma         | fragrant, herby, smoky, nutty, earthy, floral, citrusy, yeasty                                             |
+| Body          | hearty, light, rich, creamy, juicy                                                                         |
+| Texture       | crisp, tender, crumbly, chewy                                                                              |
+| Temperature   | warm, cold                                                                                                 |
+| Strength      | strong, mild                                                                                               |
+| Origin        | briny, gamey, bright                                                                                       |
 | Feel (chords) | comforting, festive, lively, wistful, jolly, homely, refreshing, indulgent, a taste of summer, and **odd** |
 
 **Decided, Nov 21:** `fresh` is the condition tag (a dish made only from fresh stock, inn#78), not a flavour; the flavour is `bright`.
@@ -158,13 +163,13 @@ Today a fundamental is chosen for you: a role takes its cheapest ingredient (the
 
 **Decided:** tags have interplay, not just opposites. All of it is one small data table (outline rule 8), tuned by editing rows.
 
-| Relation | What happens | Examples |
-| --- | --- | --- |
-| **Builds** | The same tag in two ingredients adds up | Beef's savoury + onion's savoury |
-| **Lifts** | Each makes the other stronger (+1 each) | sweet + sour, salty + sweet, spicy + sweet, rich + sour |
-| **Clashes** | Opposites subtract | hearty − light, warm − cold, strong − mild |
-| **Muddles** | A wrong pair: both shrink, and **odd** is left behind | briny + sweet, bitter + creamy |
-| **Chords** | A set of tags together makes a feel tag | warm + sweet + fragrant → comforting; spicy + sweet + warming → festive; sour + cold + bright → refreshing |
+| Relation    | What happens                                          | Examples                                                                                                   |
+| ----------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Builds**  | The same tag in two ingredients adds up               | Beef's savoury + onion's savoury                                                                           |
+| **Lifts**   | Each makes the other stronger (+1 each)               | sweet + sour, salty + sweet, spicy + sweet, rich + sour                                                    |
+| **Clashes** | Opposites subtract                                    | hearty − light, warm − cold, strong − mild                                                                 |
+| **Muddles** | A wrong pair: both shrink, and **odd** is left behind | briny + sweet, bitter + creamy                                                                             |
+| **Chords**  | A set of tags together makes a feel tag               | warm + sweet + fragrant → comforting; spicy + sweet + warming → festive; sour + cold + bright → refreshing |
 
 **Decided:** the **odd** tag. Most guests shrug at it. It ties to local tastes and oddness (#6), and some guests, the curious and the unformed, may love a strange dish. Never a punishment, just a different direction.
 
@@ -173,7 +178,7 @@ Today a fundamental is chosen for you: a role takes its cheapest ingredient (the
 1. Add up each tag across the dish's own tags and its ingredients (builds).
 2. Apply lifts.
 3. Apply clashes; apply muddles (both shrink by the smaller; odd takes the smaller as its strength).
-4. Form chords: a chord forms when each of its tags is at 2 or more. **Suggestion:** the chord *folds in* its parts and takes one place, at the weakest part's strength + 1. Feel tags are then worth chasing: three tags become one, freeing room.
+4. Form chords: a chord forms when each of its tags is at 2 or more. **Suggestion:** the chord _folds in_ its parts and takes one place, at the weakest part's strength + 1. Feel tags are then worth chasing: three tags become one, freeing room.
 5. Golden tags are kept first (§8).
 6. Keep the strongest tags up to the dish's hold (§7). The rest fizz away, shown in the result panel. Ties go to the base ingredient, then the dish's own tags, then ingredients in the order they were added.
 
@@ -211,12 +216,12 @@ Numbers are placeholders. Strengths: 1 quiet, 2 clear, 3 loud, 4+ deep.
 
 The stew's own tags (its fundamentals): warm 2.
 
-| Ingredient | Tags (budget 4) |
-| --- | --- |
-| Beef (base) | savoury 2, hearty 2 |
-| Onion | savoury 1, sweet 1, sharp 2 |
-| Roots | sweet 2, earthy 2 |
-| Herbs | fragrant 3, light 1 |
+| Ingredient  | Tags (budget 4)             |
+| ----------- | --------------------------- |
+| Beef (base) | savoury 2, hearty 2         |
+| Onion       | savoury 1, sweet 1, sharp 2 |
+| Roots       | sweet 2, earthy 2           |
+| Herbs       | fragrant 3, light 1         |
 
 **No cards.** Totals: savoury 3, sweet 3, fragrant 3, warm 2, sharp 2, earthy 2, hearty 1 (2 − light 1). Comforting can form (warm 2, sweet 3, fragrant 3) at 3. It folds in warm, sweet and fragrant.
 Kept (hold 3): **comforting 3, savoury 3, sharp 2** (sharp ties with earthy; the onion was added before the roots). Earthy and hearty fizz away.
@@ -245,9 +250,9 @@ The clams alone would have been briny 3. The peanut butter cost you flavour and 
 
 ### Golden tags later (kept, but alive)
 
-- **Slapped chicken + lemon (sour, partner)** → *tender* blooms into **heavenly**. A Delight waiting to happen. You found it by being silly, then brave.
-- **Slapped chicken + chilli (spicy, nemesis)** → *tender* turns into **indignant**: the chicken is offended, and so is everyone eating it. Most guests push it away, laughing or not. The nervous scholar who thinks poultry has been too timid for years is delighted.
-- **Crushed garlic + honey (sweet, nemesis)** → *aromatic* turns into **vampire-proof**. Clears the room. The night-shift ferryman orders it twice.
+- **Slapped chicken + lemon (sour, partner)** → _tender_ blooms into **heavenly**. A Delight waiting to happen. You found it by being silly, then brave.
+- **Slapped chicken + chilli (spicy, nemesis)** → _tender_ turns into **indignant**: the chicken is offended, and so is everyone eating it. Most guests push it away, laughing or not. The nervous scholar who thinks poultry has been too timid for years is delighted.
+- **Crushed garlic + honey (sweet, nemesis)** → _aromatic_ turns into **vampire-proof**. Clears the room. The night-shift ferryman orders it twice.
 - **Sun-ripened tomato + cold (partner)** → **a taste of summer**, in the middle of winter. Wistful guests may cry, in a good way.
 
 The loop: a golden tag is a small win; risking it is a choice; the result is either a Delight or a story. Both are good outcomes in a game where nothing punishes.

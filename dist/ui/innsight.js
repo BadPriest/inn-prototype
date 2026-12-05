@@ -11,7 +11,9 @@ const held = { key: null, pad: null };
 let mix = 0;
 let ease = 0;
 export const INSIGHT = { zoom: 1.9, seconds: 0.45, saturation: 0.8, dim: 0.22 };
-export function holdInsight(from, mode) { held[from] = mode; }
+export function holdInsight(from, mode) {
+    held[from] = mode;
+}
 export const insightMode = () => held.pad ?? held.key;
 export const insightMix = () => mix;
 /** Each frame: ease towards held or let go. Returns the zoom to multiply the camera's by. */
@@ -21,8 +23,12 @@ export function updateInsight(realDt) {
     mix = ease * ease * (3 - 2 * ease);
     return 1 + (INSIGHT.zoom - 1) * mix;
 }
-const hash = (s) => { let h = 2166136261; for (const c of s)
-    h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const hash = (s) => {
+    let h = 2166136261;
+    for (const c of s)
+        h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return h >>> 0;
+};
 const seedOf = (p) => hash(p.regularId ?? `v${p.id}`);
 function lerp(a, b, t) {
     const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
@@ -56,7 +62,13 @@ export function insightLayer(room) {
         layer.width = room.width;
     if (layer.height !== room.height)
         layer.height = room.height;
-    Object.assign(layer.style, { display: "block", left: `${room.offsetLeft}px`, top: `${room.offsetTop}px`, width: `${room.clientWidth}px`, height: `${room.clientHeight}px` });
+    Object.assign(layer.style, {
+        display: "block",
+        left: `${room.offsetLeft}px`,
+        top: `${room.offsetTop}px`,
+        width: `${room.clientWidth}px`,
+        height: `${room.clientHeight}px`,
+    });
     room.style.filter = `saturate(${1 - INSIGHT.saturation * mix}) brightness(${1 - INSIGHT.dim * mix})`;
     const c = layer.getContext("2d");
     c.clearRect(0, 0, layer.width, layer.height);
@@ -82,10 +94,21 @@ export function drawWarmthWash(ctx, g, tilePath) {
         }
     ctx.restore();
 }
-const FACE = { DELIGHT: "😍", PLEASED: "🙂", FULFILLED: "😐", UNFINISHED: "😕", COMPLAINS: "😠", LEAVING: "🚪" };
+const FACE = {
+    DELIGHT: "😍",
+    PLEASED: "🙂",
+    FULFILLED: "😐",
+    UNFINISHED: "😕",
+    COMPLAINS: "😠",
+    LEAVING: "🚪",
+};
 function needWords(p, heat) {
     const band = (v, mild, strong) => (v >= 0.66 ? strong : v >= 0.36 ? mild : "");
-    const out = [band(p.needs.hunger, "🍽 peckish", "🍽 hungry"), band(p.needs.thirst, "💧 a bit dry", "💧 thirsty"), band(p.needs.warmth, "❄ chilly", "❄ cold")].filter(Boolean);
+    const out = [
+        band(p.needs.hunger, "🍽 peckish", "🍽 hungry"),
+        band(p.needs.thirst, "💧 a bit dry", "💧 thirsty"),
+        band(p.needs.warmth, "❄ chilly", "❄ cold"),
+    ].filter(Boolean);
     if (heat >= 0.5)
         out.push("🥵 too hot");
     else if (heat > 0)
@@ -102,21 +125,36 @@ function lines(g, p, debug) {
     out.push({ text: needWords(p, tooHot(g, p)), color: "#d8ccb8" });
     if (p.craving && p.ordersPlaced >= 1 && p.schema !== "reserved")
         out.push({ text: `said: “something ${p.craving.tag}”`, color: "#e8d9a8" });
-    const before = (st?.served ?? []).filter((s) => s.day < g.day).slice(-4).map((s) => `${s.icon}${FACE[s.outcome]}`);
+    const before = (st?.served ?? [])
+        .filter((s) => s.day < g.day)
+        .slice(-4)
+        .map((s) => `${s.icon}${FACE[s.outcome]}`);
     const now = (p.served ?? []).map((s) => `${s.icon}${FACE[s.outcome]}`);
-    out.push({ text: now.length || before.length ? [before.length ? `before: ${before.join(" ")}` : "", now.length ? `now: ${now.join(" ")}` : ""].filter(Boolean).join("  ") : "nothing served yet", color: "#f0e6d2" });
+    out.push({
+        text: now.length || before.length
+            ? [before.length ? `before: ${before.join(" ")}` : "", now.length ? `now: ${now.join(" ")}` : ""]
+                .filter(Boolean)
+                .join("  ")
+            : "nothing served yet",
+        color: "#f0e6d2",
+    });
     out.push({ text: "tastes ???", color: "#9c8f7c" });
     if (debug) {
         const t = p.tastes;
         const set = (k) => `${k} ♥ ${t[k].love.join(", ") || "–"} · + ${t[k].like.join(", ") || "–"} · ✗ ${t[k].dislike.join(", ") || "–"}`;
         out.push({ text: set("food"), color: "#ffb3c7" }, { text: set("drink"), color: "#9fd0ff" });
-        out.push({ text: `hunger ${p.needs.hunger.toFixed(2)} thirst ${p.needs.thirst.toFixed(2)} cold ${p.needs.warmth.toFixed(2)} · here ${tempAt(g, p.pos).toFixed(1)}, right at ${p.comfort.toFixed(1)} · ${p.schema} · fuss ${p.fussiness.toFixed(2)}${p.craving ? ` · craving ${p.craving.tag}${p.craving.honest ? "" : " (noise)"}` : ""}`, color: "#c9c9c9" });
+        out.push({
+            text: `hunger ${p.needs.hunger.toFixed(2)} thirst ${p.needs.thirst.toFixed(2)} cold ${p.needs.warmth.toFixed(2)} · here ${tempAt(g, p.pos).toFixed(1)}, right at ${p.comfort.toFixed(1)} · ${p.schema} · fuss ${p.fussiness.toFixed(2)}${p.craving ? ` · craving ${p.craving.tag}${p.craving.honest ? "" : " (noise)"}` : ""}`,
+            color: "#c9c9c9",
+        });
     }
     return out;
 }
 const queued = [];
 /** Queue a card; flushCards lays them all out so none overlap, then draws them. */
-function plate(rows, x, top, ts) { queued.push({ rows, x, top, ts }); }
+function plate(rows, x, top, ts) {
+    queued.push({ rows, x, top, ts });
+}
 /** Text widths, kept: the same lines are measured frame after frame. */
 const widths = new Map();
 function widthOf(ctx, font, text) {
@@ -136,21 +174,26 @@ export function flushCards(ctx) {
         return;
     ctx.save();
     ctx.globalAlpha = mix;
-    const boxes = queued.map((q) => {
+    const boxes = queued
+        .map((q) => {
         const size = Math.max(9, Math.floor(q.ts * 0.2));
         const lh = size * 1.3, pad = size * 0.5;
         const font = (bold) => `${bold ? "600 " : ""}${size}px system-ui, sans-serif`;
         const w = Math.max(...q.rows.map((r) => widthOf(ctx, font(r.bold), r.text))) + pad * 2;
         const h = q.rows.length * lh + pad;
         return { ...q, size, lh, pad, font, w, h, left: Math.max(2, Math.min(ctx.canvas.width - w - 2, q.x - w / 2)) };
-    }).sort((a, b) => a.top - b.top);
+    })
+        .sort((a, b) => a.top - b.top);
     const placed = [];
     for (const b of boxes) {
         const gap = b.size * 0.3;
         for (let moved = true, n = 0; moved && n < 40; n++) {
             moved = false;
             for (const o of placed) {
-                if (b.left < o.left + o.w + gap && o.left < b.left + b.w + gap && b.top < o.top + o.h + gap && o.top < b.top + b.h + gap) {
+                if (b.left < o.left + o.w + gap &&
+                    o.left < b.left + b.w + gap &&
+                    b.top < o.top + o.h + gap &&
+                    o.top < b.top + b.h + gap) {
                     b.top = o.top + o.h + gap;
                     moved = true;
                 }
@@ -163,7 +206,11 @@ export function flushCards(ctx) {
         ctx.fill();
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        b.rows.forEach((r, i) => { ctx.font = b.font(r.bold); ctx.fillStyle = r.color ?? "#fff"; ctx.fillText(r.text, b.left + b.w / 2, b.top + b.pad / 2 + b.lh * (i + 0.5)); });
+        b.rows.forEach((r, i) => {
+            ctx.font = b.font(r.bold);
+            ctx.fillStyle = r.color ?? "#fff";
+            ctx.fillText(r.text, b.left + b.w / 2, b.top + b.pad / 2 + b.lh * (i + 0.5));
+        });
     }
     queued.length = 0;
     ctx.restore();
@@ -183,8 +230,11 @@ export function drawEquipmentCards(_ctx, g, at, ts) {
         for (const s of f.slots ?? []) {
             const job = g.jobs.get(s.id), pot = g.pots.get(s.id);
             const name = (id) => RECIPES.find((r) => r.id === id)?.name.toLowerCase() ?? id;
-            const text = job && !job.done ? `cooking ${name(job.recipeId)} ${Math.floor((100 * job.progress) / job.total)}%`
-                : pot ? `${pot.item.recipeId === "water" ? "hot water" : name(pot.item.recipeId)}: ${pot.left} left` : "empty";
+            const text = job && !job.done
+                ? `cooking ${name(job.recipeId)} ${Math.floor((100 * job.progress) / job.total)}%`
+                : pot
+                    ? `${pot.item.recipeId === "water" ? "hot water" : name(pot.item.recipeId)}: ${pot.left} left`
+                    : "empty";
             rows.push({ text: `${s.name}: ${text}`, color: pot || job ? "#f0e6d2" : "#9c8f7c" });
         }
         if (f.tap) {
@@ -193,12 +243,20 @@ export function drawEquipmentCards(_ctx, g, at, ts) {
                 rows.push({ text: `${r.name}: ${Math.floor(have(g, r.boughtAs))} left`, color: "#f0e6d2" });
         }
         if (f.kind === "fireplace") {
-            rows.push({ text: g.fireLit ? `🔥 lit · firewood ${Math.floor(have(g, "firewood"))}` : `fire out · firewood ${Math.floor(have(g, "firewood"))}`, color: g.fireLit ? "#ffcf8a" : "#9c8f7c" });
+            rows.push({
+                text: g.fireLit
+                    ? `🔥 lit · firewood ${Math.floor(have(g, "firewood"))}`
+                    : `fire out · firewood ${Math.floor(have(g, "firewood"))}`,
+                color: g.fireLit ? "#ffcf8a" : "#9c8f7c",
+            });
             rows.push({ text: `🌡 room ${roomName(g)} · outside ${stepName(g.weather.temp)}`, color: "#cfe0f0" });
         }
         if (f.kind === "heater") {
             const lit = g.heatersLit.has(f.id);
-            rows.push({ text: `${f.name}: ${lit ? `🔥 lit · ${f.equip?.heat?.logsPerHour ?? 0} logs an hour` : "out"}`, color: lit ? "#ffcf8a" : "#9c8f7c" });
+            rows.push({
+                text: `${f.name}: ${lit ? `🔥 lit · ${f.equip?.heat?.logsPerHour ?? 0} logs an hour` : "out"}`,
+                color: lit ? "#ffcf8a" : "#9c8f7c",
+            });
         }
         if (!rows.length)
             continue;

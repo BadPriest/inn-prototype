@@ -4,7 +4,7 @@
 // log line for the keeper), and offers tags so everyone else can read it: chatter, tastes, soaking,
 // flow, sound, light. Tuning is WEATHER in data.ts.
 import { chance, organic, weightedPick } from "./core.js";
-import { LOCATIONS, TUNING, WEATHER } from "./data.js";
+import { LOCATIONS, TUNING, WEATHER, } from "./data.js";
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const BANDS = WEATHER.bands;
 const SN = WEATHER.snow;
@@ -21,7 +21,10 @@ function bandFor(rain, current) {
 export function oddsFor(season, loc = LOCATIONS[0]) {
     const S = WEATHER.seasons[season];
     const { rain, storm } = loc.climate[season];
-    const to = Object.fromEntries(Object.entries(S.to).map(([from, opts]) => [from, Object.fromEntries(Object.entries(opts).map(([k, v]) => [k, k === "rain" ? (v ?? 0) * rain : v]))]));
+    const to = Object.fromEntries(Object.entries(S.to).map(([from, opts]) => [
+        from,
+        Object.fromEntries(Object.entries(opts).map(([k, v]) => [k, k === "rain" ? (v ?? 0) * rain : v])),
+    ]));
     return {
         ...S,
         start: { ...S.start, rain: S.start.rain * rain },
@@ -36,7 +39,7 @@ const stepIndex = (id) => T.steps.findIndex((s) => s.id === id);
 function warmthOfHour(hour) {
     const rise = T.warmestHour - T.coldestHour;
     if (hour >= T.coldestHour && hour <= T.warmestHour)
-        return (1 - Math.cos(Math.PI * (hour - T.coldestHour) / rise)) / 2;
+        return (1 - Math.cos((Math.PI * (hour - T.coldestHour)) / rise)) / 2;
     const since = (hour - T.warmestHour + 24) % 24;
     return (1 + Math.cos(Math.PI * Math.pow(since / (24 - rise), T.eveningFall))) / 2;
 }
@@ -164,7 +167,15 @@ function moveSky(g, to, abrupt) {
         w.afterSnow = organic(SN.aftermathHours);
     if (quiet)
         return;
-    const snowLine = !w.snow ? undefined : to === "rain" ? (abrupt ? SN.lines.sudden : SN.lines.starts) : from === "rain" ? SN.lines.stops : undefined;
+    const snowLine = !w.snow
+        ? undefined
+        : to === "rain"
+            ? abrupt
+                ? SN.lines.sudden
+                : SN.lines.starts
+            : from === "rain"
+                ? SN.lines.stops
+                : undefined;
     tell(g, snowLine ?? WEATHER.lines.sky[`${from}>${to}`]);
     g.bus.emit({ type: "WeatherChanged", from, to, abrupt });
     if (fromBand !== w.band)
@@ -172,7 +183,8 @@ function moveSky(g, to, abrupt) {
 }
 export function updateWeather(g, simDt) {
     const w = g.weather;
-    if (!quiet) { // the day's weather, for the calendar (not the quiet runs: overnight, forecasts)
+    if (!quiet) {
+        // the day's weather, for the calendar (not the quiet runs: overnight, forecasts)
         const s = (g.stats.weather ??= { rainMinutes: 0, storm: false, sky: {} });
         s.sky[w.sky] = (s.sky[w.sky] ?? 0) + simDt;
         if (w.sky === "rain" && w.snow)
@@ -211,7 +223,9 @@ export function updateWeather(g, simDt) {
             const from = w.band;
             const up = BANDS.findIndex((b) => b.id === band) > BANDS.findIndex((b) => b.id === from);
             w.band = band;
-            const L = w.snow ? { stormBreaks: SN.lines.heavier.storm, heavier: SN.lines.heavier, easing: SN.lines.easing } : WEATHER.lines;
+            const L = w.snow
+                ? { stormBreaks: SN.lines.heavier.storm, heavier: SN.lines.heavier, easing: SN.lines.easing }
+                : WEATHER.lines;
             tell(g, broke ? L.stormBreaks : up ? L.heavier[band] : L.easing[band]);
             if (!quiet)
                 g.bus.emit({ type: "RainBandChanged", from, to: band, abrupt: broke });

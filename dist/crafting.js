@@ -2,7 +2,7 @@
 // What you make waits where you made it: single servings on the station's shelf (labelled for the
 // order they were made for), pots on the station, whole pies in the pie safe. You pick them up there.
 // The hatch is for a hired cook, later.
-import { FRESH_TAG, applyTaken, describeUses, have, nameOf, shortOf, takeStockFrom, usesOf } from "./stock.js";
+import { FRESH_TAG, applyTaken, describeUses, have, nameOf, shortOf, takeStockFrom, usesOf, } from "./stock.js";
 import { organic, uid } from "./core.js";
 import { BREAD_CASE_BATCHES, INGREDIENTS, RECIPES, TUNING, URN_CAPACITY, utensilFor } from "./data.js";
 import { dist } from "./world.js";
@@ -53,8 +53,14 @@ export function ticketFor(g, recipe) {
 }
 /** The tea urn: a batch version of tea, offered alongside the single cup once you have the upgrade. */
 export function urnTea(tea) {
-    return { ...tea, name: "Tea for the urn", servings: [URN_CAPACITY, 0], minutes: [tea.minutes[0] * 2.5, tea.minutes[1]], storedIn: "urn",
-        blurb: "A whole pot of one tea, carried to the urn and kept hot there, poured by the cup all day." };
+    return {
+        ...tea,
+        name: "Tea for the urn",
+        servings: [URN_CAPACITY, 0],
+        minutes: [tea.minutes[0] * 2.5, tea.minutes[1]],
+        storedIn: "urn",
+        blurb: "A whole pot of one tea, carried to the urn and kept hot there, poured by the cup all day.",
+    };
 }
 /** How a job's recipe is made: as itself, or as a batch (the urn). */
 export function effectiveRecipe(_g, recipe, batch = false) {
@@ -79,8 +85,28 @@ export function startJob(g, slot, recipeIn, ingredients, ticket, prefer = {}) {
         ticket = null;
     let total = Math.max(1, organic(recipe.minutes));
     total /= slot.speed ?? slot.f.equip?.craftingSpeed ?? 1;
-    g.jobs.set(slot.id, { recipeId: recipe.id, ingredients, total, progress: 0, done: false, ticket: ticket?.id, ticketName: ticket?.name, batch, taken: taken ?? undefined });
-    const forWho = ticket ? ` for ${ticket.name}` : recipe.storedIn === "piesafe" ? " (a whole pie)" : recipe.storedIn === "urn" ? "" : recipe.batch ? ` (${recipe.batch})` : recipe.servings ? " (a whole pot)" : "";
+    g.jobs.set(slot.id, {
+        recipeId: recipe.id,
+        ingredients,
+        total,
+        progress: 0,
+        done: false,
+        ticket: ticket?.id,
+        ticketName: ticket?.name,
+        batch,
+        taken: taken ?? undefined,
+    });
+    const forWho = ticket
+        ? ` for ${ticket.name}`
+        : recipe.storedIn === "piesafe"
+            ? " (a whole pie)"
+            : recipe.storedIn === "urn"
+                ? ""
+                : recipe.batch
+                    ? ` (${recipe.batch})`
+                    : recipe.servings
+                        ? " (a whole pot)"
+                        : "";
     if (recipe.id === "water") {
         g.say("You put the kettle on.");
         return true;
@@ -123,7 +149,10 @@ export function updateCrafting(g, simDt, target) {
                 if (recipe.storedIn)
                     job.servings = Math.max(2, Math.round(organic(recipe.servings ?? [6, 1]))) + seasonedServings(g, fid);
                 else if (recipe.servings)
-                    job.servings = Math.max(2, Math.round(organic(recipe.servings))) + (utensilFor(g.upgrades, recipe.station)?.servingsBonus ?? 0) + seasonedServings(g, fid);
+                    job.servings =
+                        Math.max(2, Math.round(organic(recipe.servings))) +
+                            (utensilFor(g.upgrades, recipe.station)?.servingsBonus ?? 0) +
+                            seasonedServings(g, fid);
                 countMade(g, fid, job.servings ?? 1, batch);
                 wearDown(g, fid, job.servings ?? 1);
                 g.stats.crafted++;
@@ -139,11 +168,15 @@ function finish(g, fid, job, recipe) {
     if (recipe.storedIn)
         job.item.whole = job.servings ?? Math.max(2, Math.round(organic(recipe.servings ?? [6, 1])));
     else if (recipe.servings) {
-        const n = job.servings ?? Math.max(2, Math.round(organic(recipe.servings))) + (utensilFor(g.upgrades, recipe.station)?.servingsBonus ?? 0);
+        const n = job.servings ??
+            Math.max(2, Math.round(organic(recipe.servings))) + (utensilFor(g.upgrades, recipe.station)?.servingsBonus ?? 0);
         g.pots.set(fid, { item: job.item, left: n, total: n });
         g.jobs.delete(fid);
         const what = recipe.batch
-            ? `${recipe.batch[0].toUpperCase()}${recipe.batch.slice(1)} (${(job.item.options ?? []).map((id) => INGREDIENTS.find((i) => i.id === id)?.name.toLowerCase()).filter(Boolean).join(", ")})`
+            ? `${recipe.batch[0].toUpperCase()}${recipe.batch.slice(1)} (${(job.item.options ?? [])
+                .map((id) => INGREDIENTS.find((i) => i.id === id)?.name.toLowerCase())
+                .filter(Boolean)
+                .join(", ")})`
             : `A pot of ${job.item.name.toLowerCase()}`;
         g.say(recipe.id === "water" ? `The kettle's boiled: hot water for ${n} cups.` : `${what} is ready: ${n} servings.`);
         return;
@@ -215,7 +248,12 @@ export function takeSlice(g, pieId) {
     const pie = g.pieSafe.find((p) => p.id === pieId);
     if (!pie)
         return;
-    const slice = { ...pie.item, id: uid(), tags: [...pie.item.tags], name: `Slice of ${pie.item.name.toLowerCase()}` };
+    const slice = {
+        ...pie.item,
+        id: uid(),
+        tags: [...pie.item.tags],
+        name: `Slice of ${pie.item.name.toLowerCase()}`,
+    };
     if (!addToTray(g, slice)) {
         g.say("No room on your trays.");
         return;
@@ -249,7 +287,13 @@ export function returnSlice(g, slice) {
         pie.left = Math.min(pie.total, pie.left + 1);
     }
     else if (g.pieSafe.length < g.pieSafeCapacity) {
-        g.pieSafe.push({ id: uid(), item: { ...slice, name: baseName.charAt(0).toUpperCase() + baseName.slice(1) }, left: 1, total: 1, bakedDay: slice.madeDay ?? g.day });
+        g.pieSafe.push({
+            id: uid(),
+            item: { ...slice, name: baseName.charAt(0).toUpperCase() + baseName.slice(1) },
+            left: 1,
+            total: 1,
+            bakedDay: slice.madeDay ?? g.day,
+        });
     }
     else {
         addToTray(g, slice);
@@ -323,7 +367,9 @@ export function steepTea(g, fid, leaf) {
     const item = makeItem(tea, [leaf]);
     item.madeDay = g.day;
     const taken = new Set([...trayItems(g), ...shelfItems(g)].map((i) => i.ticket).filter(Boolean));
-    const waiting = g.orders.filter((o) => o.open && o.recipeId === "tea" && !taken.has(o.patronId)).sort((a, b) => a.placedAt - b.placedAt);
+    const waiting = g.orders
+        .filter((o) => o.open && o.recipeId === "tea" && !taken.has(o.patronId))
+        .sort((a, b) => a.placedAt - b.placedAt);
     const o = waiting.find((x) => x.wantOption === leaf) ?? waiting.find((x) => !x.wantOption) ?? waiting[0];
     const p = o ? g.patron(o.patronId) : undefined;
     if (p) {
@@ -353,7 +399,14 @@ export function serveFromPot(g, fid) {
     const pot = g.pots.get(fid);
     if (!pot)
         return;
-    const serving = { ...pot.item, id: uid(), tags: [...pot.item.tags], from: fid, fromPot: true, fromPotId: pot.item.id };
+    const serving = {
+        ...pot.item,
+        id: uid(),
+        tags: [...pot.item.tags],
+        from: fid,
+        fromPot: true,
+        fromPotId: pot.item.id,
+    };
     if (!addToTray(g, serving)) {
         g.say("No room on your trays.");
         return;
@@ -395,7 +448,11 @@ export function putBack(g, fid, item) {
             // Its own pot's gone: it starts a pot again, with room for as many as a pot of it holds.
             const r = RECIPES.find((x) => x.id === item.recipeId);
             const room = r?.servings ? Math.round(r.servings[0] + r.servings[1]) : 1;
-            g.pots.set(fid, { item: { ...item, id: uid(), from: undefined, fromPot: undefined, fromPotId: undefined }, left: 1, total: Math.max(1, room) });
+            g.pots.set(fid, {
+                item: { ...item, id: uid(), from: undefined, fromPot: undefined, fromPotId: undefined },
+                left: 1,
+                total: Math.max(1, room),
+            });
         }
     }
     else
@@ -412,7 +469,9 @@ export function emptyPot(g, fid) {
     if (!pot)
         return;
     g.pots.delete(fid);
-    g.say(pot.item.recipeId === "water" ? "You tip out the hot water." : `You scrape the last of the ${pot.item.name.toLowerCase()} into the scraps for the hens.`);
+    g.say(pot.item.recipeId === "water"
+        ? "You tip out the hot water."
+        : `You scrape the last of the ${pot.item.name.toLowerCase()} into the scraps for the hens.`);
 }
 /** End of day: anything still cooking finishes and waits on its shelf. Nothing is ruined. */
 export function finishAllJobs(g) {

@@ -15,27 +15,58 @@ import { OPEN_WINDOW, drawLight, flakeAt, frost, snowAtWindow, windowColor } fro
 import { footprintsToDraw } from "../tracks.js";
 import { drawLevelUp } from "./levelup.js";
 import { coatColor, eyeColor, underColor } from "./wardrobe.js";
-import { drawEquipmentCards, drawGuestCard, drawWarmthWash, flushCards, guestColor, guestHead, insightLayer } from "./innsight.js";
+import { drawEquipmentCards, drawGuestCard, drawWarmthWash, flushCards, guestColor, guestHead, insightLayer, } from "./innsight.js";
 import { shiverOf } from "../warmth.js";
 import { drawName } from "./labels.js";
 import { gaitOf, keeperGait } from "../sound/footsteps.js";
 import { ISO, P, Pt, floorPath, turn, turnedSize, unproject, unturn } from "./proj.js";
-import { badge, barLabel, drawBowlFlip, drawTagFlips, crateCounts, drawEyes, busyWord, jobWord, drawCoinPops, drawGuide, drawPatronWords, drawSpeech, say } from "./render.js";
+import { badge, barLabel, drawBowlFlip, drawTagFlips, crateCounts, drawEyes, busyWord, jobWord, drawCoinPops, drawGuide, drawPatronWords, drawSpeech, say, } from "./render.js";
 /** Height of the back walls, in tiles; every other wall is a low stub so you can see past it. */
 const TALL = 1.5;
 const LOW_WALL = 0.3;
 /** A person: head centre and radius (in tiles of height and `ts`). */
 const HEAD_Z = 0.62, HEAD_R = 0.26;
-const KIND_HEIGHT = { counter: 0.5, table: 0.42, chair: 0.2, bench: 0.22, stool: 0.24 };
+const KIND_HEIGHT = {
+    counter: 0.5,
+    table: 0.42,
+    chair: 0.2,
+    bench: 0.22,
+    stool: 0.24,
+};
 const PIECE_HEIGHT = {
-    bed: 0.32, desk: 0.45, wardrobe: 1.1, station: 0.5, hatch: 0.55, tap: 0.62, fireplace: 0.9, heater: 0.7, pantry: 1.0,
-    coats: 0.9, piesafe: 0.8, bin: 0.35, gramophone: 0.55, table: 0.42,
+    bed: 0.32,
+    desk: 0.45,
+    wardrobe: 1.1,
+    station: 0.5,
+    hatch: 0.55,
+    tap: 0.62,
+    fireplace: 0.9,
+    heater: 0.7,
+    pantry: 1.0,
+    coats: 0.9,
+    piesafe: 0.8,
+    bin: 0.35,
+    gramophone: 0.55,
+    table: 0.42,
 };
 const PIECE_COLOR = {
-    station: "#4f4a44", hatch: "#6a5a3a", tap: "#7a5530", piesafe: "#7a5a46", bin: "#3f4a3a", garnish: "#6e7a3a", bed: "#8a5a5a",
+    station: "#4f4a44",
+    hatch: "#6a5a3a",
+    tap: "#7a5530",
+    piesafe: "#7a5a46",
+    bin: "#3f4a3a",
+    garnish: "#6e7a3a",
+    bed: "#8a5a5a",
 };
 /** How far each kind sits in from its tile's edges (not between tiles of the same piece). */
-const INSET = { chair: 0.28, stool: 0.3, bench: 0.12, table: 0.08, counter: 0.06, furniture: 0.06 };
+const INSET = {
+    chair: 0.28,
+    stool: 0.3,
+    bench: 0.12,
+    table: 0.08,
+    counter: 0.06,
+    furniture: 0.06,
+};
 /** `zoom`: 1 fits the inn (or the smallest readable size, following the keeper); more is closer. `rot`: camera corner. */
 /** `pan`: screen pixels the camera is moved off the keeper (placing hardware), still kept within the map. */
 export function computeIsoView(canvas, g, minTile = 34, top = 0, zoom = 1, rot = 0, pan = { x: 0, y: 0 }) {
@@ -60,11 +91,17 @@ function turnedTile(v, x, y) {
     const c = turn(v, x + 0.5, y + 0.5);
     return { u: c.x - 0.5, w: c.y - 0.5, d: c.x + c.y };
 }
-const depth = (v, p) => { const t = turn(v, p.x, p.y); return t.x + t.y; };
+const depth = (v, p) => {
+    const t = turn(v, p.x, p.y);
+    return t.x + t.y;
+};
 /** Which way in the inn is toward the camera: the turned floor's +u (lower right) and +w (lower left). */
 function towardViewer(v) {
     const o = unturn(v, 0, 0), a = unturn(v, 1, 0), b = unturn(v, 0, 1);
-    return { u: { x: Math.round(a.x - o.x), y: Math.round(a.y - o.y) }, w: { x: Math.round(b.x - o.x), y: Math.round(b.y - o.y) } };
+    return {
+        u: { x: Math.round(a.x - o.x), y: Math.round(a.y - o.y) },
+        w: { x: Math.round(b.x - o.x), y: Math.round(b.y - o.y) },
+    };
 }
 // ---------------------------------------------------------------------------
 // Shapes
@@ -102,13 +139,20 @@ function drawBox(ctx, v, b) {
 /** Where a tile's block is on screen (for clicks): a hexagon. */
 function boxOutline(v, x, y, z) {
     const { u, w } = turnedTile(v, x, y);
-    return [Pt(v, u, w, z), Pt(v, u + 1, w, z), Pt(v, u + 1, w, 0), Pt(v, u + 1, w + 1, 0), Pt(v, u, w + 1, 0), Pt(v, u, w + 1, z)];
+    return [
+        Pt(v, u, w, z),
+        Pt(v, u + 1, w, z),
+        Pt(v, u + 1, w, 0),
+        Pt(v, u + 1, w + 1, 0),
+        Pt(v, u, w + 1, 0),
+        Pt(v, u, w + 1, z),
+    ];
 }
 function inside(pts, p) {
     let hit = false;
     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
         const a = pts[i], b = pts[j];
-        if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
+        if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
             hit = !hit;
     }
     return hit;
@@ -187,9 +231,14 @@ function boxFor(g, v, s, all) {
     const flap = t.ch === "f";
     const toward = towardViewer(v);
     return {
-        x0: t.x + (joins(-1, 0) ? 0 : inset), x1: t.x + 1 - (joins(1, 0) ? 0 : inset),
-        y0: t.y + (joins(0, -1) ? 0 : inset), y1: t.y + 1 - (joins(0, 1) ? 0 : inset),
-        z, color: flap ? "#6b4a32" : colorOf(g, t, f), faceU: !sameHeight(toward.u.x, toward.u.y), faceW: !sameHeight(toward.w.x, toward.w.y),
+        x0: t.x + (joins(-1, 0) ? 0 : inset),
+        x1: t.x + 1 - (joins(1, 0) ? 0 : inset),
+        y0: t.y + (joins(0, -1) ? 0 : inset),
+        y1: t.y + 1 - (joins(0, 1) ? 0 : inset),
+        z,
+        color: flap ? "#6b4a32" : colorOf(g, t, f),
+        faceU: !sameHeight(toward.u.x, toward.u.y),
+        faceW: !sameHeight(toward.w.x, toward.w.y),
     };
 }
 // ---------------------------------------------------------------------------
@@ -333,21 +382,30 @@ export function drawIso(ctx, g, v, target, clickDest) {
     // Blocks and people, back to front.
     const solid = solids(g, v);
     const byTile = new Map(solid.map((s) => [`${s.t.x},${s.t.y}`, s]));
-    const items = solid.map((s) => ({ d: turnedTile(v, s.t.x, s.t.y).d, pri: 0, draw: () => drawSolid(ctx, g, v, s, byTile) }));
+    const items = solid.map((s) => ({
+        d: turnedTile(v, s.t.x, s.t.y).d,
+        pri: 0,
+        draw: () => drawSolid(ctx, g, v, s, byTile),
+    }));
     const guestBody = (p) => personBody(ctx, v, p.pos, guestColor(p), p.state === "leaving" ? 0.6 : 1, p.soaked ?? 0, p.id, guestHead(p), stepBob(v, p.pos, gaitOf(p.id), gaitOf(p.id).dir), p.snowy ?? 0, shiverOf(p));
     for (const p of g.patrons) {
         items.push({ d: depth(v, p.pos), pri: 1, draw: () => guestBody(p) });
     }
     const k = g.keeper;
     items.push({
-        d: depth(v, k.pos), pri: 1, draw: () => {
+        d: depth(v, k.pos),
+        pri: 1,
+        draw: () => {
             const bob = stepBob(v, k.pos, keeperGait(), k.facing);
             personBody(ctx, v, k.pos, coatColor(g), 1, 0, 0, underColor(g), bob);
             // Two eyes on the side of the head that faces where they're looking; none when that's away from us.
             const f = k.facing, side = { x: -f.y * 0.085, y: f.x * 0.085 };
             const toward = depth(v, { x: k.pos.x + f.x, y: k.pos.y + f.y }) - depth(v, k.pos);
             if (toward > -0.35) {
-                const at = (s) => { const e = P(v, k.pos.x + f.x * 0.17 + side.x * s, k.pos.y + f.y * 0.17 + side.y * s, HEAD_Z); return { x: e.x + bob.x, y: e.y + bob.y }; };
+                const at = (s) => {
+                    const e = P(v, k.pos.x + f.x * 0.17 + side.x * s, k.pos.y + f.y * 0.17 + side.y * s, HEAD_Z);
+                    return { x: e.x + bob.x, y: e.y + bob.y };
+                };
                 drawEyes(ctx, at(-1), at(1), ts, eyeColor(underColor(g)));
             }
         },
@@ -424,21 +482,43 @@ function drawSolid(ctx, g, v, s, byTile) {
     const t = s.t;
     if (t.ch === "f") {
         // The counter flap: a hinged plank folded back against its edge, and a gap to walk through.
-        drawBox(ctx, v, { x0: t.x + 0.78, x1: t.x + 0.94, y0: t.y + 0.08, y1: t.y + 0.92, z: 0.5, color: "#6b4a32", faceU: true, faceW: true });
+        drawBox(ctx, v, {
+            x0: t.x + 0.78,
+            x1: t.x + 0.94,
+            y0: t.y + 0.08,
+            y1: t.y + 0.92,
+            z: 0.5,
+            color: "#6b4a32",
+            faceU: true,
+            faceW: true,
+        });
         return;
     }
     if (s.f?.kind === "table" && s.f.equip?.standing) {
         // A standing table: round, on a single leg, taller than a sitting one.
         const cx = t.x + 0.5, cy = t.y + 0.5, top = s.z + 0.16, r = 0.42;
-        drawBox(ctx, v, { x0: cx - 0.07, x1: cx + 0.07, y0: cy - 0.07, y1: cy + 0.07, z: top, color: shade(colorOf(g, t, s.f), 0.8), faceU: true, faceW: true });
-        const disc = (z) => { ctx.beginPath(); for (let i = 0; i <= 24; i++) {
-            const a = (i / 24) * Math.PI * 2;
-            const p = P(v, cx + Math.cos(a) * r, cy + Math.sin(a) * r, z);
-            if (i)
-                ctx.lineTo(p.x, p.y);
-            else
-                ctx.moveTo(p.x, p.y);
-        } ctx.closePath(); };
+        drawBox(ctx, v, {
+            x0: cx - 0.07,
+            x1: cx + 0.07,
+            y0: cy - 0.07,
+            y1: cy + 0.07,
+            z: top,
+            color: shade(colorOf(g, t, s.f), 0.8),
+            faceU: true,
+            faceW: true,
+        });
+        const disc = (z) => {
+            ctx.beginPath();
+            for (let i = 0; i <= 24; i++) {
+                const a = (i / 24) * Math.PI * 2;
+                const p = P(v, cx + Math.cos(a) * r, cy + Math.sin(a) * r, z);
+                if (i)
+                    ctx.lineTo(p.x, p.y);
+                else
+                    ctx.moveTo(p.x, p.y);
+            }
+            ctx.closePath();
+        };
         ctx.fillStyle = shade(colorOf(g, t, s.f), 0.6);
         disc(top - 0.05);
         ctx.fill();
@@ -455,9 +535,19 @@ function drawSolid(ctx, g, v, s, byTile) {
         const m = 0.15, z0 = s.z * 0.25, z1 = s.z * 0.85;
         const { u, w } = turnedTile(v, t.x, t.y);
         if (s.z === TALL && Math.round(w) === 0)
-            poly(ctx, [Pt(v, u + m, w + 1, z1), Pt(v, u + 1 - m, w + 1, z1), Pt(v, u + 1 - m, w + 1, z0), Pt(v, u + m, w + 1, z0)]);
+            poly(ctx, [
+                Pt(v, u + m, w + 1, z1),
+                Pt(v, u + 1 - m, w + 1, z1),
+                Pt(v, u + 1 - m, w + 1, z0),
+                Pt(v, u + m, w + 1, z0),
+            ]);
         else if (s.z === TALL)
-            poly(ctx, [Pt(v, u + 1, w + m, z1), Pt(v, u + 1, w + 1 - m, z1), Pt(v, u + 1, w + 1 - m, z0), Pt(v, u + 1, w + m, z0)]);
+            poly(ctx, [
+                Pt(v, u + 1, w + m, z1),
+                Pt(v, u + 1, w + 1 - m, z1),
+                Pt(v, u + 1, w + 1 - m, z0),
+                Pt(v, u + 1, w + m, z0),
+            ]);
         else
             floorPath(ctx, v, t.x, t.y, 1, 1, 0.18, s.z);
         ctx.fill();
@@ -466,9 +556,19 @@ function drawSolid(ctx, g, v, s, byTile) {
             const zm = (z0 + z1) / 2;
             ctx.fillStyle = OPEN_WINDOW;
             if (s.z === TALL && Math.round(w) === 0)
-                poly(ctx, [Pt(v, u + m, w + 1, zm), Pt(v, u + 1 - m, w + 1, zm), Pt(v, u + 1 - m, w + 1, z0), Pt(v, u + m, w + 1, z0)]);
+                poly(ctx, [
+                    Pt(v, u + m, w + 1, zm),
+                    Pt(v, u + 1 - m, w + 1, zm),
+                    Pt(v, u + 1 - m, w + 1, z0),
+                    Pt(v, u + m, w + 1, z0),
+                ]);
             else if (s.z === TALL)
-                poly(ctx, [Pt(v, u + 1, w + m, zm), Pt(v, u + 1, w + 1 - m, zm), Pt(v, u + 1, w + 1 - m, z0), Pt(v, u + 1, w + m, z0)]);
+                poly(ctx, [
+                    Pt(v, u + 1, w + m, zm),
+                    Pt(v, u + 1, w + 1 - m, zm),
+                    Pt(v, u + 1, w + 1 - m, z0),
+                    Pt(v, u + 1, w + m, z0),
+                ]);
             else
                 floorPath(ctx, v, t.x, t.y, 1, 1, 0.3, s.z);
             ctx.fill();
@@ -482,8 +582,10 @@ function drawSolid(ctx, g, v, s, byTile) {
         // Snow past the glass, and on the sill.
         const sn = snowAtWindow(g);
         if (sn.sill || sn.flakes) {
-            const at = s.z !== TALL ? (a, d) => P(v, t.x + 0.18 + a * 0.64, t.y + 0.18 + d * 0.64, s.z)
-                : Math.round(w) === 0 ? (a, d) => Pt(v, u + m + a * (1 - 2 * m), w + 1, z1 - d * (z1 - z0))
+            const at = s.z !== TALL
+                ? (a, d) => P(v, t.x + 0.18 + a * 0.64, t.y + 0.18 + d * 0.64, s.z)
+                : Math.round(w) === 0
+                    ? (a, d) => Pt(v, u + m + a * (1 - 2 * m), w + 1, z1 - d * (z1 - z0))
                     : (a, d) => Pt(v, u + 1, w + m + a * (1 - 2 * m), z1 - d * (z1 - z0));
             ctx.fillStyle = "rgba(250,252,255,0.9)";
             if (sn.sill) {
@@ -679,7 +781,17 @@ function drawReadables(ctx, g, v, byTile, target) {
             const inset = 0.16 + i * 0.05, off = i % 2 ? 0.04 : -0.03;
             const z0 = i * 0.32;
             const top = P(v, cx + 0.5, cy + 0.5, z0 + 0.32);
-            drawBox(ctx, v, { x0: cx + inset + off, x1: cx + 1 - inset + off, y0: cy + inset - off, y1: cy + 1 - inset - off, z: z0 + 0.32, zb: z0, color: i % 2 ? "#b9834a" : "#a8743f", faceU: true, faceW: true });
+            drawBox(ctx, v, {
+                x0: cx + inset + off,
+                x1: cx + 1 - inset + off,
+                y0: cy + inset - off,
+                y1: cy + 1 - inset - off,
+                z: z0 + 0.32,
+                zb: z0,
+                color: i % 2 ? "#b9834a" : "#a8743f",
+                faceU: true,
+                faceW: true,
+            });
             if (i === shown - 1) {
                 ctx.font = `${Math.floor(ts * 0.3)}px system-ui, sans-serif`;
                 ctx.textAlign = "center";
@@ -734,7 +846,9 @@ export function isoPick(g, v, sx, sy) {
         if (Math.abs(sx - foot.x) < ts * 0.3 && sy < foot.y + ts * 0.12 && sy > foot.y - (HEAD_Z * ISO.z + HEAD_R) * ts)
             return { ...p.pos };
     }
-    const blocks = solids(g, v).filter((s) => s.t.def.kind !== "wall" || s.t.def.name === "Window").sort((a, b) => turnedTile(v, b.t.x, b.t.y).d - turnedTile(v, a.t.x, a.t.y).d);
+    const blocks = solids(g, v)
+        .filter((s) => s.t.def.kind !== "wall" || s.t.def.name === "Window")
+        .sort((a, b) => turnedTile(v, b.t.x, b.t.y).d - turnedTile(v, a.t.x, a.t.y).d);
     for (const s of blocks)
         if (inside(boxOutline(v, s.t.x, s.t.y, s.z), { x: sx, y: sy }))
             return { x: s.t.x + 0.5, y: s.t.y + 0.5 };

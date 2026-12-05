@@ -98,7 +98,8 @@ export interface CardScreen {
 
 const isScreen = (s: MenuSpec | CardScreen): s is CardScreen => "cards" in s;
 
-type Open = { list: MenuSpec; index: number; screen?: undefined } | { screen: CardScreen; list?: undefined; index: number };
+type Open =
+  { list: MenuSpec; index: number; screen?: undefined } | { screen: CardScreen; list?: undefined; index: number };
 const specOf = (o: Open) => (o.screen ?? o.list)!;
 
 const stack: Open[] = [];
@@ -123,7 +124,10 @@ function run(it: MenuItem): void {
 }
 function press(a: Action | undefined | false): boolean {
   if (!a) return false;
-  if (!a.disabled) { if (a.confirmSound) onConfirm(); a.run(); }
+  if (!a.disabled) {
+    if (a.confirmSound) onConfirm();
+    a.run();
+  }
   return true;
 }
 
@@ -139,7 +143,16 @@ function cancelOf(s: CardScreen): Action | undefined {
 
 export function openMenu(spec: MenuSpec | CardScreen): void {
   if (isScreen(spec)) stack.push({ screen: spec, index: 0 });
-  else stack.push({ list: spec, index: spec.focus ?? Math.max(0, spec.items.findIndex((i) => !i.disabled)) });
+  else
+    stack.push({
+      list: spec,
+      index:
+        spec.focus ??
+        Math.max(
+          0,
+          spec.items.findIndex((i) => !i.disabled),
+        ),
+    });
   render();
 }
 
@@ -153,7 +166,15 @@ export function replaceMenu(spec: MenuSpec | CardScreen): void {
  * A yes-or-no question in a modal: confirm (□ on a controller) and cancel (○). A `danger` question starts
  * on cancel, so a stray press doesn't do it.
  */
-export function askChoice(o: { title: string; body: string; confirm: string; cancel: string; onConfirm: () => void; onCancel: () => void; danger?: boolean }): void {
+export function askChoice(o: {
+  title: string;
+  body: string;
+  confirm: string;
+  cancel: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  danger?: boolean;
+}): void {
   openMenu({
     title: o.title,
     modal: true,
@@ -178,7 +199,10 @@ export function padConfirm(): void {
   const items = top.list.items;
   const i = items.findIndex((it) => it.button === "primary" && !it.disabled);
   const it = items[i >= 0 ? i : top.index];
-  if (it && !it.disabled) { top.index = i >= 0 ? i : top.index; run(it); }
+  if (it && !it.disabled) {
+    top.index = i >= 0 ? i : top.index;
+    run(it);
+  }
 }
 
 /** △ on a controller: a card screen's alternative. False if there's none. */
@@ -228,15 +252,30 @@ function stepTab(t: TabSet | undefined, by: number): boolean {
 function screenKey(s: CardScreen, e: KeyboardEvent): boolean {
   if ((e.key === "f" || e.key === "F") && flipCard()) return true;
   if (s.onKey?.(e)) return true;
-  if (e.key === "Tab" && s.tabs) { e.preventDefault(); return stepTab(s.tabs, e.shiftKey ? -1 : 1); }
-  if ((e.key === "PageUp" || e.key === "PageDown") && s.modes) { e.preventDefault(); return stepTab(s.modes, e.key === "PageUp" ? -1 : 1); }
-  if (e.key === "Enter") { if (!press(s.confirm)) s.nav?.use(s.nav.focus()); return true; }
-  if (e.key === "1") { press(s.alt); return true; }
+  if (e.key === "Tab" && s.tabs) {
+    e.preventDefault();
+    return stepTab(s.tabs, e.shiftKey ? -1 : 1);
+  }
+  if ((e.key === "PageUp" || e.key === "PageDown") && s.modes) {
+    e.preventDefault();
+    return stepTab(s.modes, e.key === "PageUp" ? -1 : 1);
+  }
+  if (e.key === "Enter") {
+    if (!press(s.confirm)) s.nav?.use(s.nav.focus());
+    return true;
+  }
+  if (e.key === "1") {
+    press(s.alt);
+    return true;
+  }
   if (e.key === "Backspace" || (e.key === "Escape" && isModal())) {
     if (!press(cancelOf(s)) && e.key === "Backspace" && !isModal()) back();
     return true;
   }
-  if (e.key === "Escape") { closeAll(); return true; }
+  if (e.key === "Escape") {
+    closeAll();
+    return true;
+  }
   if (s.nav && gridKeys(s.nav.count, s.nav.focus, s.nav.setFocus, s.nav.use)(e)) return true;
   return true; // swallow other keys while a menu is open
 }
@@ -258,9 +297,24 @@ export function menuKey(e: KeyboardEvent): boolean {
     render();
   };
   switch (e.key) {
-    case "ArrowUp": case "w": case "W": case "ArrowLeft": case "a": case "A": move(-1); return true;
-    case "ArrowDown": case "s": case "S": case "ArrowRight": case "d": case "D": move(1); return true;
-    case "Enter": case " ": {
+    case "ArrowUp":
+    case "w":
+    case "W":
+    case "ArrowLeft":
+    case "a":
+    case "A":
+      move(-1);
+      return true;
+    case "ArrowDown":
+    case "s":
+    case "S":
+    case "ArrowRight":
+    case "d":
+    case "D":
+      move(1);
+      return true;
+    case "Enter":
+    case " ": {
       const it = items[top.index];
       if (it && !it.disabled) run(it);
       return true;
@@ -304,17 +358,32 @@ function render(): void {
   if (top.screen) {
     const sc = top.screen;
     const cancel = cancelOf(sc);
-    const glyph = (k: "sq" | "tr" | "ci") => k === "tr"
-      ? `<span class="pad-glyph tx g-tr">${padText("△")}</span><kbd class="key-glyph">1</kbd>`
-      : `<span class="pad-glyph ${k}"></span>`;
+    const glyph = (k: "sq" | "tr" | "ci") =>
+      k === "tr"
+        ? `<span class="pad-glyph tx g-tr">${padText("△")}</span><kbd class="key-glyph">1</kbd>`
+        : `<span class="pad-glyph ${k}"></span>`;
     const btn = (a: Action, k: "sq" | "tr" | "ci", cls: string) =>
       `<button class="menu-btn ${cls}" data-act="${k}" ${a.disabled ? "disabled" : ""}><span class="btn-row">${glyph(k)}<span>${a.label}</span></span>${a.sub ? `<span class="sub">${a.sub}</span>` : ""}</button>`;
-    const buttons = [sc.confirm ? btn(sc.confirm, "sq", "primary sel") : "", sc.alt ? btn(sc.alt, "tr", "secondary") : "", cancel ? btn(cancel, "ci", "secondary") : ""].join("");
-    const parts = [sc.tabs ? (padActive() ? "L1/R1 tabs" : "Tab tabs") : "", sc.modes ? (padActive() ? "L2/R2 pages" : "PgUp/PgDn pages") : "", sc.keys ?? ""].filter(Boolean).join(" · ");
+    const buttons = [
+      sc.confirm ? btn(sc.confirm, "sq", "primary sel") : "",
+      sc.alt ? btn(sc.alt, "tr", "secondary") : "",
+      cancel ? btn(cancel, "ci", "secondary") : "",
+    ].join("");
+    const parts = [
+      sc.tabs ? (padActive() ? "L1/R1 tabs" : "Tab tabs") : "",
+      sc.modes ? (padActive() ? "L2/R2 pages" : "PgUp/PgDn pages") : "",
+      sc.keys ?? "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     const hint = padActive()
       ? padGlyphs(`D-pad choose · Space picks${parts ? ` · ${parts}` : ""}`)
       : `Arrows choose · Space picks${parts ? ` · ${parts}` : ""} · Esc close`;
-    const pinned = [sc.tabs ? tabRow(sc.tabs, "tab") : "", sc.modes ? tabRow(sc.modes, "mode") : "", sc.summary ?? ""].join("");
+    const pinned = [
+      sc.tabs ? tabRow(sc.tabs, "tab") : "",
+      sc.modes ? tabRow(sc.modes, "mode") : "",
+      sc.summary ?? "",
+    ].join("");
     root.innerHTML = `
     <div class="menu wide ${sc.modal ? "modal" : ""}">${head}
       ${pinned ? `<div class="menu-pinned">${pinned}</div>` : ""}
@@ -326,8 +395,14 @@ function render(): void {
       el.onclick = (e) => {
         e.stopPropagation();
         const v = el.dataset.pick!;
-        if (v.startsWith("tab:") && sc.tabs) { if (v.slice(4) !== sc.tabs.current) sc.tabs.pick(v.slice(4)); return; }
-        if (v.startsWith("mode:") && sc.modes) { if (v.slice(5) !== sc.modes.current) sc.modes.pick(v.slice(5)); return; }
+        if (v.startsWith("tab:") && sc.tabs) {
+          if (v.slice(4) !== sc.tabs.current) sc.tabs.pick(v.slice(4));
+          return;
+        }
+        if (v.startsWith("mode:") && sc.modes) {
+          if (v.slice(5) !== sc.modes.current) sc.modes.pick(v.slice(5));
+          return;
+        }
         sc.onPick?.(v);
       };
     });
@@ -346,12 +421,19 @@ function render(): void {
     const onlyButtons = l.items.length > 0 && l.items.every((it) => it.button);
     const hint = padActive()
       ? padGlyphs(`D-pad choose · Space confirms${l.modal && stack.length === 1 ? "" : " · ○ back"}`)
-      : l.modal && stack.length === 1 ? `${onlyButtons ? "←→" : "↑↓"} choose · Enter confirm` : "↑↓ choose · Enter confirm · Backspace back · Esc close";
+      : l.modal && stack.length === 1
+        ? `${onlyButtons ? "←→" : "↑↓"} choose · Enter confirm`
+        : "↑↓ choose · Enter confirm · Backspace back · Esc close";
     const row = (it: MenuItem, i: number) => `
           <div class="menu-item ${i === top.index ? "sel" : ""} ${it.disabled ? "dis" : ""}" data-i="${i}">
             <span>${it.label}</span>${it.sub ? `<span class="sub">${it.sub}</span>` : ""}
           </div>`;
-    const glyph = (it: MenuItem) => (it.button === "primary" ? `<span class="pad-glyph sq"></span>` : it.cancel ? `<span class="pad-glyph ci"></span>` : "");
+    const glyph = (it: MenuItem) =>
+      it.button === "primary"
+        ? `<span class="pad-glyph sq"></span>`
+        : it.cancel
+          ? `<span class="pad-glyph ci"></span>`
+          : "";
     const btn = (it: MenuItem, i: number) =>
       `<button class="menu-btn ${it.button} ${i === top.index ? "sel" : ""}" data-i="${i}" ${it.disabled ? "disabled" : ""}><span class="btn-row">${glyph(it)}<span>${it.label}</span></span>${it.sub ? `<span class="sub">${it.sub}</span>` : ""}</button>`;
     const listed = l.items.map((it, i) => (it.button ? "" : row(it, i))).join("");
@@ -367,7 +449,10 @@ function render(): void {
       el.onclick = () => {
         const i = Number(el.dataset.i);
         const it = l.items[i];
-        if (it && !it.disabled) { top.index = i; run(it); }
+        if (it && !it.disabled) {
+          top.index = i;
+          run(it);
+        }
       };
     });
     settleCards(root);

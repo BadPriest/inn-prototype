@@ -93,7 +93,7 @@ A guest from the rain reads at a glance: their circle shivers, takes a tint, and
 
 ### Wet guests seek warmth (Decided)
 
-They want a seat by the fire and hot food and drink. Being soaked raises the warmth need, pulls seat choice toward a lit fire, and tilts orders and cravings toward *warm*. The fire dries guests within a radius.
+They want a seat by the fire and hot food and drink. Being soaked raises the warmth need, pulls seat choice toward a lit fire, and tilts orders and cravings toward _warm_. The fire dries guests within a radius.
 
 ### Rain brings passers-by in, and keeps them (Decided)
 
@@ -209,14 +209,14 @@ Music comes from a gramophone. Suggestion: wound by hand, it plays on through a 
 
 What is still undecided, or deliberately set aside.
 
-| Topic | Status | Note |
-| --- | --- | --- |
-| Snow, and schedule details | Next session | Snow waited on calendar seasons, now in place |
-| Smallest starting set of equipment | Q | What lets a player get to grips with the game |
-| Exact number of named regulars | Q | Between 8 and 12 |
-| Crafting stations and equipment | Later | Its own session, including how stations are powered |
-| Radio | Parked | Returns once electricity is a real system |
-| Coats in the coat hall | Parked | Sprite cost with fantasy races |
-| Suppliers and supplies by calendar season | Later | Waits for the supply systems |
-| Day length through the year | Later | Ties in with darker evenings and lighting |
-| Festivals and traditions | Later | Real weekdays are kept for them |
+| Topic                                     | Status       | Note                                                |
+| ----------------------------------------- | ------------ | --------------------------------------------------- |
+| Snow, and schedule details                | Next session | Snow waited on calendar seasons, now in place       |
+| Smallest starting set of equipment        | Q            | What lets a player get to grips with the game       |
+| Exact number of named regulars            | Q            | Between 8 and 12                                    |
+| Crafting stations and equipment           | Later        | Its own session, including how stations are powered |
+| Radio                                     | Parked       | Returns once electricity is a real system           |
+| Coats in the coat hall                    | Parked       | Sprite cost with fantasy races                      |
+| Suppliers and supplies by calendar season | Later        | Waits for the supply systems                        |
+| Day length through the year               | Later        | Ties in with darker evenings and lighting           |
+| Festivals and traditions                  | Later        | Real weekdays are kept for them                     |

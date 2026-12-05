@@ -13,7 +13,29 @@ import type { CarterRound, Roads } from "./roads.js";
 import type { WalkthroughState } from "./walkthrough.js";
 import { SKILLS_DATA } from "./gamedata.gen.js";
 import type { KnackId } from "./gamedata.js";
-import { ROOM, TIME_WORDS, TUNING, timeOfDayAt, type Archetype, type ItemKind, type Line, type NeedId, type Regular, type SchemaId, type TasteSet, type TimeOfDay, type WeatherTaste, type Location, type LocationId, type MealId, MEALS, RECIPES, innOf, type Inn, type InnId } from "./data.js";
+import {
+  ROOM,
+  TIME_WORDS,
+  TUNING,
+  timeOfDayAt,
+  type Archetype,
+  type ItemKind,
+  type Line,
+  type NeedId,
+  type Regular,
+  type SchemaId,
+  type TasteSet,
+  type TimeOfDay,
+  type WeatherTaste,
+  type Location,
+  type LocationId,
+  type MealId,
+  MEALS,
+  RECIPES,
+  innOf,
+  type Inn,
+  type InnId,
+} from "./data.js";
 
 export interface Item {
   id: number;
@@ -41,7 +63,12 @@ export interface Tray {
   items: Item[];
 }
 
-export interface Meal { id: MealId; from: number; to: number; menu: Set<string> }
+export interface Meal {
+  id: MealId;
+  from: number;
+  to: number;
+  menu: Set<string>;
+}
 
 export interface Order {
   id: number;
@@ -59,9 +86,18 @@ export interface Order {
 export type PatronState = "entering" | "queued" | "seated" | "waiting" | "consuming" | "leaving";
 
 /** People who came in together. If no table fits them, they wait on the bench by the entrance. */
-export interface Group { id: number; members: number[]; waiting: boolean; tableKey?: string; leaving?: boolean }
+export interface Group {
+  id: number;
+  members: number[];
+  waiting: boolean;
+  tableKey?: string;
+  leaving?: boolean;
+}
 
-export interface Tastes { food: TasteSet; drink: TasteSet }
+export interface Tastes {
+  food: TasteSet;
+  drink: TasteSet;
+}
 
 export interface Patron {
   id: number;
@@ -169,10 +205,20 @@ export interface Job {
   servings?: number; // a pot, batch or whole pie: how many it came to
 }
 
-export interface Pot { item: Item; left: number; total: number }
+export interface Pot {
+  item: Item;
+  left: number;
+  total: number;
+}
 
 /** A whole pie in the pie safe. */
-export interface WholePie { id: number; item: Item; left: number; total: number; bakedDay: number }
+export interface WholePie {
+  id: number;
+  item: Item;
+  left: number;
+  total: number;
+  bakedDay: number;
+}
 
 export interface Keeper {
   pos: Vec;
@@ -215,13 +261,31 @@ export interface DayStats {
 
 export function emptyStats(day: number): DayStats {
   return {
-    day, arrivals: 0, orders: 0, served: 0, taken: 0, tips: 0, spent: 0, leftEarly: 0, leftUnserved: 0, crafted: 0, garnished: 0, cleaned: 0,
+    day,
+    arrivals: 0,
+    orders: 0,
+    served: 0,
+    taken: 0,
+    tips: 0,
+    spent: 0,
+    leftEarly: 0,
+    leftUnserved: 0,
+    crafted: 0,
+    garnished: 0,
+    cleaned: 0,
     outcomes: { DELIGHT: 0, PLEASED: 0, FULFILLED: 0, UNFINISHED: 0, COMPLAINS: 0 },
-    moments: [], unmet: [], weather: { rainMinutes: 0, storm: false, sky: {} },
+    moments: [],
+    unmet: [],
+    weather: { rainMinutes: 0, storm: false, sky: {} },
   };
 }
 
-export interface JournalEntry { day: number; time: string; text: string; kind?: "moment" | "serve" | "said" | "note" }
+export interface JournalEntry {
+  day: number;
+  time: string;
+  text: string;
+  kind?: "moment" | "serve" | "said" | "note";
+}
 
 /** What persists about a named regular between days. */
 export interface RegularState {
@@ -244,22 +308,57 @@ export function emptyTastes(): Tastes {
   return { food: { love: [], like: [], dislike: [] }, drink: { love: [], like: [], dislike: [] } };
 }
 
-export interface LogLine { at: number; text: string }
+export interface LogLine {
+  at: number;
+  text: string;
+}
 
-export interface Spill { id: number; x: number; y: number }
+export interface Spill {
+  id: number;
+  x: number;
+  y: number;
+}
 /** Supplies the carter left in the kitchen, until they're carried in. `day`: the day it came (it ages from the next). */
 /** A standing order: the slip placed again, each morning, for the supplier's next delivery day among `days` (mon…sun); not while paused. */
-export interface StandingOrder { id: number; supplierId: string; slip: Record<string, number>; days: string[]; paused?: boolean }
+export interface StandingOrder {
+  id: number;
+  supplierId: string;
+  slip: Record<string, number>;
+  days: string[];
+  paused?: boolean;
+}
 
 /** A delivery that's done: brought by the carter (sent or standing), fetched yourself, or cancelled before it came. */
-export interface DeliveryLogEntry { supplierId: string; day: number; slip: Record<string, number>; total: number; how: "sent" | "standing" | "fetched" | "cancelled" }
+export interface DeliveryLogEntry {
+  supplierId: string;
+  day: number;
+  slip: Record<string, number>;
+  total: number;
+  how: "sent" | "standing" | "fetched" | "cancelled";
+}
 
-export interface Crate { id: number; x: number; y: number; day: number; lines: { item: string; units: number }[]; got: string[] }
+export interface Crate {
+  id: number;
+  x: number;
+  y: number;
+  day: number;
+  lines: { item: string; units: number }[];
+  got: string[];
+}
 
-export interface Cleaning { targetId: string; progress: number; total: number }
+export interface Cleaning {
+  targetId: string;
+  progress: number;
+  total: number;
+}
 
 /** A tray the keeper has set down on a counter or table. */
-export interface SetDownTray { id: number; x: number; y: number; tray: Tray }
+export interface SetDownTray {
+  id: number;
+  x: number;
+  y: number;
+  tray: Tray;
+}
 
 export class Game {
   bus = new EventBus();
@@ -323,7 +422,13 @@ export class Game {
   /** Pencilled slips on the desk, one per supplier (item id -> packs); the last one sent to each; what's coming. */
   slips: Record<string, Record<string, number>> = {};
   lastSlips: Record<string, Record<string, number>> = {};
-  deliveries: { supplierId: string; day: number; slip: Record<string, number>; standing?: boolean; standingId?: number }[] = []; // standing: placed by a standing order (standingId: which)
+  deliveries: {
+    supplierId: string;
+    day: number;
+    slip: Record<string, number>;
+    standing?: boolean;
+    standingId?: number;
+  }[] = []; // standing: placed by a standing order (standingId: which)
   standing: StandingOrder[] = []; // standing orders: each placed again for its delivery days
   standingSkips: string[] = []; // "standingId@day": a standing order's delivery that was cancelled, so it isn't placed again
   deliveryLog: DeliveryLogEntry[] = []; // past deliveries, newest last: what came (or was fetched, or cancelled), when, and what it cost
@@ -347,17 +452,43 @@ export class Game {
   coat = "slate"; // the keeper's coat, chosen at the wardrobe
   under = "linen"; // what shows under it: the head
   /** Each piece that cooks, by layout uid: servings made on it, and the traits it has picked up. */
-  seasoning: Record<string, { made: number; traits: string[]; batches?: boolean; health?: number; broken?: boolean; lookedOver?: number; paid?: number }> = {};
+  seasoning: Record<
+    string,
+    {
+      made: number;
+      traits: string[];
+      batches?: boolean;
+      health?: number;
+      broken?: boolean;
+      lookedOver?: number;
+      paid?: number;
+    }
+  > = {};
   /** The tinker's cart this week: used pieces for sale, each with its wear and price. */
-  tinkerStock: { id: string; type: string; price: number; state: { made: number; traits: string[]; batches?: boolean; health: number; paid: number } }[] = [];
+  tinkerStock: {
+    id: string;
+    type: string;
+    price: number;
+    state: { made: number; traits: string[]; batches?: boolean; health: number; paid: number };
+  }[] = [];
   /** The day the cart last had a fresh lot. */
   tinkerStockedDay?: number;
   /** Pieces with wear on them, bought used or taken off a stove, waiting to be placed: they take this wear when they are. */
-  usedWaiting: { type: string; state: { made: number; traits: string[]; batches?: boolean; health: number; paid: number; broken?: boolean } }[] = [];
+  usedWaiting: {
+    type: string;
+    state: { made: number; traits: string[]; batches?: boolean; health: number; paid: number; broken?: boolean };
+  }[] = [];
   /** The tinker, called to mend a piece: due at this game day and minute. */
   tinkerCalls: { uid: string; name: string; day: number; minute: number }[] = [];
   /** The keeper looking a piece over or mending it (real seconds; walking away stops it). */
-  mending: { uid: string; name: string; kind: "look" | "mend"; progress: number; total: number; at: { x: number; y: number } } | null = null;
+  mending: {
+    uid: string;
+    name: string;
+    kind: "look" | "mend";
+    progress: number;
+    total: number;
+    at: { x: number; y: number };
+  } | null = null;
   newGear: string[] = []; // kettles, coffee pots, Dutch ovens the carter brought, not yet set on a stove
   setDown: SetDownTray[] = [];
   groups: Group[] = [];
@@ -383,7 +514,14 @@ export class Game {
   walkthrough?: WalkthroughState;
   cleaning: Cleaning | null = null;
   /** A drink being poured (at a tap, or a cup from the urn). Walking away stops it. */
-  pouring: { id: number; from: string; recipeId?: string; at: { x: number; y: number }; progress: number; total: number } | null = null;
+  pouring: {
+    id: number;
+    from: string;
+    recipeId?: string;
+    at: { x: number; y: number };
+    progress: number;
+    total: number;
+  } | null = null;
   regulars = new Map<string, RegularState>();
   visitorNotes: JournalEntry[] = [];
   stats: DayStats = emptyStats(1);
@@ -431,7 +569,7 @@ export class Game {
   /** The bill of fare that applies right now: the all-day bill, this meal's, or between meals (drinks). */
   /** What guests can order right now: the bill that's up, less anything this kitchen can't make. */
   billNow(): Set<string> {
-    const bill = !this.mealMode ? this.menu : this.mealNow()?.menu ?? this.betweenMenu;
+    const bill = !this.mealMode ? this.menu : (this.mealNow()?.menu ?? this.betweenMenu);
     return new Set([...bill].filter((r) => this.canMake(r)));
   }
 
@@ -527,7 +665,7 @@ export class Game {
     for (const q of this.patrons) {
       if (!q.line || this.minute >= q.line.until) continue;
       const v = this.voiceOf(q);
-      if (this.minute < (waiting.has(v) ? q.line.minUntil ?? q.line.until : q.line.until)) busy.add(v);
+      if (this.minute < (waiting.has(v) ? (q.line.minUntil ?? q.line.until) : q.line.until)) busy.add(v);
     }
     for (const q of this.patrons) {
       const queue = q.lineQueue;
@@ -535,14 +673,14 @@ export class Game {
       const voice = this.voiceOf(q);
       if (busy.has(voice)) continue;
       // Whoever was still talking at this table stops: one voice at a time.
-      for (const o of this.patrons) if (o.line && this.voiceOf(o) === voice) o.line.until = Math.min(o.line.until, this.minute);
+      for (const o of this.patrons)
+        if (o.line && this.voiceOf(o) === voice) o.line.until = Math.min(o.line.until, this.minute);
       const next = queue.shift()!;
       const t = this.readTime(next.text, next.minutes);
       q.line = { text: next.text, until: this.minute + t.full, minUntil: this.minute + t.min };
       busy.add(voice);
     }
   }
-
 
   get speed(): number {
     return TUNING.speeds[this.speedIndex];
@@ -618,8 +756,7 @@ export class Game {
     if (r) {
       r.journal.push(e);
       if (r.journal.length > 300) r.journal.splice(0, r.journal.length - 300);
-    }
-    else {
+    } else {
       this.visitorNotes.push({ ...e, text: `${p.name}: ${text}` });
       if (this.visitorNotes.length > 40) this.visitorNotes.shift();
     }

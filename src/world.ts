@@ -1,8 +1,23 @@
 // The physical inn: tiles, furniture, seats, and pathfinding.
 
-import { EQUIPMENT, EQUIPMENT_OF_TILE, PLACEABLE_ON, innOf, type InnId, TILE_LEGEND, TAP_OF_TILE, UNDER_EQUIPMENT, type Equipment, type TileDef, type StationKind } from "./data.js";
+import {
+  EQUIPMENT,
+  EQUIPMENT_OF_TILE,
+  PLACEABLE_ON,
+  innOf,
+  type InnId,
+  TILE_LEGEND,
+  TAP_OF_TILE,
+  UNDER_EQUIPMENT,
+  type Equipment,
+  type TileDef,
+  type StationKind,
+} from "./data.js";
 
-export interface Vec { x: number; y: number }
+export interface Vec {
+  x: number;
+  y: number;
+}
 
 export interface Tile {
   x: number;
@@ -18,10 +33,23 @@ export interface Tile {
 }
 
 /** A piece of equipment where it stands. `uid` is stable, so what's cooking on it moves with it. */
-export interface Placed { uid: string; type: string; x: number; y: number; on?: string }
+export interface Placed {
+  uid: string;
+  type: string;
+  x: number;
+  y: number;
+  on?: string;
+}
 
 /** One place to cook on a piece of equipment: a hob, an oven, a kettle. Jobs, pots and shelves are keyed by its id. */
-export interface Slot { id: string; name: string; kinds: StationKind[]; f: Furniture; speed?: number; gear?: Equipment }
+export interface Slot {
+  id: string;
+  name: string;
+  kinds: StationKind[];
+  f: Furniture;
+  speed?: number;
+  gear?: Equipment;
+}
 
 /** Anything the keeper can interact with on the map. */
 export interface Furniture {
@@ -45,7 +73,11 @@ export interface Seat {
   standing?: boolean; // a place to stand at a standing table, not a chair
 }
 
-export interface Table { key: string; tile: Vec; chairs: Seat[] }
+export interface Table {
+  key: string;
+  tile: Vec;
+  chairs: Seat[];
+}
 
 export class World {
   w: number;
@@ -76,7 +108,8 @@ export class World {
         return { x, y, ch, def, keeperWalk, patronWalk, base: ch };
       }),
     );
-    for (const row of this.tiles) for (const t of row) if (t.def.name === "Window") this.windows.push({ x: t.x, y: t.y });
+    for (const row of this.tiles)
+      for (const t of row) if (t.def.name === "Window") this.windows.push({ x: t.x, y: t.y });
     this.placeEquipment(placed);
     this.buildFurniture();
     this.buildSeats();
@@ -88,7 +121,11 @@ export class World {
       for (const s of this.seats) {
         if (s.table && f.tiles.some((t) => t.x === s.table!.x && t.y === s.table!.y)) s.table = { ...anchor };
       }
-      this.tables.push({ key, tile: { ...anchor }, chairs: this.seats.filter((s) => s.table && s.table.x === anchor.x && s.table.y === anchor.y) });
+      this.tables.push({
+        key,
+        tile: { ...anchor },
+        chairs: this.seats.filter((s) => s.table && s.table.x === anchor.x && s.table.y === anchor.y),
+      });
     }
   }
 
@@ -106,17 +143,31 @@ export class World {
       const tiles: Vec[] = [];
       for (let dy = 0; dy < eq.h; dy++) for (let dx = 0; dx < eq.w; dx++) tiles.push({ x: p.x + dx, y: p.y + dy });
       if (!tiles.every((t) => this.tile(t.x, t.y))) continue;
-      if (eq.seat) { this.placeFurniture(p, eq, tiles); continue; }
+      if (eq.seat) {
+        this.placeFurniture(p, eq, tiles);
+        continue;
+      }
       tiles.forEach((t, i) => {
         const tile = this.tile(t.x, t.y)!;
-        tile.def = { kind: "furniture", floor: tile.def.floor, label: i === 0 ? eq.label : "", name: eq.hearth ? "Fireplace" : eq.name, interact: eq.kind ?? "station" };
+        tile.def = {
+          kind: "furniture",
+          floor: tile.def.floor,
+          label: i === 0 ? eq.label : "",
+          name: eq.hearth ? "Fireplace" : eq.name,
+          interact: eq.kind ?? "station",
+        };
         tile.keeperWalk = false;
         tile.patronWalk = false;
         tile.equip = p.uid;
       });
       const f: Furniture = {
-        id: p.uid, kind: eq.kind ?? "station", name: eq.hearth ? "Fireplace" : eq.name, tiles,
-        center: { x: p.x + eq.w / 2, y: p.y + eq.h / 2 }, equip: eq, tap: eq.tap,
+        id: p.uid,
+        kind: eq.kind ?? "station",
+        name: eq.hearth ? "Fireplace" : eq.name,
+        tiles,
+        center: { x: p.x + eq.w / 2, y: p.y + eq.h / 2 },
+        equip: eq,
+        tap: eq.tap,
       };
       const counts = new Map<string, number>();
       for (const s of eq.slots) counts.set(s.name, (counts.get(s.name) ?? 0) + 1);
@@ -133,7 +184,14 @@ export class World {
       for (const q of placed.filter((x) => x.on === p.uid).slice(0, eq.hotSlots ?? 0)) {
         const gear = EQUIPMENT.find((e) => e.id === q.type && e.gear);
         if (!gear) continue;
-        const slot: Slot = { id: q.uid, name: gear.name, kinds: gear.slots[0]?.kinds ?? [], f, speed: gear.craftingSpeed, gear };
+        const slot: Slot = {
+          id: q.uid,
+          name: gear.name,
+          kinds: gear.slots[0]?.kinds ?? [],
+          f,
+          speed: gear.craftingSpeed,
+          gear,
+        };
         this.slotIndex.set(slot.id, slot);
         f.slots.push(slot);
       }
@@ -153,7 +211,8 @@ export class World {
       t.equip = p.uid;
     }
     if (eq.seat !== "table") return;
-    const cx = tiles.reduce((a, v) => a + v.x, 0) / tiles.length + 0.5, cy = tiles.reduce((a, v) => a + v.y, 0) / tiles.length + 0.5;
+    const cx = tiles.reduce((a, v) => a + v.x, 0) / tiles.length + 0.5,
+      cy = tiles.reduce((a, v) => a + v.y, 0) / tiles.length + 0.5;
     this.furniture.push({ id: p.uid, kind: "table", name: eq.name, tiles, center: { x: cx, y: cy }, equip: eq });
   }
 
@@ -166,7 +225,13 @@ export class World {
     if (!eq.seat) return PLACEABLE_ON.includes(t.base);
     if (eq.seat === "bench") return t.base === "." || t.base === ";";
     if (t.base !== ".") return false;
-    if (eq.seat === "stool") return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => this.tile(x + dx, y + dy)?.def.kind === "counter");
+    if (eq.seat === "stool")
+      return [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].some(([dx, dy]) => this.tile(x + dx, y + dy)?.def.kind === "counter");
     return true;
   }
 
@@ -176,15 +241,20 @@ export class World {
     if (!eq) return false;
     if (eq.gear) return !!this.stoveWithRoom(x, y, moving, layout, type);
     if (eq.hearth) return false;
-    const kx = Math.floor(keeper.x), ky = Math.floor(keeper.y);
-    for (let dy = 0; dy < eq.h; dy++) for (let dx = 0; dx < eq.w; dx++) {
-      const t = this.tile(x + dx, y + dy);
-      if (!t || !this.placeableAt(eq, x + dx, y + dy)) return false;
-      if (t.equip && t.equip !== moving) return false;
-      if (t.x === kx && t.y === ky) return false;
-    }
+    const kx = Math.floor(keeper.x),
+      ky = Math.floor(keeper.y);
+    for (let dy = 0; dy < eq.h; dy++)
+      for (let dx = 0; dx < eq.w; dx++) {
+        const t = this.tile(x + dx, y + dy);
+        if (!t || !this.placeableAt(eq, x + dx, y + dy)) return false;
+        if (t.equip && t.equip !== moving) return false;
+        if (t.x === kx && t.y === ky) return false;
+      }
     // Try it, and check the keeper can still get to everything: every piece of furniture and every door.
-    const trial = new World([...layout.filter((p) => p.uid !== moving), { uid: moving ?? "new", type, x, y }], this.inn);
+    const trial = new World(
+      [...layout.filter((p) => p.uid !== moving), { uid: moving ?? "new", type, x, y }],
+      this.inn,
+    );
     const seen = new Set<number>();
     const start = trial.tile(kx, ky);
     if (!start) return false;
@@ -192,7 +262,12 @@ export class World {
     seen.add(ky * trial.w + kx);
     while (queue.length) {
       const c = queue.shift()!;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
         const n = trial.tile(c.x + dx, c.y + dy);
         if (!n || !n.keeperWalk || seen.has(n.y * trial.w + n.x)) continue;
         seen.add(n.y * trial.w + n.x);
@@ -201,7 +276,8 @@ export class World {
     }
     const reached = (v: Vec) => seen.has(v.y * trial.w + v.x);
     for (const f of trial.furniture) if (!trial.approachTiles(f).some(reached)) return false;
-    for (const row of trial.tiles) for (const t of row) if ((t.def.kind === "door" || t.def.kind === "front") && !reached(t)) return false;
+    for (const row of trial.tiles)
+      for (const t of row) if ((t.def.kind === "door" || t.def.kind === "front") && !reached(t)) return false;
     if ((eq.seat || eq.kind === "heater") && !trial.seatsReachable()) return false;
     return true;
   }
@@ -263,20 +339,34 @@ export class World {
 
   private buildSeats(): void {
     let id = 1;
-    const tableOf = (x: number, y: number) => this.furniture.find((f) => f.kind === "table" && f.tiles.some((v) => v.x === x && v.y === y));
+    const tableOf = (x: number, y: number) =>
+      this.furniture.find((f) => f.kind === "table" && f.tiles.some((v) => v.x === x && v.y === y));
     const counted = new Map<Furniture, number>();
     const room = (f: Furniture | undefined) => !f?.equip || (counted.get(f) ?? 0) < (f.equip.seats ?? 4);
     for (const row of this.tiles) {
       for (const t of row) {
-        if (t.def.kind === "bench") this.seats.push({ id: id++, tile: { x: t.x, y: t.y }, kind: "bench", occupant: null });
-        if (t.def.kind === "stool") this.seats.push({ id: id++, tile: { x: t.x, y: t.y }, kind: "stool", occupant: null });
+        if (t.def.kind === "bench")
+          this.seats.push({ id: id++, tile: { x: t.x, y: t.y }, kind: "bench", occupant: null });
+        if (t.def.kind === "stool")
+          this.seats.push({ id: id++, tile: { x: t.x, y: t.y }, kind: "stool", occupant: null });
         if (t.def.kind === "chair") {
-          const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+          const nb = [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ]
             .map(([dx, dy]) => this.tile(t.x + dx, t.y + dy))
             .find((n) => n?.def.kind === "table" && room(tableOf(n.x, n.y)));
           const f = nb ? tableOf(nb.x, nb.y) : undefined;
           if (f) counted.set(f, (counted.get(f) ?? 0) + 1);
-          this.seats.push({ id: id++, tile: { x: t.x, y: t.y }, kind: "chair", table: nb ? { x: nb.x, y: nb.y } : undefined, occupant: null });
+          this.seats.push({
+            id: id++,
+            tile: { x: t.x, y: t.y },
+            kind: "chair",
+            table: nb ? { x: nb.x, y: nb.y } : undefined,
+            occupant: null,
+          });
         }
       }
     }
@@ -284,9 +374,32 @@ export class World {
     for (const f of this.furniture) {
       const n = f.equip?.standing ?? 0;
       if (!n) continue;
-      const spots = f.tiles.flatMap((v) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => this.tile(v.x + dx, v.y + dy)))
-        .filter((t): t is Tile => !!t && t.def.kind === "floor" && t.patronWalk && !t.equip && !this.seats.some((s) => s.tile.x === t.x && s.tile.y === t.y));
-      for (const t of spots.slice(0, n)) this.seats.push({ id: id++, tile: { x: t.x, y: t.y }, kind: "chair", table: { ...f.tiles[0] }, occupant: null, standing: true });
+      const spots = f.tiles
+        .flatMap((v) =>
+          [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ].map(([dx, dy]) => this.tile(v.x + dx, v.y + dy)),
+        )
+        .filter(
+          (t): t is Tile =>
+            !!t &&
+            t.def.kind === "floor" &&
+            t.patronWalk &&
+            !t.equip &&
+            !this.seats.some((s) => s.tile.x === t.x && s.tile.y === t.y),
+        );
+      for (const t of spots.slice(0, n))
+        this.seats.push({
+          id: id++,
+          tile: { x: t.x, y: t.y },
+          kind: "chair",
+          table: { ...f.tiles[0] },
+          occupant: null,
+          standing: true,
+        });
     }
   }
 
@@ -299,7 +412,16 @@ export class World {
     const seatTile = (t: Tile) => t.def.kind === "stool" || t.def.kind === "chair" || t.def.kind === "bench";
     while (queue.length) {
       const c = queue.shift()!;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ]) {
         const n = this.tile(c.x + dx, c.y + dy);
         if (!n || !n.patronWalk || seen.has(`${n.x},${n.y}`)) continue;
         seen.add(`${n.x},${n.y}`);
@@ -326,14 +448,18 @@ export class World {
    */
   /** `avoid`: tiles to route around if there's another way (where people are standing or sitting). */
   path(from: Vec, to: Vec, who: "keeper" | "patron", avoid?: Set<string>): Vec[] | null {
-    const sx = Math.floor(from.x), sy = Math.floor(from.y);
-    const tx = Math.floor(to.x), ty = Math.floor(to.y);
+    const sx = Math.floor(from.x),
+      sy = Math.floor(from.y);
+    const tx = Math.floor(to.x),
+      ty = Math.floor(to.y);
     const base = this.walkFn(who, tx, ty);
     const ok = avoid?.size
-      ? (x: number, y: number) => base(x, y) && ((x === tx && y === ty) || (x === sx && y === sy) || !avoid.has(`${x},${y}`))
+      ? (x: number, y: number) =>
+          base(x, y) && ((x === tx && y === ty) || (x === sx && y === sy) || !avoid.has(`${x},${y}`))
       : base;
     const key = (x: number, y: number) => y * this.w + x;
-    const startK = key(sx, sy), goalK = key(tx, ty);
+    const startK = key(sx, sy),
+      goalK = key(tx, ty);
     const g = new Map<number, number>([[startK, 0]]);
     const prev = new Map<number, number>([[startK, -1]]);
     const open: { k: number; f: number }[] = [{ k: startK, f: 0 }];
@@ -343,10 +469,24 @@ export class World {
       let bi = 0;
       for (let i = 1; i < open.length; i++) if (open[i].f < open[bi].f) bi = i;
       const { k } = open.splice(bi, 1)[0];
-      if (k === goalK) { found = true; break; }
-      const x = k % this.w, y = Math.floor(k / this.w);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-        const nx = x + dx, ny = y + dy;
+      if (k === goalK) {
+        found = true;
+        break;
+      }
+      const x = k % this.w,
+        y = Math.floor(k / this.w);
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ]) {
+        const nx = x + dx,
+          ny = y + dy;
         if (!ok(nx, ny)) continue;
         if (dx && dy && (!ok(x + dx, y) || !ok(x, y + dy))) continue; // no cutting corners
         const nk = key(nx, ny);
@@ -386,8 +526,14 @@ export class World {
     const steps = Math.ceil(d / 0.1);
     const r = 0.28;
     for (let s = 0; s <= steps; s++) {
-      const x = a.x + ((b.x - a.x) * s) / steps, y = a.y + ((b.y - a.y) * s) / steps;
-      for (const [ox, oy] of [[-r, -r], [r, -r], [-r, r], [r, r]]) {
+      const x = a.x + ((b.x - a.x) * s) / steps,
+        y = a.y + ((b.y - a.y) * s) / steps;
+      for (const [ox, oy] of [
+        [-r, -r],
+        [r, -r],
+        [-r, r],
+        [r, r],
+      ]) {
         if (!ok(Math.floor(x + ox), Math.floor(y + oy))) return false;
       }
     }
@@ -398,7 +544,12 @@ export class World {
   approachTiles(f: Furniture): Vec[] {
     const out: Vec[] = [];
     for (const p of f.tiles) {
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
         const t = this.tile(p.x + dx, p.y + dy);
         if (t?.keeperWalk) out.push({ x: t.x, y: t.y });
       }
@@ -415,15 +566,24 @@ export function defaultLayout(inn: InnId = "medium"): Placed[] {
   const out: Placed[] = [];
   const gear: Placed[] = [];
   const seen = new Set<string>();
-  innOf(inn).map.forEach((row, y) => [...row].forEach((ch, x) => {
-    const type = EQUIPMENT_OF_TILE[ch];
-    if (!type || seen.has(`${x},${y}`)) return;
-    const eq = EQUIPMENT.find((e) => e.id === type)!;
-    if (eq.gear) { gear.push({ uid: `eq-${ch}${x},${y}`, type, x, y }); return; }
-    if (ch === "t" && row[x + 1] === "t") { for (let dx = 0; dx < 2; dx++) seen.add(`${x + dx},${y}`); out.push({ uid: `eq-${ch}${x},${y}`, type: "sixSeater", x, y }); return; }
-    for (let dy = 0; dy < eq.h; dy++) for (let dx = 0; dx < eq.w; dx++) seen.add(`${x + dx},${y + dy}`);
-    out.push({ uid: `eq-${ch}${x},${y}`, type, x, y });
-  }));
+  innOf(inn).map.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      const type = EQUIPMENT_OF_TILE[ch];
+      if (!type || seen.has(`${x},${y}`)) return;
+      const eq = EQUIPMENT.find((e) => e.id === type)!;
+      if (eq.gear) {
+        gear.push({ uid: `eq-${ch}${x},${y}`, type, x, y });
+        return;
+      }
+      if (ch === "t" && row[x + 1] === "t") {
+        for (let dx = 0; dx < 2; dx++) seen.add(`${x + dx},${y}`);
+        out.push({ uid: `eq-${ch}${x},${y}`, type: "sixSeater", x, y });
+        return;
+      }
+      for (let dy = 0; dy < eq.h; dy++) for (let dx = 0; dx < eq.w; dx++) seen.add(`${x + dx},${y + dy}`);
+      out.push({ uid: `eq-${ch}${x},${y}`, type, x, y });
+    }),
+  );
   for (const q of gear) setOnStove(q, out);
   return out;
 }
@@ -444,7 +604,9 @@ export function setOnStove(q: Placed, layout: Placed[]): boolean {
   for (const p of [...layout].sort((a, b) => Number(!!eqOf(a)?.hearth) - Number(!!eqOf(b)?.hearth))) {
     const eq = eqOf(p);
     if (!eq?.hotSlots || !gearFits(q.type, eq) || layout.filter((x) => x.on === p.uid).length >= eq.hotSlots) continue;
-    q.on = p.uid; q.x = p.x; q.y = p.y;
+    q.on = p.uid;
+    q.x = p.x;
+    q.y = p.y;
     if (!layout.includes(q)) layout.push(q);
     return true;
   }

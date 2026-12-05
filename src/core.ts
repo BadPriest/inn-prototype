@@ -42,10 +42,15 @@ export type MenuSound =
   | "desk" // sitting down at the desk, then shuffling its papers
   | "tick" // a pen ticking a box: confirming in an in-world menu
   | "pageTurn" // a page or a tab: the journal's pages, a menu's tabs
-  | "journal" | "paperOpen" | "paperClose" | "calendar" | "billOfFare"
+  | "journal"
+  | "paperOpen"
+  | "paperClose"
+  | "calendar"
+  | "billOfFare"
   | "prices" // House prices changed
   | "setting" // a setting changed in Options: a button pressed, a slider moved
-  | "hover" | "hoverSpecial" // a title button gets the focus; the special one rings as well, on New game
+  | "hover"
+  | "hoverSpecial" // a title button gets the focus; the special one rings as well, on New game
   | "coins" // buying equipment, or selling it back
   | "penClick" // picking a desk card that has no sound of its own
   | "tableTap" // starting to arrange the kitchen, and setting a piece down
@@ -55,7 +60,8 @@ export type MenuSound =
   | "cardsAsk" // the dealt hand asks you to choose
   | "cardHover" // a card in a hand gets the focus
   | "cardSetDown" // a played card slides onto the table and touches down
-  | "cardChosen" | "cardLanded" // the answer: the card you play from that hand, and as it lands on the table
+  | "cardChosen"
+  | "cardLanded" // the answer: the card you play from that hand, and as it lands on the table
   | "cardPlayed" // a card played: it flies up out of the hand
   | "cardRemoved"; // a card taken back off the table
 

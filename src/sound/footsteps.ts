@@ -6,18 +6,29 @@ import { SOUNDS, SOUND_TUNING as T, TUNING } from "../data.js";
 import type { Vec } from "../world.js";
 import { placement, play, playingCount } from "./engine.js";
 
-interface Walker { x: number; y: number; travelled: number }
+interface Walker {
+  x: number;
+  y: number;
+  travelled: number;
+}
 const walkers = new Map<number | "keeper", Walker>();
 const RUN_ABOVE = (TUNING.keeperWalk + TUNING.keeperRun) / 2; // tiles per second
 
 /** Distance moved since last frame, and whether a step is due. Standing still primes the next step. */
 function stride(id: number | "keeper", pos: Vec, length: number): { moved: number; step: boolean } {
   let w = walkers.get(id);
-  if (!w) { w = { x: pos.x, y: pos.y, travelled: length * 0.7 }; walkers.set(id, w); }
+  if (!w) {
+    w = { x: pos.x, y: pos.y, travelled: length * 0.7 };
+    walkers.set(id, w);
+  }
   const moved = Math.hypot(pos.x - w.x, pos.y - w.y);
-  w.x = pos.x; w.y = pos.y;
+  w.x = pos.x;
+  w.y = pos.y;
   if (moved > 2) return { moved: 0, step: false }; // moved by the game (new day, bedtime), not walked
-  if (moved < 1e-4) { w.travelled = Math.max(w.travelled, length * 0.7); return { moved, step: false }; }
+  if (moved < 1e-4) {
+    w.travelled = Math.max(w.travelled, length * 0.7);
+    return { moved, step: false };
+  }
   w.travelled += moved;
   if (w.travelled < length) return { moved, step: false };
   w.travelled %= length;
@@ -25,16 +36,30 @@ function stride(id: number | "keeper", pos: Vec, length: number): { moved: numbe
 }
 
 /** Someone's step, for drawing: where in the stride (0 at a footfall), how much they're walking (0 to 1), running, and which way they're going. */
-export interface Gait { phase: number; amount: number; running: boolean; dir: { x: number; y: number } }
+export interface Gait {
+  phase: number;
+  amount: number;
+  running: boolean;
+  dir: { x: number; y: number };
+}
 const gaits = new Map<number | "keeper", Gait>();
 const STILL: Gait = { phase: 0, amount: 0, running: false, dir: { x: 0, y: 1 } };
 export const gaitOf = (id: number | "keeper"): Readonly<Gait> => gaits.get(id) ?? STILL;
 export const keeperGait = (): Readonly<Gait> => gaitOf("keeper");
 
 /** After a stride's been counted: where in it they are, and ease in or out of walking. */
-function updateGait(id: number | "keeper", length: number, moved: { x: number; y: number }, realDt: number, running: boolean): void {
+function updateGait(
+  id: number | "keeper",
+  length: number,
+  moved: { x: number; y: number },
+  realDt: number,
+  running: boolean,
+): void {
   let gt = gaits.get(id);
-  if (!gt) { gt = { phase: 0, amount: 0, running: false, dir: { x: 0, y: 1 } }; gaits.set(id, gt); }
+  if (!gt) {
+    gt = { phase: 0, amount: 0, running: false, dir: { x: 0, y: 1 } };
+    gaits.set(id, gt);
+  }
   const w = walkers.get(id);
   if (w) gt.phase = (w.travelled % length) / length;
   const d = Math.hypot(moved.x, moved.y);
@@ -70,5 +95,9 @@ export function footsteps(g: Game, realDt: number): void {
     if (placement(p.pos, SOUNDS.patronStep).gain < 0.02) continue; // out of earshot
     play("patronStep", { ...p.pos });
   }
-  for (const id of walkers.keys()) if (id !== "keeper" && !here.has(id)) { walkers.delete(id); gaits.delete(id); }
+  for (const id of walkers.keys())
+    if (id !== "keeper" && !here.has(id)) {
+      walkers.delete(id);
+      gaits.delete(id);
+    }
 }

@@ -51,7 +51,7 @@ function circumstances(g: Game, p: Patron, need: NeedId): string[] {
 }
 
 function typeOf(p: Patron): string {
-  return p.regularId ? `regular:${p.regularId}` : p.archetype?.id ?? "?";
+  return p.regularId ? `regular:${p.regularId}` : (p.archetype?.id ?? "?");
 }
 
 function closeStretch(g: Game, p: Patron, need: NeedId, ended: UnmetStretch["ended"]): void {
@@ -61,8 +61,14 @@ function closeStretch(g: Game, p: Patron, need: NeedId, ended: UnmetStretch["end
   const log = (g.stats.unmet ??= []);
   if (log.length >= NEEDS.logCap) return;
   log.push({
-    who: p.name, type: typeOf(p), need, from: g.clockText(s.since),
-    minutes: Math.round(g.minute - s.since), peak: Math.round(s.peak * 100) / 100, ended, while: [...s.while],
+    who: p.name,
+    type: typeOf(p),
+    need,
+    from: g.clockText(s.since),
+    minutes: Math.round(g.minute - s.since),
+    peak: Math.round(s.peak * 100) / 100,
+    ended,
+    while: [...s.while],
   });
 }
 
@@ -96,7 +102,11 @@ export function updateNeeds(g: Game, simDt: number): void {
     const seat = g.world.seats.find((s) => s.id === p.seatId);
     const bowlKey = g.bowlKeyFor(seat);
     const bowl = bowlKey ? g.bowls.get(bowlKey) : undefined;
-    if (bowl && bowl.left > 0) { const bn = bowlNeeds(g, p); n.thirst += bn.thirst * hours; n.hunger += bn.hunger * hours; }
+    if (bowl && bowl.left > 0) {
+      const bn = bowlNeeds(g, p);
+      n.thirst += bn.thirst * hours;
+      n.hunger += bn.hunger * hours;
+    }
     // Eating or drinking: the serving's worth, spread over the time it takes.
     if (p.state === "consuming" && p.consuming) {
       const span = Math.max(1, p.consumeUntil - p.consuming.from);
@@ -113,7 +123,10 @@ export function updateNeeds(g: Game, simDt: number): void {
       if (!s && n[need] > NEEDS.unmetAt) {
         p.unmet[need] = { since: g.minute, peak: n[need], while: new Set(circumstances(g, p, need)) };
       } else if (s) {
-        if (n[need] < NEEDS.metAt) { closeStretch(g, p, need, "met"); continue; }
+        if (n[need] < NEEDS.metAt) {
+          closeStretch(g, p, need, "met");
+          continue;
+        }
         s.peak = Math.max(s.peak, n[need]);
         for (const c of circumstances(g, p, need)) s.while.add(c);
       }
@@ -124,7 +137,10 @@ export function updateNeeds(g: Game, simDt: number): void {
 /** Today's unmet stretches, plus earlier days, as tab-separated text for pasting into a sheet. */
 export function unmetLogText(g: Game): string {
   const head = "day\twho\ttype\tneed\tfrom\tminutes\tpeak\tended\twhile";
-  const rows = [...g.history, g.stats].flatMap((d) => (d.unmet ?? []).map((u) =>
-    [d.day, u.who, u.type, u.need, u.from, u.minutes, u.peak, u.ended, u.while.join("; ")].join("\t")));
+  const rows = [...g.history, g.stats].flatMap((d) =>
+    (d.unmet ?? []).map((u) =>
+      [d.day, u.who, u.type, u.need, u.from, u.minutes, u.peak, u.ended, u.while.join("; ")].join("\t"),
+    ),
+  );
   return [head, ...rows].join("\n");
 }

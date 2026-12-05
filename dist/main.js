@@ -6,11 +6,11 @@ import { grid } from "./ui/cards.js";
 import { updateUpkeep } from "./upkeep.js";
 import { SELL_BACK_SHARE_WORDS } from "./shop.js";
 import { SETUP_SOUNDS, SOUND_TUNING, TUNING } from "./data.js";
-import { dealKey, dealOpen, openDeal, openPressAnyKey, openSpread, openTitleScreen, setCardSound } from "./ui/deal.js";
+import { dealKey, dealOpen, openDeal, openPressAnyKey, openSpread, openTitleScreen, setCardSound, } from "./ui/deal.js";
 import { buildRooms } from "./sound/engine.js";
 import { updateTickets } from "./ui/tickets.js";
 import { openBillOfFare, openDeskScreen } from "./ui/desk.js";
-import { arrangeAnother, arrangeBuy, arrangeCancel, arrangeClick, arrangeHover, arrangeRemove, drawArrange, startPlacing } from "./ui/arrange.js";
+import { arrangeAnother, arrangeBuy, arrangeCancel, arrangeClick, arrangeHover, arrangeRemove, drawArrange, startPlacing, } from "./ui/arrange.js";
 import { openCalendar } from "./ui/calendar.js";
 import { newWeather } from "./weather.js";
 import { Game } from "./game.js";
@@ -34,7 +34,7 @@ import { openNewspaper } from "./ui/newspaper.js";
 import { initLevelUp } from "./ui/levelup.js";
 import { updateMenuGuide } from "./ui/quest.js";
 import { watchSkills } from "./skills.js";
-import { emptyHere, offerUnasked, putDownHere, cleanable, cleanStep, findTargets, spotOf, targetName, forcedTurnIn, interact, openGarnishMenu, openJournal, promptFor, targetId } from "./interact.js";
+import { emptyHere, offerUnasked, putDownHere, cleanable, cleanStep, findTargets, spotOf, targetName, forcedTurnIn, interact, openGarnishMenu, openJournal, promptFor, targetId, } from "./interact.js";
 import { draw, computeView } from "./ui/render.js";
 import { computeIsoView, drawIso, isoPick } from "./ui/render-iso.js";
 import { P, screenDir } from "./ui/proj.js";
@@ -76,7 +76,7 @@ function edgePan(realDt) {
     const r = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     const depth = (into) => 0.35 + 0.65 * Math.max(0, Math.min(1, 1 - into / PAN.margin));
-    const push = (at, lo, hi) => (at < lo + PAN.margin ? -depth(at - lo) : at > hi - PAN.margin ? depth(hi - at) : 0);
+    const push = (at, lo, hi) => at < lo + PAN.margin ? -depth(at - lo) : at > hi - PAN.margin ? depth(hi - at) : 0;
     const dx = push(pointerAt.clientX, r.left, r.right), dy = push(pointerAt.clientY, r.top, r.bottom);
     if (!dx && !dy)
         return;
@@ -87,7 +87,10 @@ function edgePan(realDt) {
 }
 let target = null;
 let clickDest = null;
-initMenus(document.getElementById("menu"), (modal) => { g.modal = modal; document.getElementById("menu").classList.toggle("stops", modal); }, () => g.bus.emit({ type: "Confirmed" }));
+initMenus(document.getElementById("menu"), (modal) => {
+    g.modal = modal;
+    document.getElementById("menu").classList.toggle("stops", modal);
+}, () => g.bus.emit({ type: "Confirmed" }));
 initDebug(g);
 initSound(g);
 initTalk(g);
@@ -95,8 +98,10 @@ initWalkthrough(g);
 initLevelUp(g);
 /** The walkthrough's last step done: its closing words wait for the quest card to finish and the menus to close. */
 let walkthroughDoneAt = null;
-g.bus.on((e) => { if (e.type === "WalkthroughDone")
-    walkthroughDoneAt = performance.now(); });
+g.bus.on((e) => {
+    if (e.type === "WalkthroughDone")
+        walkthroughDoneAt = performance.now();
+});
 function sayWalkthroughDone() {
     if (walkthroughDoneAt === null || performance.now() - walkthroughDoneAt < 1600 || menuOpen())
         return;
@@ -273,11 +278,18 @@ window.addEventListener("keyup", (e) => {
         holdInsight("key", null);
     }
 });
-window.addEventListener("blur", () => { keys.clear(); g.holdingSpace = false; g.hurrying = false; holdInsight("key", null); });
+window.addEventListener("blur", () => {
+    keys.clear();
+    g.holdingSpace = false;
+    g.hurrying = false;
+    holdInsight("key", null);
+});
 // Out of sight pauses: another tab, a minimised window, or (Chrome/Edge) a window covering it.
 // Focus alone doesn't: the address bar or devtools take it too, and the game is still on screen.
-document.addEventListener("visibilitychange", () => { if (document.hidden)
-    pauseIfAway(); });
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden)
+        pauseIfAway();
+});
 /** Pause for someone who's gone. Modal screens already hold the clock. */
 function pauseIfAway() {
     if (g.paused || g.modal)
@@ -312,10 +324,15 @@ function clickAt(p, slop = 0) {
     const dbl = now - lastClickAt < 350 && tileKey === lastClickTile;
     lastClickAt = now;
     lastClickTile = tileKey;
-    const go = (tile, id) => { walkTo(tile, id); g.keeper.running = dbl; };
+    const go = (tile, id) => {
+        walkTo(tile, id);
+        g.keeper.running = dbl;
+    };
     // A second click right after the first shouldn't use the thing twice (two ales from one double-click).
-    const use = (t) => { if (!dbl)
-        press(t); };
+    const use = (t) => {
+        if (!dbl)
+            press(t);
+    };
     const patron = g.patrons.find((q) => dist(q.pos, p) < 0.55 && q.state !== "leaving" && q.state !== "entering");
     if (patron) {
         const t = { type: "patron", p: patron };
@@ -370,9 +387,12 @@ function clickAt(p, slop = 0) {
     }
     // On a touch screen a finger is less exact than a mouse: a tap just off a table's edge counts as on it.
     const off = (t) => Math.hypot(Math.max(t.x - p.x, 0, p.x - (t.x + 1)), Math.max(t.y - p.y, 0, p.y - (t.y + 1)));
-    const f = g.world.furniture.find((ff) => ff.tiles.some((t) => t.x === tx && t.y === ty))
-        ?? (slop > 0 ? g.world.furniture.filter((ff) => ff.kind === "table" && ff.tiles.some((t) => off(t) <= slop))
-            .sort((a, b) => Math.min(...a.tiles.map(off)) - Math.min(...b.tiles.map(off)))[0] : undefined);
+    const f = g.world.furniture.find((ff) => ff.tiles.some((t) => t.x === tx && t.y === ty)) ??
+        (slop > 0
+            ? g.world.furniture
+                .filter((ff) => ff.kind === "table" && ff.tiles.some((t) => off(t) <= slop))
+                .sort((a, b) => Math.min(...a.tiles.map(off)) - Math.min(...b.tiles.map(off)))[0]
+            : undefined);
     if (f) {
         const near = f.tiles.some((t) => dist(g.keeper.pos, { x: t.x + 0.5, y: t.y + 0.5 }) <= 1.45);
         if (near) {
@@ -463,15 +483,28 @@ canvas.addEventListener("pointerdown", (e) => {
         g.holdingSpace = true;
     }
 });
-const endTouch = () => { mouseHeld = false; release(); if (touchHolding) {
-    touchHolding = false;
-    g.holdingSpace = false;
-} };
-canvas.addEventListener("pointermove", (e) => { pointerAt = { clientX: e.clientX, clientY: e.clientY }; if (g.arranging)
-    arrangeHover(g, toTile(e)); if (mouseHeld)
-    mouseAt = toTile(e); });
-canvas.addEventListener("pointerleave", () => { pointerAt = null; });
-window.addEventListener("pointerup", () => { mouseHeld = false; release(); });
+const endTouch = () => {
+    mouseHeld = false;
+    release();
+    if (touchHolding) {
+        touchHolding = false;
+        g.holdingSpace = false;
+    }
+};
+canvas.addEventListener("pointermove", (e) => {
+    pointerAt = { clientX: e.clientX, clientY: e.clientY };
+    if (g.arranging)
+        arrangeHover(g, toTile(e));
+    if (mouseHeld)
+        mouseAt = toTile(e);
+});
+canvas.addEventListener("pointerleave", () => {
+    pointerAt = null;
+});
+window.addEventListener("pointerup", () => {
+    mouseHeld = false;
+    release();
+});
 // The wheel zooms (a trackpad's small steps zoom a little; a mouse notch about 15%).
 canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
@@ -483,7 +516,10 @@ canvas.addEventListener("wheel", (e) => {
 // Two fingers pinch to zoom. The first finger's tap already went; the second calls it off.
 const fingers = new Map();
 let pinchFrom = 0;
-const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+const spread = () => {
+    const [a, b] = [...fingers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+};
 canvas.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "touch")
         return;
@@ -506,8 +542,11 @@ canvas.addEventListener("pointermove", (e) => {
         pinchFrom = now;
     }
 });
-const liftFinger = (e) => { fingers.delete(e.pointerId); if (fingers.size < 2)
-    pinchFrom = 0; };
+const liftFinger = (e) => {
+    fingers.delete(e.pointerId);
+    if (fingers.size < 2)
+        pinchFrom = 0;
+};
 canvas.addEventListener("pointerup", liftFinger);
 canvas.addEventListener("pointercancel", liftFinger);
 canvas.addEventListener("pointerup", endTouch);
@@ -517,17 +556,32 @@ canvas.addEventListener("pointerleave", endTouch);
 function bindButton(id, fn) {
     const el = document.getElementById(id);
     if (el)
-        el.addEventListener("click", (e) => { e.preventDefault(); unlockAudio(); fn(); });
+        el.addEventListener("click", (e) => {
+            e.preventDefault();
+            unlockAudio();
+            fn();
+        });
 }
-bindButton("tb-pause", () => { if (g.paused)
-    resume();
-else if (!menuOpen())
-    openPause(); });
-bindButton("tb-slower", () => { g.speedIndex = Math.max(0, g.speedIndex - 1); });
-bindButton("tb-faster", () => { g.speedIndex = Math.min(TUNING.speeds.length - 1, g.speedIndex + 1); });
-bindButton("tb-objectives", () => { g.showObjectives = !g.showObjectives; document.body.classList.add("panel-open"); });
-bindButton("tb-card", () => { if (!menuOpen())
-    offerUnasked(g, target); });
+bindButton("tb-pause", () => {
+    if (g.paused)
+        resume();
+    else if (!menuOpen())
+        openPause();
+});
+bindButton("tb-slower", () => {
+    g.speedIndex = Math.max(0, g.speedIndex - 1);
+});
+bindButton("tb-faster", () => {
+    g.speedIndex = Math.min(TUNING.speeds.length - 1, g.speedIndex + 1);
+});
+bindButton("tb-objectives", () => {
+    g.showObjectives = !g.showObjectives;
+    document.body.classList.add("panel-open");
+});
+bindButton("tb-card", () => {
+    if (!menuOpen())
+        offerUnasked(g, target);
+});
 // The controller: it presses the same keys and clicks as you would (gamepad.ts).
 const HAND = ["card"]; // the cards in hand, as their buttons' ids: just "offer unasked" for now
 let handIndex = 0;
@@ -538,7 +592,10 @@ initPad({
     menuOpen: () => menuOpen() || dealOpen(),
     arranging: () => !!g.arranging,
     paused: () => g.paused,
-    setWalk: (v, run) => { padWalk = v; padRun = run; },
+    setWalk: (v, run) => {
+        padWalk = v;
+        padRun = run;
+    },
     zoomBy: (f) => setZoom(zoom() * f, false),
     insight: (mode) => holdInsight("pad", mode),
     cardStep: (by) => {
@@ -549,10 +606,12 @@ initPad({
         void el?.offsetWidth;
         el?.classList.add("nudge");
     },
-    playCard: () => { if (!menuOpen()) {
-        showHandPick();
-        offerUnasked(g, target);
-    } },
+    playCard: () => {
+        if (!menuOpen()) {
+            showHandPick();
+            offerUnasked(g, target);
+        }
+    },
     keeperOnScreen: () => {
         const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
         const q = P(view, g.keeper.pos.x, g.keeper.pos.y);
@@ -560,16 +619,26 @@ initPad({
     },
     canvas,
 });
-bindButton("card", () => { if (!menuOpen())
-    offerUnasked(g, target); });
-bindButton("tb-setdown", () => { if (!menuOpen())
-    putDownHere(g, target); });
-bindButton("tb-empty", () => { if (!menuOpen())
-    emptyHere(g, target); });
-bindButton("tb-journal", () => { if (!menuOpen())
-    openJournal(g); });
-document.getElementById("status")?.addEventListener("click", () => { if (!menuOpen() && !g.modal)
-    openCalendar(g); });
+bindButton("card", () => {
+    if (!menuOpen())
+        offerUnasked(g, target);
+});
+bindButton("tb-setdown", () => {
+    if (!menuOpen())
+        putDownHere(g, target);
+});
+bindButton("tb-empty", () => {
+    if (!menuOpen())
+        emptyHere(g, target);
+});
+bindButton("tb-journal", () => {
+    if (!menuOpen())
+        openJournal(g);
+});
+document.getElementById("status")?.addEventListener("click", () => {
+    if (!menuOpen() && !g.modal)
+        openCalendar(g);
+});
 bindButton("tb-sound", () => g.say(toggleMute() ? "Sound off." : "Sound on."));
 bindButton("tb-debug", () => toggleDebug());
 bindButton("tb-panel", () => document.body.classList.toggle("panel-open"));
@@ -622,7 +691,10 @@ const touchScreen = window.matchMedia("(pointer: coarse)").matches;
 function choiceHint() {
     if (candidates.length < 2 || touchScreen)
         return "";
-    const others = candidates.filter((c) => targetId(c) !== targetId(target)).slice(0, 3).map(targetName);
+    const others = candidates
+        .filter((c) => targetId(c) !== targetId(target))
+        .slice(0, 3)
+        .map(targetName);
     return ` · Tab: ${others.join(", ")}${candidates.length > 4 ? "…" : ""}`;
 }
 function nearestReachable(pos, range) {
@@ -630,7 +702,9 @@ function nearestReachable(pos, range) {
     for (let y = Math.floor(pos.y - range); y <= Math.ceil(pos.y + range); y++) {
         for (let x = Math.floor(pos.x - range); x <= Math.ceil(pos.x + range); x++) {
             const t = g.world.tile(x, y);
-            if (t?.keeperWalk && dist({ x: x + 0.5, y: y + 0.5 }, pos) <= range && dist({ x: x + 0.5, y: y + 0.5 }, pos) > 0.6)
+            if (t?.keeperWalk &&
+                dist({ x: x + 0.5, y: y + 0.5 }, pos) <= range &&
+                dist({ x: x + 0.5, y: y + 0.5 }, pos) > 0.6)
                 cands.push({ x, y });
         }
     }
@@ -665,7 +739,12 @@ function walkTo(tile, interactWith) {
 // Keeper movement (real time: mood and speed settings never touch the player's hands)
 const R = 0.3;
 function walkable(x, y) {
-    for (const [cx, cy] of [[x - R, y - R], [x + R, y - R], [x - R, y + R], [x + R, y + R]]) {
+    for (const [cx, cy] of [
+        [x - R, y - R],
+        [x + R, y - R],
+        [x - R, y + R],
+        [x + R, y + R],
+    ]) {
         if (!g.world.tile(Math.floor(cx), Math.floor(cy))?.keeperWalk)
             return false;
     }
@@ -879,13 +958,18 @@ let settings = {};
 try {
     settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}");
 }
-catch { /* defaults */ }
+catch {
+    /* defaults */
+}
 settings.iso ??= true;
 if (settings.stoppedLook !== "dim")
     settings.stoppedLook = "glass";
 let uiChoice = settings.ui ?? "auto";
 /** The look behind a menu that stops the clock (veil.ts). */
-const STOPPED_LOOKS = [{ id: "glass", name: "stained glass" }, { id: "dim", name: "dimmed" }];
+const STOPPED_LOOKS = [
+    { id: "glass", name: "stained glass" },
+    { id: "dim", name: "dimmed" },
+];
 const applyStoppedLook = () => {
     document.getElementById("menu").dataset.look = settings.stoppedLook;
     if (settings.stoppedLook === "glass")
@@ -906,7 +990,9 @@ function saveSettings() {
     try {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     }
-    catch { /* fine */ }
+    catch {
+        /* fine */
+    }
 }
 function volume(k) {
     const v = settings[k];
@@ -928,7 +1014,9 @@ function toggleIso() {
 // Zoom (wheel, pinch, [ and ]) and the isometric camera's corner (, and .), each kept per view.
 const ZOOM_STEP = 1.15;
 const ZOOM_MIN = 0.5, ZOOM_MAX = 3;
-function zoom() { return (settings.iso ? settings.zoomIso : settings.zoomFlat) ?? 1; }
+function zoom() {
+    return (settings.iso ? settings.zoomIso : settings.zoomFlat) ?? 1;
+}
 /** `snap`: a step (wheel, keys) lands on "fits the inn" when it passes close; the stick's smooth zoom doesn't. */
 function setZoom(z, snap = true) {
     z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
@@ -947,13 +1035,15 @@ function turnCamera(by) {
         showView("Turning works in the isometric view (V)");
         return;
     }
-    settings.rot = (((settings.rot ?? 0) + by) % 4 + 4) % 4;
+    settings.rot = ((((settings.rot ?? 0) + by) % 4) + 4) % 4;
     saveSettings();
     showView(`Looking from the ${CORNERS[settings.rot]}`);
 }
 /** A note over the map for a moment: the zoom level, or where the camera is. */
 let viewNote = { text: "", until: 0 };
-function showView(text) { viewNote = { text, until: performance.now() + 1400 }; }
+function showView(text) {
+    viewNote = { text, until: performance.now() + 1400 };
+}
 function drawViewNote() {
     const left = viewNote.until - performance.now();
     if (left <= 0)
@@ -986,15 +1076,19 @@ function applyUi() {
     requestAnimationFrame(resize);
 }
 applyUi();
-window.addEventListener("resize", () => { if (uiChoice === "auto")
-    applyUi(); });
+window.addEventListener("resize", () => {
+    if (uiChoice === "auto")
+        applyUi();
+});
 function resume() {
     closeAll();
     g.paused = false;
     g.bus.emit({ type: "Resumed" });
 }
 const PAUSE_TABS = [
-    { id: "game", label: "▶ Game" }, { id: "sound", label: "🔊 Sound" }, { id: "display", label: "🔍 Display" },
+    { id: "game", label: "▶ Game" },
+    { id: "sound", label: "🔊 Sound" },
+    { id: "display", label: "🔍 Display" },
 ];
 let pauseTab = "game";
 /** Which row of the pause screen the keys and controller are on: -1 is none (Enter resumes). */
@@ -1056,7 +1150,15 @@ function openPause(fromTitle = false) {
             title: fromTitle ? "Options" : "Paused",
             subtitle: fromTitle ? "Sound, display, and how to play" : "The clock is stopped. Change a setting, or resume",
             modal: true,
-            tabs: { list: PAUSE_TABS.map((t) => ({ id: t.id, label: t.label })), current: pauseTab, pick: (id) => { pauseTab = id; pauseFocus = -1; redraw(); } },
+            tabs: {
+                list: PAUSE_TABS.map((t) => ({ id: t.id, label: t.label })),
+                current: pauseTab,
+                pick: (id) => {
+                    pauseTab = id;
+                    pauseFocus = -1;
+                    redraw();
+                },
+            },
             cards: panel,
             onPick: (v) => {
                 const [k] = v.split(":");
@@ -1071,10 +1173,18 @@ function openPause(fromTitle = false) {
                     askChoice({
                         title: "Start over?",
                         body: `<p>The inn, the purse, the journal and every regular you've met are forgotten, and a new game begins.</p><p class="muted">This can't be undone.</p>`,
-                        confirm: "Start over", cancel: "Keep playing", danger: true, onConfirm: resetAndReload, onCancel: () => back(),
+                        confirm: "Start over",
+                        cancel: "Keep playing",
+                        danger: true,
+                        onConfirm: resetAndReload,
+                        onCancel: () => back(),
                     });
                 else if (k === "howto")
-                    openMenu({ title: "How to play", body: welcomeBody(), items: [{ label: "Back", button: "secondary", cancel: true, action: () => back() }] });
+                    openMenu({
+                        title: "How to play",
+                        body: welcomeBody(),
+                        items: [{ label: "Back", button: "secondary", cancel: true, action: () => back() }],
+                    });
                 else if (k === "mute") {
                     toggleMute();
                     redraw();
@@ -1153,12 +1263,19 @@ function openPause(fromTitle = false) {
                 return false;
             },
             onMount: (root) => {
-                root.querySelectorAll(".set-list > *").forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
+                root
+                    .querySelectorAll(".set-list > *")
+                    .forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
                 root.querySelectorAll(".set-list > *, .menu-btn").forEach((el) => {
                     const id = el.dataset.pick ?? el.querySelector("[data-set]")?.dataset.set ?? el.textContent ?? "";
-                    el.addEventListener("pointerenter", () => { if (id !== pauseHovered)
-                        hoverTick(); pauseHovered = id; });
-                    el.addEventListener("pointerleave", () => { pauseHovered = ""; });
+                    el.addEventListener("pointerenter", () => {
+                        if (id !== pauseHovered)
+                            hoverTick();
+                        pauseHovered = id;
+                    });
+                    el.addEventListener("pointerleave", () => {
+                        pauseHovered = "";
+                    });
                 });
                 root.querySelectorAll("input[data-set]").forEach((el) => {
                     const key = el.dataset.set;
@@ -1194,7 +1311,15 @@ function openPause(fromTitle = false) {
                     };
                 });
             },
-            confirm: fromTitle ? { label: "Back", run: () => { closeAll(); openTitle(); } } : { label: "Resume", run: () => resume() },
+            confirm: fromTitle
+                ? {
+                    label: "Back",
+                    run: () => {
+                        closeAll();
+                        openTitle();
+                    },
+                }
+                : { label: "Resume", run: () => resume() },
             cancel: false,
         };
     };
@@ -1202,37 +1327,91 @@ function openPause(fromTitle = false) {
 }
 // Every key and control in one place (H, or the pause screen). The side panel keeps just a line.
 const KEYS = [
-    { group: "Getting about", rows: [
-            ["Click / tap the floor", "walk there (double: run)"], ["Right-click", "stop"], ["WASD or arrows", "walk"], ["Shift", "run"],
+    {
+        group: "Getting about",
+        rows: [
+            ["Click / tap the floor", "walk there (double: run)"],
+            ["Right-click", "stop"],
+            ["WASD or arrows", "walk"],
+            ["Shift", "run"],
             ["Hold Alt", "Innsight: read the room (Shift+Alt: with what only a debugger sees)"],
-        ] },
-    { group: "Using things", rows: [
-            ["Click / tap a thing or person", "go and use it"], ["Space", "use what's in reach: serve, pick up, pour, cook"],
-            ["Tab", "pick between things in reach · in menus: switch tabs (PageUp/PageDown: the tabs inside)"], ["Hold Space / hold the mouse", "hurry cooking · clean a mess"], ["Hold F", "hurry what's cooking (Tab picks one part of a stove: the hob, the kettle)"],
-        ] },
-    { group: "Serving", rows: [
-            ["E", "garnish a drink (at the counter)"], ["C", "offer something unasked"],
-            ["R (or Q)", "put down: a dish back where you picked it up, or else a tray on the nearest spot"], ["X", "empty a pot, urn or kettle"],
-        ] },
-    { group: "Arranging the inn", rows: [
-            ["G", "start placing hardware (from anywhere)"], ["Click", "pick up a piece, then click where it goes"], ["Wheel · pointer at the edge", "zoom · pan the view"], ["B", "buy something else"], ["A", "another of what you just placed"],
-            ["Delete", `sell the piece in hand (${SELL_BACK_SHARE_WORDS} its price)`], ["Esc", "put it back · finish"],
-        ] },
-    { group: "Looking", rows: [
-            ["Wheel / pinch / [ ]", "zoom"], ["V", "top-down or isometric"], [", .", "turn the isometric camera"],
-        ] },
-    { group: "Controller (PS5 or similar)", rows: [
-            ["Left stick", "walk (all the way: run)"], ["Hold L2", "Innsight: read the room (R2: with what only a debugger sees)"], ["✕", "use, like Space (hold: hurry, clean)"],
+        ],
+    },
+    {
+        group: "Using things",
+        rows: [
+            ["Click / tap a thing or person", "go and use it"],
+            ["Space", "use what's in reach: serve, pick up, pour, cook"],
+            ["Tab", "pick between things in reach · in menus: switch tabs (PageUp/PageDown: the tabs inside)"],
+            ["Hold Space / hold the mouse", "hurry cooking · clean a mess"],
+            ["Hold F", "hurry what's cooking (Tab picks one part of a stove: the hob, the kettle)"],
+        ],
+    },
+    {
+        group: "Serving",
+        rows: [
+            ["E", "garnish a drink (at the counter)"],
+            ["C", "offer something unasked"],
+            ["R (or Q)", "put down: a dish back where you picked it up, or else a tray on the nearest spot"],
+            ["X", "empty a pot, urn or kettle"],
+        ],
+    },
+    {
+        group: "Arranging the inn",
+        rows: [
+            ["G", "start placing hardware (from anywhere)"],
+            ["Click", "pick up a piece, then click where it goes"],
+            ["Wheel · pointer at the edge", "zoom · pan the view"],
+            ["B", "buy something else"],
+            ["A", "another of what you just placed"],
+            ["Delete", `sell the piece in hand (${SELL_BACK_SHARE_WORDS} its price)`],
+            ["Esc", "put it back · finish"],
+        ],
+    },
+    {
+        group: "Looking",
+        rows: [
+            ["Wheel / pinch / [ ]", "zoom"],
+            ["V", "top-down or isometric"],
+            [", .", "turn the isometric camera"],
+        ],
+    },
+    {
+        group: "Controller (PS5 or similar)",
+        rows: [
+            ["Left stick", "walk (all the way: run)"],
+            ["Hold L2", "Innsight: read the room (R2: with what only a debugger sees)"],
+            ["✕", "use, like Space (hold: hurry, clean)"],
             ["L1 / R1", "pick between things in reach · menu tabs"],
-            ["D-pad ← →, ↑", "choose a card, play it"], ["D-pad ↓ / hold ↓", "put down (a dish back, or a tray) / empty a pot"], ["Right stick", "zoom ↑↓ · turn the camera ←→"],
-            ["In menus", "D-pad over the cards · ✕ pick · □ confirm (Cook, Send order…) · △ the other button · ○ cancel, back or close · L3 take one off"],
+            ["D-pad ← →, ↑", "choose a card, play it"],
+            ["D-pad ↓ / hold ↓", "put down (a dish back, or a tray) / empty a pot"],
+            ["Right stick", "zoom ↑↓ · turn the camera ←→"],
+            [
+                "In menus",
+                "D-pad over the cards · ✕ pick · □ confirm (Cook, Send order…) · △ the other button · ○ cancel, back or close · L3 take one off",
+            ],
             ["L1 / R1 · L2 / R2", "in menus: tabs · the tabs inside them (the meals)"],
-            ["R3 · Options · touchpad or Create", "isometric · pause · this list"], ["L3", "start placing hardware"], ["Arranging", "left stick moves the cursor (to the edge: pans) · right stick zooms · ✕ click · □ buy · △ what's waiting · L2 sell it"],
-        ] },
-    { group: "The day", rows: [
-            ["J", "journal"], ["K", "calendar"], ["O", "today's list in the log"], ["− / =", "slower / faster"],
-            ["M", "sound on or off"], ["P / Esc", "pause and settings"], ["H", "this list"], ["` / F2", "debug"],
-        ] },
+            ["R3 · Options · touchpad or Create", "isometric · pause · this list"],
+            ["L3", "start placing hardware"],
+            [
+                "Arranging",
+                "left stick moves the cursor (to the edge: pans) · right stick zooms · ✕ click · □ buy · △ what's waiting · L2 sell it",
+            ],
+        ],
+    },
+    {
+        group: "The day",
+        rows: [
+            ["J", "journal"],
+            ["K", "calendar"],
+            ["O", "today's list in the log"],
+            ["− / =", "slower / faster"],
+            ["M", "sound on or off"],
+            ["P / Esc", "pause and settings"],
+            ["H", "this list"],
+            ["` / F2", "debug"],
+        ],
+    },
 ];
 function openKeys(fromPause = false) {
     const html = `<div class="keys">${KEYS.map((k) => `<div class="keys-group"><h4>${padText(k.group)}</h4>${k.rows.map(([key, what]) => `<div class="keys-row"><b>${padText(key)}</b><span>${padText(what)}</span></div>`).join("")}</div>`).join("")}</div>`;
@@ -1248,27 +1427,75 @@ function openKeys(fromPause = false) {
 const touch = window.matchMedia("(pointer: coarse)").matches;
 function basicsCards() {
     return [
-        { pick: "order", icon: "🧾", name: "Guests Order", fact: "Food at tables, drinks at the counter",
-            body: `<div class="desc">Cook it in the kitchen, pour it at the taps, carry it over on your two trays.</div>` },
-        { pick: "tastes", icon: "🎭", name: "Hidden Tastes", fact: "What goes in decides how it lands",
-            body: `<div class="desc">Watch how people react. Your journal remembers; hold ${padActive() ? "L2" : "Alt"} to read the room.</div>` },
-        { pick: "coin", icon: "🪙", name: "Coin", fact: "They pay for what they order",
-            body: `<div class="desc">A delighted guest tips. Spend it at the desk on supplies and equipment.</div>` },
-        { pick: "rush", icon: "🌿", name: "No Rush", fact: "Nothing burns, nothing is ruined",
-            body: `<div class="desc">The Today list on the left shows where to start.</div>` },
+        {
+            pick: "order",
+            icon: "🧾",
+            name: "Guests Order",
+            fact: "Food at tables, drinks at the counter",
+            body: `<div class="desc">Cook it in the kitchen, pour it at the taps, carry it over on your two trays.</div>`,
+        },
+        {
+            pick: "tastes",
+            icon: "🎭",
+            name: "Hidden Tastes",
+            fact: "What goes in decides how it lands",
+            body: `<div class="desc">Watch how people react. Your journal remembers; hold ${padActive() ? "L2" : "Alt"} to read the room.</div>`,
+        },
+        {
+            pick: "coin",
+            icon: "🪙",
+            name: "Coin",
+            fact: "They pay for what they order",
+            body: `<div class="desc">A delighted guest tips. Spend it at the desk on supplies and equipment.</div>`,
+        },
+        {
+            pick: "rush",
+            icon: "🌿",
+            name: "No Rush",
+            fact: "Nothing burns, nothing is ruined",
+            body: `<div class="desc">The Today list on the left shows where to start.</div>`,
+        },
     ];
 }
 function dayOutline() {
     const day = [
-        ["🌅", "6:00", "wake up"], ["📜", "", "choose the menu"], ["🍲", "", "start the pots"], ["🚪", "", "open the door"],
-        ["🍺", "", "serve"], ["🔔", "", "last call"], ["🌙", "2:00", "turn in"],
-    ].map(([icon, time, what]) => `<li><span class="wd-ic">${icon}</span><b>${time}</b><span>${what}</span></li>`).join("");
+        ["🌅", "6:00", "wake up"],
+        ["📜", "", "choose the menu"],
+        ["🍲", "", "start the pots"],
+        ["🚪", "", "open the door"],
+        ["🍺", "", "serve"],
+        ["🔔", "", "last call"],
+        ["🌙", "2:00", "turn in"],
+    ]
+        .map(([icon, time, what]) => `<li><span class="wd-ic">${icon}</span><b>${time}</b><span>${what}</span></li>`)
+        .join("");
     return `<ol class="wl-day">${day}</ol>`;
 }
 function keysLine() {
-    const keys = touch ? [["Tap", "walk · use"], ["Double tap", "run"], ["Hold", "hurry · clean"]]
-        : padActive() ? [["Left stick", "walk"], ["✕", "use"], ["□", "hurry"], ["L1 R1", "pick"], ["L2", "read the room"], ["Options", "pause"]]
-            : [["WASD", "walk"], ["Space", "use"], ["F", "hurry"], ["Tab", "pick"], ["Alt", "read the room"], ["P", "pause"], ["H", "all keys"]];
+    const keys = touch
+        ? [
+            ["Tap", "walk · use"],
+            ["Double tap", "run"],
+            ["Hold", "hurry · clean"],
+        ]
+        : padActive()
+            ? [
+                ["Left stick", "walk"],
+                ["✕", "use"],
+                ["□", "hurry"],
+                ["L1 R1", "pick"],
+                ["L2", "read the room"],
+                ["Options", "pause"],
+            ]
+            : [
+                ["WASD", "walk"],
+                ["Space", "use"],
+                ["F", "hurry"],
+                ["Tab", "pick"],
+                ["Alt", "read the room"],
+                ["P", "pause"],
+                ["H", "all keys"],
+            ];
     return `<div class="wl-keys">${keys.map(([k, what]) => `<span><kbd>${padGlyphs(k)}</kbd>${what}</span>`).join("")}</div>`;
 }
 /** How to play, from the pause menu: a day in outline, the basics, the keys. */
@@ -1290,12 +1517,17 @@ function resetAndReload() {
     try {
         sessionStorage.setItem(RESET_FLAG, "1");
     }
-    catch { /* storage off */ }
+    catch {
+        /* storage off */
+    }
     location.reload();
 }
 /** Play has begun: the outside (weather, street) is heard from here on, not over the title and the setup. */
 let inTavern = false;
-function enterTavern() { inTavern = true; document.body.classList.remove("starting"); }
+function enterTavern() {
+    inTavern = true;
+    document.body.classList.remove("starting");
+}
 setCardSound((sound) => g.bus.emit({ type: "MenuSound", sound }));
 /** The basics, as cards to keep: once the setup's done (here you go), or when the tutorial ends (well done). */
 function openBasics(afterTutorial) {
@@ -1307,15 +1539,23 @@ function openBasics(afterTutorial) {
             ? "You've served your first guest, and the rest is yours to find out. Here's the short version, to keep; it's under How to play in the pause menu too."
             : "Here's how a day goes, in short. It's under How to play in the pause menu whenever you want it.",
         above: dayOutline(),
-        cards: [...basicsCards(), {
-                pick: "go", icon: afterTutorial ? "🍀" : "🔑", name: afterTutorial ? "Carry on" : "Start the day", fact: afterTutorial ? "Back to your inn" : "The doors are yours to open",
+        cards: [
+            ...basicsCards(),
+            {
+                pick: "go",
+                icon: afterTutorial ? "🍀" : "🔑",
+                name: afterTutorial ? "Carry on" : "Start the day",
+                fact: afterTutorial ? "Back to your inn" : "The doors are yours to open",
                 body: `<div class="desc">${afterTutorial ? "Try new dishes, mind the weather, and keep striving for a Delight." : "Set the bill of fare at the desk, start a pot, and open the front door."}</div>`,
-            }],
+            },
+        ],
         focus: 4,
         playable: ["go"],
         hint: afterTutorial ? "Play Carry on when you're ready" : "Play Start the day when you're ready",
         below: keysLine(),
-        onPlay: () => { g.modal = false; },
+        onPlay: () => {
+            g.modal = false;
+        },
     });
 }
 /** What the game is about, before choosing the inn's details. */
@@ -1328,12 +1568,28 @@ function openAbout(dealAfterMs = 0) {
         subtitle: "A cosy game about keeping an inn, soup to nuts: cook, pour and serve—getting to know whoever comes through your doors.",
         above: `<ul class="ab-pillars">${[
             ["🍲", "Cook and serve", "Stew on the hob, tea in the kettle, ale at the tap. Carry it out on your two trays."],
-            ["🎭", "Learn your guests", "Everyone has their own tastes, and nobody tells you outright. Watch, remember, delight them."],
-            ["⛅", "Weather the year", "Rain, snow and summer heat change who comes in, what they want, and how warm to keep the room."],
+            [
+                "🎭",
+                "Learn your guests",
+                "Everyone has their own tastes, and nobody tells you outright. Watch, remember, delight them.",
+            ],
+            [
+                "⛅",
+                "Weather the year",
+                "Rain, snow and summer heat change who comes in, what they want, and how warm to keep the room.",
+            ],
             ["🪙", "Grow the place", "Spend what you earn on supplies, better hardware, and a snugger old inn."],
-        ].map(([icon, name, line]) => `<li><span class="ab-ic">${icon}</span><b>${name}</b><span>${line}</span></li>`).join("")}</ul>`,
+        ]
+            .map(([icon, name, line]) => `<li><span class="ab-ic">${icon}</span><b>${name}</b><span>${line}</span></li>`)
+            .join("")}</ul>`,
         cards: [
-            { pick: "deal", icon: "🗺️", name: "Set up your inn", fact: "Where, which, when", body: `<div class="desc">You'll be dealt a few cards: where your inn stands, its size, the season you open in, and a guided first day if you like.</div>` },
+            {
+                pick: "deal",
+                icon: "🗺️",
+                name: "Set up your inn",
+                fact: "Where, which, when",
+                body: `<div class="desc">You'll be dealt a few cards: where your inn stands, its size, the season you open in, and a guided first day if you like.</div>`,
+            },
         ],
         hint: "Play the card to set up your inn",
         onBack: openTitle,
@@ -1354,7 +1610,10 @@ function settle(d) {
     beginDay(g); // the morning again, at the chosen place and season
     save(g);
     g.modal = true;
-    openNewspaper(g, { guided: d.guided, foldTo: "start the day", onDone: () => {
+    openNewspaper(g, {
+        guided: d.guided,
+        foldTo: "start the day",
+        onDone: () => {
             g.modal = false;
             if (d.guided) {
                 startWalkthrough(g);
@@ -1362,7 +1621,8 @@ function settle(d) {
             }
             else
                 openBasics(false);
-        } });
+        },
+    });
 }
 /** Back to the inn as it was saved, with the tutorial picked up if it was under way. */
 function carryOn() {
@@ -1375,7 +1635,17 @@ function carryOn() {
     askChoice({
         title: "Carry on with the tutorial?",
         body: `<p>You were on step ${step + 1} of ${STEPS.length}. Pick it up where you left off, or carry on without it.</p>`,
-        confirm: "Yes, carry on", cancel: "No, skip it", onConfirm: () => { startWalkthrough(g, step); save(g); closeAll(); }, onCancel: () => { save(g); closeAll(); },
+        confirm: "Yes, carry on",
+        cancel: "No, skip it",
+        onConfirm: () => {
+            startWalkthrough(g, step);
+            save(g);
+            closeAll();
+        },
+        onCancel: () => {
+            save(g);
+            closeAll();
+        },
     });
 }
 /** A new game: with an inn saved, after asking (the page starts afresh, on setting up the new inn). */
@@ -1388,9 +1658,14 @@ function newGame() {
     askChoice({
         title: "Start a new game?",
         body: `<p>Your inn at the ${g.loc.name.toLowerCase()}, its purse, the journal and every regular you've met are forgotten.</p><p class="muted">This can't be undone.</p>`,
-        confirm: "Start a new game", cancel: "Keep my inn", danger: true,
+        confirm: "Start a new game",
+        cancel: "Keep my inn",
+        danger: true,
         onConfirm: resetAndReload,
-        onCancel: () => { closeAll(); openTitle(); },
+        onCancel: () => {
+            closeAll();
+            openTitle();
+        },
     });
 }
 /** The title screen: carry on with the saved inn, start a new game, or the options. */
@@ -1403,7 +1678,13 @@ function openTitle() {
         subtitle: saved ? `Your inn at the ${g.loc.name.toLowerCase()} is waiting.` : "A cosy inn-keeping game.",
         buttons: [
             ...(saved ? [{ pick: "continue", label: "Continue", note: `Day ${g.day} · ${shortDate(g.date)}` }] : []),
-            { pick: "new", label: "New game", note: saved ? "Start afresh; your saved inn is forgotten" : "Open your own inn", sound: saved ? undefined : "newGame", hover: "hoverSpecial" },
+            {
+                pick: "new",
+                label: "New game",
+                note: saved ? "Start afresh; your saved inn is forgotten" : "Open your own inn",
+                sound: saved ? undefined : "newGame",
+                hover: "hoverSpecial",
+            },
             { pick: "options", label: "Options", note: "Sound, display and keys" },
         ],
         onPick: (pick) => {
@@ -1424,7 +1705,9 @@ try {
     justReset = sessionStorage.getItem(RESET_FLAG) === "1";
     sessionStorage.removeItem(RESET_FLAG);
 }
-catch { /* storage off */ }
+catch {
+    /* storage off */
+}
 if (justReset)
     openAbout();
 else
@@ -1451,7 +1734,9 @@ function frame(now) {
     // Cleaning is a hold (Space, mouse or finger) on something dirty; a quick tap does the other thing.
     // A wipe under way keeps going on the same thing, even if a guest there starts wanting something.
     const wiping = g.cleaning && holding() ? findTargets(g).find((t) => targetId(t) === g.cleaning.targetId) : undefined;
-    const cleaningWhat = !holding() ? null : wiping ?? (mouseHeld ? messAt(mouseAt) : null) ?? (g.holdingSpace ? target : null);
+    const cleaningWhat = !holding()
+        ? null
+        : (wiping ?? (mouseHeld ? messAt(mouseAt) : null) ?? (g.holdingSpace ? target : null));
     if (cleaningWhat && !g.paused && !g.modal && !menuOpen() && cleanable(g, cleaningWhat))
         cleanStep(g, cleaningWhat, realDt);
     else if (g.cleaning && (!cleaningWhat || targetId(cleaningWhat) !== g.cleaning.targetId))
@@ -1486,10 +1771,14 @@ function frame(now) {
     soundscape(g, realDt, inTavern);
     const lens = updateInsight(realDt);
     edgePan(realDt);
-    view = settings.iso ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0, pan) : computeView(canvas, g, 22, statusClearance(), zoom() * lens, pan);
+    view = settings.iso
+        ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0, pan)
+        : computeView(canvas, g, 22, statusClearance(), zoom() * lens, pan);
     if (pan.x || pan.y) {
         // Only as far as the map goes: what the edge stopped doesn't build up.
-        const still = settings.iso ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0) : computeView(canvas, g, 22, statusClearance(), zoom() * lens);
+        const still = settings.iso
+            ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0)
+            : computeView(canvas, g, 22, statusClearance(), zoom() * lens);
         pan.x = still.ox - view.ox;
         pan.y = still.oy - view.oy;
     }

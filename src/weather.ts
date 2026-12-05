@@ -5,7 +5,16 @@
 // flow, sound, light. Tuning is WEATHER in data.ts.
 
 import { chance, organic, weightedPick } from "./core.js";
-import { LOCATIONS, TUNING, WEATHER, type CalendarSeasonId, type Location, type RainBandId, type SkyId, type Tracks } from "./data.js";
+import {
+  LOCATIONS,
+  TUNING,
+  WEATHER,
+  type CalendarSeasonId,
+  type Location,
+  type RainBandId,
+  type SkyId,
+  type Tracks,
+} from "./data.js";
 import type { Game } from "./game.js";
 
 export interface WeatherState {
@@ -28,7 +37,13 @@ export interface WeatherState {
 }
 
 /** What a patron walked in from. Soaking (inn#21) reads this; `tracks` is what their boots leave at the door. */
-export interface CameIn { sky: SkyId; band: RainBandId | null; rain: number; tracks?: Tracks; snow?: "falling" | "after" }
+export interface CameIn {
+  sky: SkyId;
+  band: RainBandId | null;
+  rain: number;
+  tracks?: Tracks;
+  snow?: "falling" | "after";
+}
 
 const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const BANDS = WEATHER.bands;
@@ -48,8 +63,12 @@ type Odds = (typeof WEATHER.seasons)[CalendarSeasonId];
 export function oddsFor(season: CalendarSeasonId, loc: Location = LOCATIONS[0]): Odds {
   const S = WEATHER.seasons[season];
   const { rain, storm } = loc.climate[season];
-  const to = Object.fromEntries(Object.entries(S.to).map(([from, opts]) =>
-    [from, Object.fromEntries(Object.entries(opts).map(([k, v]) => [k, k === "rain" ? (v ?? 0) * rain : v]))])) as Odds["to"];
+  const to = Object.fromEntries(
+    Object.entries(S.to).map(([from, opts]) => [
+      from,
+      Object.fromEntries(Object.entries(opts).map(([k, v]) => [k, k === "rain" ? (v ?? 0) * rain : v])),
+    ]),
+  ) as Odds["to"];
   return {
     ...S,
     start: { ...S.start, rain: S.start.rain * rain },
@@ -65,7 +84,8 @@ const stepIndex = (id: string) => T.steps.findIndex((s) => s.id === id);
 /** How far into the warm part of the day an hour is: 0 just before dawn, 1 mid-afternoon. */
 function warmthOfHour(hour: number): number {
   const rise = T.warmestHour - T.coldestHour;
-  if (hour >= T.coldestHour && hour <= T.warmestHour) return (1 - Math.cos(Math.PI * (hour - T.coldestHour) / rise)) / 2;
+  if (hour >= T.coldestHour && hour <= T.warmestHour)
+    return (1 - Math.cos((Math.PI * (hour - T.coldestHour)) / rise)) / 2;
   const since = (hour - T.warmestHour + 24) % 24;
   return (1 + Math.cos(Math.PI * Math.pow(since / (24 - rise), T.eveningFall))) / 2;
 }
@@ -75,7 +95,8 @@ function temperatureFor(w: WeatherState, season: CalendarSeasonId, loc: Location
   const [coldest, warmest] = loc.climate[season].temperature.map(stepIndex);
   const f = warmthOfHour(hour);
   const sky = T.sky[w.sky];
-  const t = coldest + (warmest - coldest) * f + sky.day * f + sky.night * (1 - f) + T.rainPerIntensity * w.rain + w.spell;
+  const t =
+    coldest + (warmest - coldest) * f + sky.day * f + sky.night * (1 - f) + T.rainPerIntensity * w.rain + w.spell;
   return clamp(t, 0, T.steps.length - 1);
 }
 
@@ -91,7 +112,10 @@ const newSpell = () => (Math.random() + Math.random() - 1) * T.spell.size;
 /** Temperature and ground for a save from before they existed, or a new one: set straight to where they'd be. */
 export function settleWeather(w: WeatherState, season: CalendarSeasonId, loc: Location, minute: number): void {
   w.afterSnow ??= 0;
-  if (typeof w.temp === "number") { w.snow ??= w.temp < SN.below; return; }
+  if (typeof w.temp === "number") {
+    w.snow ??= w.temp < SN.below;
+    return;
+  }
   w.spell = w.spellTarget = newSpell();
   w.spellIn = organic(T.spell.everyHours);
   w.temp = temperatureFor(w, season, loc, clockHour(minute));
@@ -103,7 +127,10 @@ export function settleWeather(w: WeatherState, season: CalendarSeasonId, loc: Lo
 /** Every tick: the temperature eases toward where it should be, spells come and go, the ground wets and dries. */
 function updateTemperature(g: Game, w: WeatherState, hours: number): void {
   w.spellIn -= hours;
-  if (w.spellIn <= 0) { w.spellTarget = newSpell(); w.spellIn = organic(T.spell.everyHours); }
+  if (w.spellIn <= 0) {
+    w.spellTarget = newSpell();
+    w.spellIn = organic(T.spell.everyHours);
+  }
   const s = T.spell.easePerHour * hours;
   w.spell += clamp(w.spellTarget - w.spell, -s, s);
   const target = temperatureFor(w, g.date.season, g.loc, clockHour(g.minute));
@@ -156,7 +183,11 @@ export function newWeather(season: CalendarSeasonId, loc: Location = LOCATIONS[0
   const skies = Object.keys(S.start) as SkyId[];
   const sky = weightedPick(skies, (k) => S.start[k]) ?? "cloudy";
   const w = { sky, hours: 0, rain: 0, target: 0, band: null, ending: false, wanderIn: 0 } as unknown as WeatherState;
-  if (sky === "rain") { startRain(w, S, false); w.rain = w.target; w.band = bandFor(w.rain, null); } // already set in
+  if (sky === "rain") {
+    startRain(w, S, false);
+    w.rain = w.target;
+    w.band = bandFor(w.rain, null);
+  } // already set in
   settleWeather(w, season, loc, 0);
   return w;
 }
@@ -173,11 +204,26 @@ function moveSky(g: Game, to: SkyId, abrupt: boolean): void {
   const fromBand = w.band;
   w.sky = to;
   w.hours = 0;
-  if (to === "rain") { startRain(w, oddsFor(g.date.season, g.loc), abrupt); w.afterSnow = 0; }
-  else { w.rain = 0; w.target = 0; w.band = null; w.ending = false; }
+  if (to === "rain") {
+    startRain(w, oddsFor(g.date.season, g.loc), abrupt);
+    w.afterSnow = 0;
+  } else {
+    w.rain = 0;
+    w.target = 0;
+    w.band = null;
+    w.ending = false;
+  }
   if (from === "rain" && w.snow) w.afterSnow = organic(SN.aftermathHours);
   if (quiet) return;
-  const snowLine = !w.snow ? undefined : to === "rain" ? (abrupt ? SN.lines.sudden : SN.lines.starts) : from === "rain" ? SN.lines.stops : undefined;
+  const snowLine = !w.snow
+    ? undefined
+    : to === "rain"
+      ? abrupt
+        ? SN.lines.sudden
+        : SN.lines.starts
+      : from === "rain"
+        ? SN.lines.stops
+        : undefined;
   tell(g, snowLine ?? WEATHER.lines.sky[`${from}>${to}`]);
   g.bus.emit({ type: "WeatherChanged", from, to, abrupt });
   if (fromBand !== w.band) g.bus.emit({ type: "RainBandChanged", from: fromBand, to: w.band, abrupt });
@@ -185,7 +231,8 @@ function moveSky(g: Game, to: SkyId, abrupt: boolean): void {
 
 export function updateWeather(g: Game, simDt: number): void {
   const w = g.weather;
-  if (!quiet) { // the day's weather, for the calendar (not the quiet runs: overnight, forecasts)
+  if (!quiet) {
+    // the day's weather, for the calendar (not the quiet runs: overnight, forecasts)
     const s = (g.stats.weather ??= { rainMinutes: 0, storm: false, sky: {} });
     s.sky[w.sky] = (s.sky[w.sky] ?? 0) + simDt;
     if (w.sky === "rain" && w.snow) s.snowMinutes = (s.snowMinutes ?? 0) + simDt;
@@ -201,7 +248,10 @@ export function updateWeather(g: Game, simDt: number): void {
     let broke = false;
     if (!w.ending) {
       w.wanderIn -= simDt;
-      if (w.wanderIn <= 0) { w.target = clamp(organic(S.rain), 0.15, 0.95); w.wanderIn = organic(WEATHER.rainWanderEvery); }
+      if (w.wanderIn <= 0) {
+        w.target = clamp(organic(S.rain), 0.15, 0.95);
+        w.wanderIn = organic(WEATHER.rainWanderEvery);
+      }
       // A storm breaks: abrupt, straight up into the storm band (or near it).
       if (w.band !== "storm" && chance(S.storm * hours)) {
         broke = true;
@@ -219,7 +269,9 @@ export function updateWeather(g: Game, simDt: number): void {
       const from = w.band;
       const up = BANDS.findIndex((b) => b.id === band) > BANDS.findIndex((b) => b.id === from);
       w.band = band;
-      const L = w.snow ? { stormBreaks: SN.lines.heavier.storm, heavier: SN.lines.heavier, easing: SN.lines.easing } : WEATHER.lines;
+      const L = w.snow
+        ? { stormBreaks: SN.lines.heavier.storm, heavier: SN.lines.heavier, easing: SN.lines.easing }
+        : WEATHER.lines;
       tell(g, broke ? L.stormBreaks : up ? L.heavier[band] : L.easing[band]);
       if (!quiet) g.bus.emit({ type: "RainBandChanged", from, to: band, abrupt: broke });
     }
@@ -237,7 +289,11 @@ export function updateWeather(g: Game, simDt: number): void {
   // Past its minimum time, a sky may move on.
   if (w.ending || w.hours < WEATHER.skies[w.sky].minHours) return;
   if (!chance((1 - S.stay[w.sky]) * hours)) return;
-  if (w.sky === "rain") { w.ending = true; w.target = 0; return; } // rain eases off before it stops
+  if (w.sky === "rain") {
+    w.ending = true;
+    w.target = 0;
+    return;
+  } // rain eases off before it stops
   const options = S.to[w.sky];
   const to = weightedPick(Object.keys(options) as SkyId[], (k) => options[k] ?? 0);
   if (to) moveSky(g, to, w.sky === "cloudy" && to === "rain"); // a sudden shower
@@ -249,7 +305,11 @@ export function foresee(g: Game, minutes: number, look: (minute: number, w: Weat
   const savedMinute = g.minute;
   quiet = true;
   try {
-    for (let m = 0; m < minutes; m += 10) { g.minute = savedMinute + m; updateWeather(g, 10); look(m, g.weather); }
+    for (let m = 0; m < minutes; m += 10) {
+      g.minute = savedMinute + m;
+      updateWeather(g, 10);
+      look(m, g.weather);
+    }
   } finally {
     quiet = false;
     g.weather = saved;
@@ -261,8 +321,15 @@ export function foresee(g: Game, minutes: number, look: (minute: number, w: Weat
 export function passNight(g: Game, minutes: number): void {
   const savedMinute = g.minute;
   quiet = true;
-  try { for (let m = 0; m < minutes; m += 10) { g.minute = savedMinute + m; updateWeather(g, 10); } }
-  finally { quiet = false; g.minute = savedMinute; }
+  try {
+    for (let m = 0; m < minutes; m += 10) {
+      g.minute = savedMinute + m;
+      updateWeather(g, 10);
+    }
+  } finally {
+    quiet = false;
+    g.minute = savedMinute;
+  }
 }
 
 /** What's falling, as a band to show: rain's, or snow's when it's snow. */
@@ -298,7 +365,9 @@ export function weatherLabel(g: Game): string {
 
 /** Where the outdoor temperature sits from freezing (0) to hot (1), each step a sixth of the way. */
 export function temperatureLevel(g: Game): number {
-  const w = g.weather, lo = w.tempStep - 0.5, hi = w.tempStep + 0.5;
+  const w = g.weather,
+    lo = w.tempStep - 0.5,
+    hi = w.tempStep + 0.5;
   return (Math.max(lo, Math.min(hi, w.temp)) + 0.5) / T.steps.length;
 }
 
@@ -306,7 +375,8 @@ export function temperatureLevel(g: Game): number {
 export function morningLine(g: Game): string {
   const w = g.weather;
   const temp = `It's ${temperatureName(g).toLowerCase()} out.`;
-  if (w.band && w.snow) return `${{ "light-rain": "A few flakes are drifting down.", rain: "It's snowing.", storm: "A blizzard's blowing outside." }[w.band]} ${temp}`;
+  if (w.band && w.snow)
+    return `${{ "light-rain": "A few flakes are drifting down.", rain: "It's snowing.", storm: "A blizzard's blowing outside." }[w.band]} ${temp}`;
   if (w.afterSnow > 0) return `Snow fell in the night; it's stopped now. ${temp}`;
   if (w.band === "storm") return `A storm's raging outside. ${temp}`;
   if (w.band) return `${w.band === "light-rain" ? "A light rain is falling." : "It's raining."} ${temp}`;
@@ -316,9 +386,19 @@ export function morningLine(g: Game): string {
 /** Debug: set the weather straight away. `rain` picks a band's middle when forcing rain; `snow` makes it freezing first. */
 export function forceWeather(g: Game, sky: SkyId, band?: RainBandId, snow = false): void {
   const w = g.weather;
-  if (snow) { w.temp = Math.min(w.temp, 0.4); w.tempStep = 0; w.snow = true; }
-  else if (sky === "rain" && w.snow) { w.temp = Math.max(w.temp, 2.5); w.tempStep = 3; w.snow = false; }
-  if (sky !== "rain") { moveSky(g, sky, true); return; }
+  if (snow) {
+    w.temp = Math.min(w.temp, 0.4);
+    w.tempStep = 0;
+    w.snow = true;
+  } else if (sky === "rain" && w.snow) {
+    w.temp = Math.max(w.temp, 2.5);
+    w.tempStep = 3;
+    w.snow = false;
+  }
+  if (sky !== "rain") {
+    moveSky(g, sky, true);
+    return;
+  }
   if (w.sky !== "rain") moveSky(g, "rain", true);
   const mid = { "light-rain": 0.2, rain: 0.52, storm: 0.85 }[band ?? "rain"];
   const from = w.band;

@@ -7,35 +7,59 @@ import { meters, yearBar } from "./location.js";
 import { padActive, padGlyphs } from "../gamepad.js";
 const SEASONS = [
     { id: "spring", name: "Spring", icon: "🌱", text: "Lambs and blossom. Mild days and cold nights, and showers." },
-    { id: "summer", name: "Summer", icon: "☀️", text: "Long light evenings and thirsty guests. Mind the fire on a hot day." },
+    {
+        id: "summer",
+        name: "Summer",
+        icon: "☀️",
+        text: "Long light evenings and thirsty guests. Mind the fire on a hot day.",
+    },
     { id: "autumn", name: "Autumn", icon: "🍂", text: "Harvest, wind and leaves. The nights draw in." },
-    { id: "winter", name: "Winter", icon: "❄️", text: "Short days and long nights. Guests come in from the cold: keep them warm." },
+    {
+        id: "winter",
+        name: "Winter",
+        icon: "❄️",
+        text: "Short days and long nights. Guests come in from the cold: keep them warm.",
+    },
 ];
 const tempName = (id) => WEATHER.temperature.steps.find((s) => s.id === id)?.name.toLowerCase() ?? id;
 const desc = (text) => `<div class="desc">${text}</div>`;
 const STEPS = [
     {
-        key: "location", slot: "Where", title: "Where is your inn located?",
+        key: "location",
+        slot: "Where",
+        title: "Where is your inn located?",
         subtitle: "This choice affects the kind and number of patrons visiting your tavern, the weather, available supplies and delivery times.",
         choices: () => LOCATIONS.map((l) => ({
-            id: l.id, slot: { icon: l.icon, name: l.name, fact: l.traits.join(" · ") },
-            spec: { pick: l.id, icon: l.icon, name: l.name, body: yearBar(l.days) + meters(l.traffic, l.shelter), tags: l.traits },
+            id: l.id,
+            slot: { icon: l.icon, name: l.name, fact: l.traits.join(" · ") },
+            spec: {
+                pick: l.id,
+                icon: l.icon,
+                name: l.name,
+                body: yearBar(l.days) + meters(l.traffic, l.shelter),
+                tags: l.traits,
+            },
             back: `<p>${l.blurb}</p>${l.back ? `<p>${l.back}</p>` : ""}`,
         })),
         start: () => 0,
     },
     {
-        key: "inn", slot: "Inn", title: "Which inn is yours?",
+        key: "inn",
+        slot: "Inn",
+        title: "Which inn is yours?",
         subtitle: "Its size sets how many tables you'll serve, what the kitchen starts with, and how hard the first days are. The small one is the gentlest start.",
         choices: () => INNS.map((inn) => ({
-            id: inn.id, slot: { icon: inn.icon, name: inn.name, fact: inn.traits.join(" · ") },
+            id: inn.id,
+            slot: { icon: inn.icon, name: inn.name, fact: inn.traits.join(" · ") },
             spec: { pick: inn.id, icon: inn.icon, name: inn.name, body: desc(inn.blurb), tags: inn.traits },
             back: `<p>${inn.back}</p>`,
         })),
         start: () => Math.max(0, INNS.findIndex((i) => i.id === "small")),
     },
     {
-        key: "season", slot: "Season", title: "Which season do you open in?",
+        key: "season",
+        slot: "Season",
+        title: "Which season do you open in?",
         subtitle: "It sets the weather of your first days, what your guests crave, the available supplies, and how long until the year turns.",
         choices: (d) => {
             const loc = LOCATIONS.find((l) => l.id === d.location) ?? LOCATIONS[0];
@@ -45,20 +69,49 @@ const STEPS = [
                 const temps = lo === hi ? lo : `${lo} to ${hi}`;
                 const wet = c.rain >= 1.2 ? "☔ wet" : c.rain <= 0.8 ? "🌤 dry" : "🌦 some rain";
                 return {
-                    id: String(i), slot: { icon: s.icon, name: s.name, fact: temps },
-                    spec: { pick: String(i), icon: s.icon, name: s.name, fact: `${loc.days[i]} days at the ${loc.name.toLowerCase()}`, status: `🌡 ${temps} · ${wet}`,
-                        body: desc(s.text) + `<div class="flav">Guests fancy: ${SEASONAL_TASTES.inSeason[s.id].join(", ")}</div>` },
+                    id: String(i),
+                    slot: { icon: s.icon, name: s.name, fact: temps },
+                    spec: {
+                        pick: String(i),
+                        icon: s.icon,
+                        name: s.name,
+                        fact: `${loc.days[i]} days at the ${loc.name.toLowerCase()}`,
+                        status: `🌡 ${temps} · ${wet}`,
+                        body: desc(s.text) + `<div class="flav">Guests fancy: ${SEASONAL_TASTES.inSeason[s.id].join(", ")}</div>`,
+                    },
                 };
             });
         },
         start: () => 0,
     },
     {
-        key: "guided", slot: "Tutorial", title: "Would you like a guided first day?",
+        key: "guided",
+        slot: "Tutorial",
+        title: "Would you like a guided first day?",
         subtitle: "Nine small steps through your first morning: the bill of fare, a pot of stew, your first guest served and a first buy. Each one puts a little coin in the purse.",
         choices: () => [
-            { id: "yes", slot: { icon: "🧭", name: "Guided", fact: "a guided first day" }, spec: { pick: "yes", icon: "🧭", name: "Show me", fact: "A guided first day", body: desc("One step at a time, with the next thing to do always on screen. You can stop it whenever you like.") } },
-            { id: "no", slot: { icon: "🗝️", name: "On my own", fact: "no tutorial" }, spec: { pick: "no", icon: "🗝️", name: "Find my own way", fact: "No tutorial", body: desc("The Today list shows what's next, and the desk has the rest. For keepers who've done this before.") } },
+            {
+                id: "yes",
+                slot: { icon: "🧭", name: "Guided", fact: "a guided first day" },
+                spec: {
+                    pick: "yes",
+                    icon: "🧭",
+                    name: "Show me",
+                    fact: "A guided first day",
+                    body: desc("One step at a time, with the next thing to do always on screen. You can stop it whenever you like."),
+                },
+            },
+            {
+                id: "no",
+                slot: { icon: "🗝️", name: "On my own", fact: "no tutorial" },
+                spec: {
+                    pick: "no",
+                    icon: "🗝️",
+                    name: "Find my own way",
+                    fact: "No tutorial",
+                    body: desc("The Today list shows what's next, and the desk has the rest. For keepers who've done this before."),
+                },
+            },
         ],
         start: () => 0,
     },
@@ -80,7 +133,19 @@ const W = { hand: 224, gap: 18, table: 96 };
 /** The deal's motion, in ms: answering the press is quick; arranging the table takes its time, one thing after another. */
 /** The card set down on the table: its sound's contact comes this far in, so it starts that long before the card lands; the landing's bell follows the contact by `bellAfter`. */
 const SET_DOWN = { contact: 310, bellAfter: 70 };
-const FLY = { up: 420, lower: 460, deal: 480, stagger: 110, formed: 300, press: 110, clear: 240, glide: 640, settle: 180, beat: 160, comeBack: 620 };
+const FLY = {
+    up: 420,
+    lower: 460,
+    deal: 480,
+    stagger: 110,
+    formed: 300,
+    press: 110,
+    clear: 240,
+    glide: 640,
+    settle: 180,
+    beat: 160,
+    comeBack: 620,
+};
 /** "Press any key": the prompt's answer to the press, at least this long, then the screen's fade. */
 const PRESS = { ack: 450, leave: 500 };
 /**
@@ -88,7 +153,18 @@ const PRESS = { ack: 450, leave: 500 };
  * size (px, as in index.html's .fp); zoomed in, how much bigger, how fast it eases there (per second), and how fast
  * the right stick moves across it (sheet widths per second).
  */
-const PAPER = { in: 1100, out: 380, fade: 300, turn: 140, sheetW: 1200, sheetH: 780, zoom: 1.75, ease: 12, stickPan: 1.2, keyPan: 0.35 };
+const PAPER = {
+    in: 1100,
+    out: 380,
+    fade: 300,
+    turn: 140,
+    sheetW: 1200,
+    sheetH: 780,
+    zoom: 1.75,
+    ease: 12,
+    stickPan: 1.2,
+    keyPan: 0.35,
+};
 /** Turning a card over in the hand: how long it takes to narrow to its edge (and as long to widen again). */
 const TURN_MS = 130;
 /** A card landing on the table:the halo's spread (px) and length, then the sheen across the card, starting a little after. */
@@ -96,7 +172,17 @@ const SHINE = { reach: 34, halo: 900, sheen: 650, sheenAfter: 60 };
 /** How far the focused card in the deal's hand rises (the hand sits partly below the screen's edge). */
 const LIFT = 40;
 /** A title button pressed with a moment of its own: its fill and the ring across the screen, the rest fading, then the screen. */
-const WAVE = { fill: 560, solid: 0.68, ring: 1900, othersAfter: 280, others: 520, hold: 1200, leave: 600, glints: 16, glint: 900 };
+const WAVE = {
+    fill: 560,
+    solid: 0.68,
+    ring: 1900,
+    othersAfter: 280,
+    others: 520,
+    hold: 1200,
+    leave: 600,
+    glints: 16,
+    glint: 900,
+};
 let dealing = [];
 /** Each card's sound as it flies in (it lands as the card settles), one after another; then, if the hand asks something, the question. */
 function soundTheDeal(cards, asks, after = 0) {
@@ -106,7 +192,10 @@ function soundTheDeal(cards, asks, after = 0) {
     if (asks)
         dealing.push(setTimeout(() => sound("cardsAsk"), after + Math.max(0, cards - 1) * FLY.stagger + FLY.deal + FLY.formed));
 }
-function hushTheDeal() { dealing.forEach(clearTimeout); dealing = []; }
+function hushTheDeal() {
+    dealing.forEach(clearTimeout);
+    dealing = [];
+}
 /**
  * A copy of a card flies from one place on screen to another on a gentle curve, scaled to fit each end, and
  * crossfades into the card it becomes. Across, up-and-down and the little turn are separate layers, so each
@@ -124,9 +213,21 @@ function fly(cardEl, f) {
     const k = (r) => r.width / W.hand;
     const opt = (easing) => ({ duration: f.ms, easing, fill: "forwards" });
     const flown = across.animate([{ transform: `translateX(${f.from.left}px)` }, { transform: `translateX(${f.to.left}px)` }], opt(f.up ? "cubic-bezier(.5,0,.3,1)" : "cubic-bezier(.3,0,.5,1)")).finished;
-    across.firstElementChild.animate([{ transform: `translateY(${f.from.top}px) scale(${k(f.from)})` }, { transform: `translateY(${f.to.top}px) scale(${k(f.to)})` }], opt(f.up ? "cubic-bezier(.25,.1,.25,1)" : "cubic-bezier(.6,0,.5,1)"));
-    face.parentElement.animate([{ transform: "rotate(0)", easing: "ease-in-out" }, { transform: "rotate(-3deg)", easing: "ease-in-out" }, { transform: "rotate(0)" }], { duration: f.ms, fill: "forwards" });
-    const fades = [{ opacity: f.leave ? 0 : 1 }, { opacity: 1, offset: 0.3 }, { opacity: 1, offset: 0.62 }, { opacity: f.becomes ? 0 : 1 }];
+    across.firstElementChild.animate([
+        { transform: `translateY(${f.from.top}px) scale(${k(f.from)})` },
+        { transform: `translateY(${f.to.top}px) scale(${k(f.to)})` },
+    ], opt(f.up ? "cubic-bezier(.25,.1,.25,1)" : "cubic-bezier(.6,0,.5,1)"));
+    face.parentElement.animate([
+        { transform: "rotate(0)", easing: "ease-in-out" },
+        { transform: "rotate(-3deg)", easing: "ease-in-out" },
+        { transform: "rotate(0)" },
+    ], { duration: f.ms, fill: "forwards" });
+    const fades = [
+        { opacity: f.leave ? 0 : 1 },
+        { opacity: 1, offset: 0.3 },
+        { opacity: 1, offset: 0.62 },
+        { opacity: f.becomes ? 0 : 1 },
+    ];
     across.animate(fades, { duration: f.ms, fill: "forwards" });
     f.leave?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: f.ms * 0.3, easing: "ease-in-out", fill: "forwards" });
     f.becomes?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.62 }, { opacity: 1 }], { duration: f.ms });
@@ -141,21 +242,35 @@ function shine(well, pace) {
     sheen.innerHTML = "<i></i>";
     well.append(halo, sheen);
     const scale = (by) => `scale(${(well.offsetWidth + by) / well.offsetWidth}, ${(well.offsetHeight + by) / well.offsetHeight})`;
-    halo.animate([{ transform: "none", opacity: 0 }, { transform: scale(6), opacity: 1, offset: 0.18 }, { transform: scale(SHINE.reach), opacity: 0 }], { duration: pace(SHINE.halo), easing: "cubic-bezier(.2,.6,.35,1)", fill: "forwards" }).finished.then(() => halo.remove());
-    sheen.firstElementChild.animate([{ transform: "translateX(-120%) skewX(-18deg)" }, { transform: "translateX(240%) skewX(-18deg)" }], { duration: pace(SHINE.sheen), delay: pace(SHINE.sheenAfter), easing: "cubic-bezier(.45,0,.3,1)", fill: "both" }).finished.then(() => sheen.remove());
+    halo
+        .animate([
+        { transform: "none", opacity: 0 },
+        { transform: scale(6), opacity: 1, offset: 0.18 },
+        { transform: scale(SHINE.reach), opacity: 0 },
+    ], { duration: pace(SHINE.halo), easing: "cubic-bezier(.2,.6,.35,1)", fill: "forwards" })
+        .finished.then(() => halo.remove());
+    sheen
+        .firstElementChild.animate([{ transform: "translateX(-120%) skewX(-18deg)" }, { transform: "translateX(240%) skewX(-18deg)" }], { duration: pace(SHINE.sheen), delay: pace(SHINE.sheenAfter), easing: "cubic-bezier(.45,0,.3,1)", fill: "both" })
+        .finished.then(() => sheen.remove());
 }
 let root = null;
 let onKey = null;
 let sound = () => { };
 /** How the cards make their sounds (main.ts hands over the bus). */
-export function setCardSound(fn) { sound = fn; }
+export function setCardSound(fn) {
+    sound = fn;
+}
 /** Is the deal on screen? Keys and the controller go to it. */
 export const dealOpen = () => !!root;
 /** A key while the deal is on screen. */
-export function dealKey(e) { onKey?.(e); }
+export function dealKey(e) {
+    onKey?.(e);
+}
 let onStick = null;
 /** The right stick while the deal is on screen: true if it used it (moving round the paper zoomed in), so it doesn't tilt it too. */
-export function dealStick(x, y) { return onStick?.(x, y) ?? false; }
+export function dealStick(x, y) {
+    return onStick?.(x, y) ?? false;
+}
 /** Deal the new game. `onDone` gets what was played. */
 /** `onBack`: Esc or Backspace on the first hand, with nothing played yet. */
 export function openDeal(onDone, onBack) {
@@ -194,7 +309,11 @@ export function openDeal(onDone, onBack) {
         const pad = padActive();
         const play = pad ? `${padGlyphs("Space")} plays it` : "Enter plays it";
         const move = pad ? "◀ ▶ choose" : "← → choose";
-        const back = step > 0 ? ` · ${pad ? "○" : "Backspace"} takes back your last card` : onBack ? ` · ${pad ? "○" : "Esc"} back to the title` : "";
+        const back = step > 0
+            ? ` · ${pad ? "○" : "Backspace"} takes back your last card`
+            : onBack
+                ? ` · ${pad ? "○" : "Esc"} back to the title`
+                : "";
         const flip = hand[focus]?.back ? ` · ${pad ? "R3" : "F"} turns it over` : "";
         return `<span><b>Click a card to play it</b>${carousel() ? " (click one to the side to bring it forward)" : ""} · ${move} · ${play}${flip}${back}</span>`;
     };
@@ -219,10 +338,13 @@ export function openDeal(onDone, onBack) {
         const done = step >= STEPS.length;
         $(".dl-step").textContent = done ? "Your hand" : `${step + 1} of ${STEPS.length}`;
         $("h2").textContent = done ? "This is your inn" : STEPS[step].title;
-        $(".dl-head p").innerHTML = done ? `<span class="dl-tale">${tale(played)}</span>Open the inn, or take a card back to change it.` : STEPS[step].subtitle;
+        $(".dl-head p").innerHTML = done
+            ? `<span class="dl-tale">${tale(played)}</span>Open the inn, or take a card back to change it.`
+            : STEPS[step].subtitle;
         root.classList.toggle("finished", done);
         $("[data-act=open]").innerHTML = `Open the inn <small>${keyGlyph("Enter")}</small>`;
-        $("[data-act=back]").innerHTML = `Take a card back <small>${padActive() ? "○" : "Backspace"}</small>`;
+        $("[data-act=back]").innerHTML =
+            `Take a card back <small>${padActive() ? "○" : "Backspace"}</small>`;
         $(".dl-quick small").textContent = padActive() ? "△" : "1";
         root.querySelectorAll(".dl-slot").forEach((s, i) => s.classList.toggle("next", i === step));
     };
@@ -245,7 +367,9 @@ export function openDeal(onDone, onBack) {
             hushTheDeal();
         else
             soundTheDeal(returning ? hand.length - 1 : hand.length, true, returning);
-        focus = focusId ? Math.max(0, hand.findIndex((c) => c.id === focusId)) : STEPS[step].start(played);
+        focus = focusId
+            ? Math.max(0, hand.findIndex((c) => c.id === focusId))
+            : STEPS[step].start(played);
         hand.forEach((c, i) => {
             const wrap = document.createElement("div");
             wrap.className = "dl-c";
@@ -253,9 +377,20 @@ export function openDeal(onDone, onBack) {
             wrap.innerHTML = card({ ...c.spec, open: true });
             if (c.back) {
                 wrap.firstElementChild.insertAdjacentHTML("beforeend", `<div class="dl-back"><div class="bk-name">${c.spec.icon} ${c.spec.name}</div><div class="bk-text">${c.back}</div></div><button class="dl-flip" title="Turn it over (F, right-click)"><span class="fa">↻</span><span class="fk">${padActive() ? "R3" : "F"}</span></button>`);
-                wrap.querySelector(".dl-flip").addEventListener("click", (e) => { e.stopPropagation(); focus = i; layout(); turnOver(); });
-                wrap.addEventListener("contextmenu", (e) => { e.preventDefault(); if (busy)
-                    return; focus = i; layout(); turnOver(); });
+                wrap.querySelector(".dl-flip").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    focus = i;
+                    layout();
+                    turnOver();
+                });
+                wrap.addEventListener("contextmenu", (e) => {
+                    e.preventDefault();
+                    if (busy)
+                        return;
+                    focus = i;
+                    layout();
+                    turnOver();
+                });
             }
             handEl.appendChild(wrap);
             followPointer(wrap.firstElementChild);
@@ -263,13 +398,27 @@ export function openDeal(onDone, onBack) {
         layout();
         const rising = [...handEl.children].filter((_, i) => !(returning && i === focus));
         rising.forEach((el, i) => {
-            el.firstElementChild?.animate([{ transform: "translateY(60vh) rotate(4deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: pace(FLY.deal), delay: returning + i * pace(FLY.stagger), easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
+            el.firstElementChild?.animate([
+                { transform: "translateY(60vh) rotate(4deg)", opacity: 0 },
+                { transform: "none", opacity: 1 },
+            ], {
+                duration: pace(FLY.deal),
+                delay: returning + i * pace(FLY.stagger),
+                easing: "cubic-bezier(.2,.8,.3,1)",
+                fill: "backwards",
+            });
         });
         return handEl.children[focus]?.firstElementChild;
     };
     const slotCard = (i, c) => {
         const well = root.querySelectorAll(".dl-well")[i];
-        well.innerHTML = card({ pick: `slot-${i}`, icon: c.slot.icon, name: c.slot.name, body: `<div class="desc">${c.slot.fact}</div>`, on: true });
+        well.innerHTML = card({
+            pick: `slot-${i}`,
+            icon: c.slot.icon,
+            name: c.slot.name,
+            body: `<div class="desc">${c.slot.fact}</div>`,
+            on: true,
+        });
         followPointer(well.firstElementChild);
         return well.firstElementChild;
     };
@@ -289,7 +438,11 @@ export function openDeal(onDone, onBack) {
         const chosen = els[focus].firstElementChild;
         if (!hurrying)
             sound("cardChosen");
-        await chosen.animate([{ transform: "none" }, { transform: "translateY(-12px) scale(1.03)" }], { duration: FLY.press, easing: "ease-out", fill: "forwards" }).finished;
+        await chosen.animate([{ transform: "none" }, { transform: "translateY(-12px) scale(1.03)" }], {
+            duration: FLY.press,
+            easing: "ease-out",
+            fill: "forwards",
+        }).finished;
         await Promise.all(els.filter((_, i) => i !== focus).map((el) => clearAway(el)));
         const from = chosen.getBoundingClientRect();
         const placed = slotCard(step, c);
@@ -301,14 +454,20 @@ export function openDeal(onDone, onBack) {
         if (!hurrying)
             dealing.push(setTimeout(() => sound("cardLanded"), SET_DOWN.bellAfter));
         shine(placed.parentElement, pace);
-        await placed.animate([{ transform: "scale(1.04)" }, { transform: "none" }], { duration: pace(FLY.settle), easing: "cubic-bezier(.3,.7,.4,1)" }).finished;
+        await placed.animate([{ transform: "scale(1.04)" }, { transform: "none" }], {
+            duration: pace(FLY.settle),
+            easing: "cubic-bezier(.3,.7,.4,1)",
+        }).finished;
         await wait(pace(FLY.beat));
         step++;
         deal();
         busy = false;
     };
     /** A card in hand goes down out of the way. */
-    const clearAway = (el) => el.firstElementChild.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(45vh)", opacity: 0 }], { duration: pace(FLY.clear), easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" }).finished;
+    const clearAway = (el) => el.firstElementChild.animate([
+        { transform: "none", opacity: 1 },
+        { transform: "translateY(45vh)", opacity: 0 },
+    ], { duration: pace(FLY.clear), easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" }).finished;
     /**
      * Take back the last card played, one thing after another: the hand goes down out of the way; the card lifts
      * off the table, turning into the hand's card as it goes, and comes down into the hand; then the rest of that hand is dealt.
@@ -335,8 +494,10 @@ export function openDeal(onDone, onBack) {
         well.innerHTML = "";
         busy = false;
     };
-    const rewindTo = async (i) => { while (step > i && !busy)
-        await takeBack(); };
+    const rewindTo = async (i) => {
+        while (step > i && !busy)
+            await takeBack();
+    };
     /** The default start: any cards already played are taken back, then the default card is played at every step. */
     const quick = async () => {
         if (busy)
@@ -360,7 +521,10 @@ export function openDeal(onDone, onBack) {
         busy = true;
         sound("pageTurn");
         root.classList.add("leaving");
-        setTimeout(() => { close(); onBack(); }, 350);
+        setTimeout(() => {
+            close();
+            onBack();
+        }, 350);
     };
     /** Open the inn: the New game moment again, a wave of gold from the button, then into the inn. */
     const finish = (at = null) => {
@@ -369,7 +533,10 @@ export function openDeal(onDone, onBack) {
         busy = true;
         const d = played;
         sound("openInn");
-        void goldWave(root, $("[data-act=open]"), at, ".dl-head, .dl-tablerow, .dl-done > :not(.pressed), .dl-hint").then(() => { close(); onDone(d); });
+        void goldWave(root, $("[data-act=open]"), at, ".dl-head, .dl-tablerow, .dl-done > :not(.pressed), .dl-hint").then(() => {
+            close();
+            onDone(d);
+        });
     };
     /** Turn the focused card over, or back: it narrows to its edge, shows its other side, and widens again. */
     const turnOver = () => {
@@ -378,7 +545,10 @@ export function openDeal(onDone, onBack) {
             return;
         sound("cardHover");
         el.classList.add("squash");
-        setTimeout(() => { el.classList.toggle("turned"); el.classList.remove("squash"); }, TURN_MS);
+        setTimeout(() => {
+            el.classList.toggle("turned");
+            el.classList.remove("squash");
+        }, TURN_MS);
     };
     const moveFocus = (by) => {
         if (busy || !hand.length)
@@ -415,7 +585,10 @@ export function openDeal(onDone, onBack) {
         focus = i;
         void play();
     });
-    $("[data-act=open]").addEventListener("pointerenter", () => { sound("hover"); sound("hoverSpecial"); });
+    $("[data-act=open]").addEventListener("pointerenter", () => {
+        sound("hover");
+        sound("hoverSpecial");
+    });
     $("[data-act=back]").addEventListener("pointerenter", () => sound("hover"));
     root.addEventListener("pointerover", (e) => {
         const c = e.target.closest(".dl-c");
@@ -495,22 +668,36 @@ export function openSpread(s) {
             el.querySelector(".icard")?.classList.toggle("focus", i === focus);
         });
         const pad = padActive();
-        root.querySelector(".dl-hint").innerHTML = `<b>${s.hint ?? "Click a card to play it"}</b> · ${pad ? "◀ ▶" : "← →"} choose · ${pad ? `${padGlyphs("Space")} plays it` : "Enter plays it"}${s.onBack ? ` · ${pad ? "○" : "Esc"} back` : ""}`;
+        root.querySelector(".dl-hint").innerHTML =
+            `<b>${s.hint ?? "Click a card to play it"}</b> · ${pad ? "◀ ▶" : "← →"} choose · ${pad ? `${padGlyphs("Space")} plays it` : "Enter plays it"}${s.onBack ? ` · ${pad ? "○" : "Esc"} back` : ""}`;
     };
     layout();
     const after = s.dealAfterMs ?? 0;
     soundTheDeal(s.cards.length, false, after);
-    [...handEl.children].forEach((el, i) => el.firstElementChild?.animate([{ transform: "translateY(70vh) rotate(4deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: FLY.deal, delay: after + i * FLY.stagger, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }));
+    [...handEl.children].forEach((el, i) => el.firstElementChild?.animate([
+        { transform: "translateY(70vh) rotate(4deg)", opacity: 0 },
+        { transform: "none", opacity: 1 },
+    ], { duration: FLY.deal, delay: after + i * FLY.stagger, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }));
     let gone = false;
-    const close = () => { if (gone)
-        return; gone = true; window.removeEventListener("resize", fit); closeDeal(); };
+    const close = () => {
+        if (gone)
+            return;
+        gone = true;
+        window.removeEventListener("resize", fit);
+        closeDeal();
+    };
     const play = async (i) => {
         if (gone)
             return;
         focus = i;
         if (s.playable && !s.playable.includes(s.cards[i].pick)) {
             layout();
-            handEl.children[i]?.firstElementChild?.animate([{ transform: "rotate(0)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(2deg)" }, { transform: "rotate(0)" }], { duration: 260 });
+            handEl.children[i]?.firstElementChild?.animate([
+                { transform: "rotate(0)" },
+                { transform: "rotate(-2deg)" },
+                { transform: "rotate(2deg)" },
+                { transform: "rotate(0)" },
+            ], { duration: 260 });
             return;
         }
         sound("cardPlayed");
@@ -564,7 +751,16 @@ function sparkle(btn, ox, oy, reach) {
         Object.assign(glint.style, { left: `${gx}px`, top: `${gy}px` });
         btn.appendChild(glint);
         const reached = Math.pow(Math.hypot(gx - ox, gy - oy) / reach, 1.8) * WAVE.fill * 0.7;
-        glint.animate([{ opacity: 0, transform: "translate(-50%,-50%) scale(.3)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1)", offset: 0.3 }, { opacity: 0, transform: "translate(-50%,-50%) scale(.6)" }], { duration: WAVE.glint * (0.75 + Math.random() * 0.5), delay: reached + Math.random() * 120, easing: "ease-out", fill: "both" });
+        glint.animate([
+            { opacity: 0, transform: "translate(-50%,-50%) scale(.3)" },
+            { opacity: 1, transform: "translate(-50%,-50%) scale(1)", offset: 0.3 },
+            { opacity: 0, transform: "translate(-50%,-50%) scale(.6)" },
+        ], {
+            duration: WAVE.glint * (0.75 + Math.random() * 0.5),
+            delay: reached + Math.random() * 120,
+            easing: "ease-out",
+            fill: "both",
+        });
     }
 }
 /** Gold spreads from `at` through the button and on across the screen; the `others` fade; then the screen goes. */
@@ -576,7 +772,12 @@ async function goldWave(screen, btn, at, others) {
     fill.className = "tt-fill";
     const reach = Math.hypot(Math.max(x - r.left, r.right - x), Math.max(y - r.top, r.bottom - y)) * k;
     const d = (2 * reach) / WAVE.solid;
-    Object.assign(fill.style, { left: `${(x - r.left) * k}px`, top: `${(y - r.top) * k}px`, width: `${d}px`, height: `${d}px` });
+    Object.assign(fill.style, {
+        left: `${(x - r.left) * k}px`,
+        top: `${(y - r.top) * k}px`,
+        width: `${d}px`,
+        height: `${d}px`,
+    });
     btn.prepend(fill);
     sparkle(btn, (x - r.left) * k, (y - r.top) * k, reach);
     btn.classList.add("pressed");
@@ -585,11 +786,30 @@ async function goldWave(screen, btn, at, others) {
     const big = 2 * Math.hypot(window.innerWidth, window.innerHeight);
     Object.assign(ring.style, { left: `${x}px`, top: `${y}px`, width: `${big}px`, height: `${big}px` });
     screen.appendChild(ring);
-    fill.animate([{ transform: "translate(-50%,-50%) scale(0)" }, { transform: "translate(-50%,-50%) scale(1)" }], { duration: WAVE.fill, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
-    ring.animate([{ transform: "translate(-50%,-50%) scale(0)", opacity: 0.9 }, { opacity: 0.75, offset: 0.45 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], { duration: WAVE.ring, easing: "cubic-bezier(.3,.45,.4,1)", fill: "forwards" });
-    screen.querySelectorAll(others).forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: WAVE.others, delay: WAVE.othersAfter, easing: "ease-out", fill: "forwards" }));
+    fill.animate([{ transform: "translate(-50%,-50%) scale(0)" }, { transform: "translate(-50%,-50%) scale(1)" }], {
+        duration: WAVE.fill,
+        easing: "cubic-bezier(.2,.7,.3,1)",
+        fill: "forwards",
+    });
+    ring.animate([
+        { transform: "translate(-50%,-50%) scale(0)", opacity: 0.9 },
+        { opacity: 0.75, offset: 0.45 },
+        { transform: "translate(-50%,-50%) scale(1)", opacity: 0 },
+    ], { duration: WAVE.ring, easing: "cubic-bezier(.3,.45,.4,1)", fill: "forwards" });
+    screen
+        .querySelectorAll(others)
+        .forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: WAVE.others,
+        delay: WAVE.othersAfter,
+        easing: "ease-out",
+        fill: "forwards",
+    }));
     await new Promise((res) => setTimeout(res, WAVE.hold));
-    await screen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: WAVE.leave, easing: "ease-in-out", fill: "forwards" }).finished;
+    await screen.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: WAVE.leave,
+        easing: "ease-in-out",
+        fill: "forwards",
+    }).finished;
 }
 /** The title screen: the name, a line, and a column of buttons (↑ ↓ choose, Enter or a click picks). */
 export function openTitleScreen(s) {
@@ -612,7 +832,8 @@ export function openTitleScreen(s) {
     const layout = () => {
         btns.forEach((b, i) => b.classList.toggle("focused", i === focus));
         const pad = padActive();
-        root.querySelector(".dl-hint").innerHTML = `${pad ? "▲ ▼" : "↑ ↓"} choose · ${pad ? padGlyphs("Space") : "Enter"} picks`;
+        root.querySelector(".dl-hint").innerHTML =
+            `${pad ? "▲ ▼" : "↑ ↓"} choose · ${pad ? padGlyphs("Space") : "Enter"} picks`;
     };
     layout();
     let gone = false;
@@ -632,8 +853,12 @@ export function openTitleScreen(s) {
         gone = true;
         const b = s.buttons[i];
         const screen = root;
-        const leave = () => { window.removeEventListener("resize", fit); if (root === screen)
-            closeDeal(); s.onPick(b.pick); };
+        const leave = () => {
+            window.removeEventListener("resize", fit);
+            if (root === screen)
+                closeDeal();
+            s.onPick(b.pick);
+        };
         if (!b.sound) {
             leave();
             return;
@@ -747,22 +972,38 @@ export function openFrontPage(s) {
         { transform: "scale(1.03) rotate(-1deg)", offset: 0.85 },
         { transform: "scale(1) rotate(-1.5deg)", opacity: 1 },
     ], { duration: PAPER.in, easing: "cubic-bezier(.2,.7,.25,1)", fill: "both" });
-    void flyIn.finished.then(() => { flyIn.cancel(); followPointer(paper); ready = true; hint.classList.add("shown"); });
+    void flyIn.finished.then(() => {
+        flyIn.cancel();
+        followPointer(paper);
+        ready = true;
+        hint.classList.add("shown");
+    });
     const swap = async (next) => {
         if (!ready || gone)
             return;
         ready = false;
         sound("pageTurn");
-        await paper.animate([{ transform: "rotate(-1.5deg) scaleX(1)" }, { transform: "rotate(-1.5deg) scaleX(0)" }], { duration: PAPER.turn, easing: "ease-in" }).finished;
+        await paper.animate([{ transform: "rotate(-1.5deg) scaleX(1)" }, { transform: "rotate(-1.5deg) scaleX(0)" }], {
+            duration: PAPER.turn,
+            easing: "ease-in",
+        }).finished;
         next();
         side.innerHTML = s.editions[edition][showing];
         paper.classList.toggle("back", showing > 0);
         fitColumns();
-        await paper.animate([{ transform: "rotate(-1.5deg) scaleX(0)" }, { transform: "rotate(-1.5deg) scaleX(1)" }], { duration: PAPER.turn, easing: "ease-out" }).finished;
+        await paper.animate([{ transform: "rotate(-1.5deg) scaleX(0)" }, { transform: "rotate(-1.5deg) scaleX(1)" }], {
+            duration: PAPER.turn,
+            easing: "ease-out",
+        }).finished;
         ready = true;
     };
-    const turnOver = () => swap(() => { showing = (showing + 1) % s.editions[edition].length; });
-    const nextEdition = () => swap(() => { edition = (edition + 1) % s.editions.length; showing = 0; });
+    const turnOver = () => swap(() => {
+        showing = (showing + 1) % s.editions[edition].length;
+    });
+    const nextEdition = () => swap(() => {
+        edition = (edition + 1) % s.editions.length;
+        showing = 0;
+    });
     const fold = async () => {
         if (!ready || gone)
             return;
@@ -770,27 +1011,48 @@ export function openFrontPage(s) {
         onStick = null;
         sound("paperClose");
         hint.classList.remove("shown");
-        await paper.animate([{ transform: "scale(1) rotate(-1.5deg)", opacity: 1 }, { transform: "translateY(20vh) scale(.6) rotate(4deg)", opacity: 0 }], { duration: PAPER.out, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" }).finished;
-        await screen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PAPER.fade, easing: "ease-out", fill: "forwards" }).finished;
+        await paper.animate([
+            { transform: "scale(1) rotate(-1.5deg)", opacity: 1 },
+            { transform: "translateY(20vh) scale(.6) rotate(4deg)", opacity: 0 },
+        ], { duration: PAPER.out, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" }).finished;
+        await screen.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: PAPER.fade,
+            easing: "ease-out",
+            fill: "forwards",
+        }).finished;
         window.removeEventListener("resize", place);
         if (root === screen)
             closeDeal();
         s.onDone();
     };
-    screen.querySelector(".fp-turn").addEventListener("click", (e) => { e.stopPropagation(); void turnOver(); });
-    screen.addEventListener("contextmenu", (e) => { e.preventDefault(); void turnOver(); });
-    screen.addEventListener("click", () => { if (zoomed())
-        zoom(false);
-    else
-        void fold(); });
+    screen.querySelector(".fp-turn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        void turnOver();
+    });
+    screen.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        void turnOver();
+    });
+    screen.addEventListener("click", () => {
+        if (zoomed())
+            zoom(false);
+        else
+            void fold();
+    });
     screen.addEventListener("pointermove", (e) => {
         if (!zoomed() || !e.isTrusted)
             return;
         view.toX = clamp((e.clientX / window.innerWidth) * 2.4 - 1.2);
         view.toY = clamp((e.clientY / window.innerHeight) * 2.4 - 1.2);
     });
-    screen.addEventListener("wheel", (e) => { e.preventDefault(); zoom(e.deltaY < 0, { x: e.clientX, y: e.clientY }); }, { passive: false });
-    const nudge = (dx, dy) => { view.toX = clamp(view.toX + dx * PAPER.keyPan); view.toY = clamp(view.toY + dy * PAPER.keyPan); };
+    screen.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        zoom(e.deltaY < 0, { x: e.clientX, y: e.clientY });
+    }, { passive: false });
+    const nudge = (dx, dy) => {
+        view.toX = clamp(view.toX + dx * PAPER.keyPan);
+        view.toY = clamp(view.toY + dy * PAPER.keyPan);
+    };
     onKey = (e) => {
         const k = e.key;
         if (zoomed()) {
@@ -852,15 +1114,21 @@ export function openPressAnyKey(s) {
         gone = true;
         prompt.classList.add("pressed");
         await Promise.all([s.ready(), new Promise((r) => setTimeout(r, PRESS.ack))]);
-        await screen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PRESS.leave, easing: "ease-in-out", fill: "forwards" }).finished;
+        await screen.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: PRESS.leave,
+            easing: "ease-in-out",
+            fill: "forwards",
+        }).finished;
         window.removeEventListener("resize", fit);
         if (root === screen)
             closeDeal();
         s.onGo();
     };
     screen.addEventListener("pointerdown", () => void go());
-    onKey = (e) => { if (!e.repeat)
-        void go(); };
+    onKey = (e) => {
+        if (!e.repeat)
+            void go();
+    };
 }
 function closeDeal() {
     hushTheDeal();

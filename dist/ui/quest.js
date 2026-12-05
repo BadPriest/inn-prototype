@@ -31,7 +31,12 @@ export function updateQuest(g) {
         stamp(el);
         if (shown.reward)
             flyCoins(el.querySelector(".b-reward") ?? el);
-        setTimeout(() => { busy = false; shown = null; el.classList.remove("done"); el.classList.add("hidden"); }, 1300);
+        setTimeout(() => {
+            busy = false;
+            shown = null;
+            el.classList.remove("done");
+            el.classList.add("hidden");
+        }, 1300);
         return;
     }
     shown = null;
@@ -69,7 +74,11 @@ function flyCoins(from) {
         const lift = 30 + Math.random() * 25;
         c.animate([
             { transform: "translate(0,0) scale(.6)", opacity: 0 },
-            { transform: `translate(${(x1 - x0) * 0.4}px,${(y1 - y0) * 0.4 - lift}px) scale(1.15)`, opacity: 1, offset: 0.45 },
+            {
+                transform: `translate(${(x1 - x0) * 0.4}px,${(y1 - y0) * 0.4 - lift}px) scale(1.15)`,
+                opacity: 1,
+                offset: 0.45,
+            },
             { transform: `translate(${x1 - x0}px,${y1 - y0}px) scale(.8)`, opacity: 0.9 },
         ], { duration: 750, delay: 250 + i * 70, easing: "cubic-bezier(.4,0,.3,1)", fill: "backwards" }).onfinish = () => c.remove();
     }
@@ -86,11 +95,15 @@ export function updateMenuGuide(g) {
             target = m;
             break;
         }
-        target = [...root.querySelectorAll(m.sel)].find((el) => (!m.name || el.querySelector(".nm")?.textContent === m.name) && (!m.has || m.has.every((h) => el.textContent?.includes(h)))) ?? null;
+        target =
+            [...root.querySelectorAll(m.sel)].find((el) => (!m.name || el.querySelector(".nm")?.textContent === m.name) &&
+                (!m.has || m.has.every((h) => el.textContent?.includes(h)))) ?? null;
         if (target)
             break;
     }
-    root.querySelectorAll(".guided").forEach((el) => { if (el !== target)
-        el.classList.remove("guided"); });
+    root.querySelectorAll(".guided").forEach((el) => {
+        if (el !== target)
+            el.classList.remove("guided");
+    });
     target?.classList.add("guided");
 }

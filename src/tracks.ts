@@ -7,7 +7,14 @@ import { TRACKS, WEATHER, type Tracks } from "./data.js";
 import type { Game, Patron } from "./game.js";
 import { dist, type Vec } from "./world.js";
 
-export interface Footprint { x: number; y: number; angle: number; kind: Tracks; age: number; flake?: boolean }
+export interface Footprint {
+  x: number;
+  y: number;
+  angle: number;
+  kind: Tracks;
+  age: number;
+  flake?: boolean;
+}
 
 const trails = new WeakMap<Patron, { last: Vec; left: number; leftFoot: boolean }>();
 
@@ -18,11 +25,20 @@ export function updateTracks(g: Game, simDt: number): void {
     const kind = p.cameIn?.tracks;
     if (!kind || p.state !== "entering") continue;
     let trail = trails.get(p);
-    if (!trail) { trail = { last: { ...p.pos }, left: TRACKS.kinds[kind].prints, leftFoot: true }; trails.set(p, trail); }
+    if (!trail) {
+      trail = { last: { ...p.pos }, left: TRACKS.kinds[kind].prints, leftFoot: true };
+      trails.set(p, trail);
+    }
     if (trail.left <= 0 || dist(p.pos, trail.last) < TRACKS.stride) continue;
     const angle = Math.atan2(p.pos.y - trail.last.y, p.pos.x - trail.last.x);
     const side = (trail.leftFoot ? -1 : 1) * TRACKS.side;
-    g.footprints.push({ x: p.pos.x - Math.sin(angle) * side, y: p.pos.y + Math.cos(angle) * side, angle, kind, age: 0 });
+    g.footprints.push({
+      x: p.pos.x - Math.sin(angle) * side,
+      y: p.pos.y + Math.cos(angle) * side,
+      angle,
+      kind,
+      age: 0,
+    });
     if (g.footprints.length > TRACKS.most) g.footprints.shift();
     trail.last = { ...p.pos };
     trail.leftFoot = !trail.leftFoot;
@@ -37,10 +53,25 @@ function blowIn(g: Game, simDt: number): void {
   if (!g.frontDoor.open || !w.band || !w.snow) return;
   if (!chance(WEATHER.snow.doorFlakesPerMinute * w.rain * simDt)) return;
   const d = g.world.frontDoor;
-  const spots = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => g.world.tile(d.x + dx, d.y + dy)).filter((t) => t && (t.def.kind === "floor" || t.def.kind === "front"));
+  const spots = [
+    [0, 0],
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]
+    .map(([dx, dy]) => g.world.tile(d.x + dx, d.y + dy))
+    .filter((t) => t && (t.def.kind === "floor" || t.def.kind === "front"));
   const t = spots[Math.floor(Math.random() * spots.length)];
   if (!t) return;
-  g.footprints.push({ x: t.x + 0.15 + Math.random() * 0.7, y: t.y + 0.15 + Math.random() * 0.7, angle: 0, kind: "snow", age: 0, flake: true });
+  g.footprints.push({
+    x: t.x + 0.15 + Math.random() * 0.7,
+    y: t.y + 0.15 + Math.random() * 0.7,
+    angle: 0,
+    kind: "snow",
+    age: 0,
+    flake: true,
+  });
   if (g.footprints.length > TRACKS.most) g.footprints.shift();
 }
 
@@ -49,10 +80,13 @@ export function footprintsToDraw(g: Game): { x: number; y: number; angle: number
   return g.footprints.map((f) => {
     const k = TRACKS.kinds[f.kind];
     const left = 1 - f.age / k.minutes;
-    let rgb = k.rgb, a = k.alpha * left;
+    let rgb = k.rgb,
+      a = k.alpha * left;
     if (k.meltsTo) {
-      const to = TRACKS.kinds[k.meltsTo], m = Math.max(0, Math.min(1, (f.age / k.minutes - 0.3) / 0.5));
-      const x = k.rgb.split(",").map(Number), y = to.rgb.split(",").map(Number);
+      const to = TRACKS.kinds[k.meltsTo],
+        m = Math.max(0, Math.min(1, (f.age / k.minutes - 0.3) / 0.5));
+      const x = k.rgb.split(",").map(Number),
+        y = to.rgb.split(",").map(Number);
       rgb = x.map((v, i) => Math.round(v + (y[i] - v) * m)).join(",");
       a = (k.alpha + (to.alpha - k.alpha) * m) * Math.min(1, left * 2.5);
     }

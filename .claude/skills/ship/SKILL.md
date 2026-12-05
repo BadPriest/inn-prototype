@@ -20,6 +20,7 @@ cat BUILD_NUMBER; git show HEAD:BUILD_NUMBER
 Read the diff of `src/` (and any `assets/`) until you can say in a sentence or two what changed **for someone playing**. That sentence becomes the changelog entry and the commit subject.
 
 Watch for:
+
 - **Work that isn't finished, or belongs to something else.** Several sessions sometimes work in this folder at once. If the diff holds unrelated changes, or a half-done feature (files that are referenced but missing, TODOs, a CHANGELOG entry that says "not deployed" and talks about something you didn't do), list them for Bruno instead of guessing. One build can carry several changes; it shouldn't carry someone's half-made one by accident.
 - **Untracked files.** `assets/art/` and similar folders may be Bruno's working material. Only stage untracked files that the shipped code actually uses. Never stage `standalone.html` (gitignored: too big; Vercel builds its own), `.env*`, `*recovery-codes*`, `assets/sounds/music/` or `assets/sounds/questionable/`.
 - **Nothing game-changing** (docs only). Then it's not a build: commit with a "Status: …"-style subject and don't touch BUILD_NUMBER.
@@ -53,9 +54,11 @@ Newest entry at the top, right under the `---`. If an entry for this build numbe
 ## Build 107 · Nov 18, 2026 · deployed
 
 ### Added
+
 - **Background music.** After 90 seconds with no music, a track plays softly …
 
 ### Changed
+
 - **The gramophone picks up where it stopped.** …
 ```
 

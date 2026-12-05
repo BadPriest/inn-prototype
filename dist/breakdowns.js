@@ -14,7 +14,14 @@ export function brokenAt(g, slotId) {
     const p = pieceOf(g, slotId);
     return p && isBrokenPiece(g, p.uid) ? p.name : undefined;
 }
-const BREAKS = ["a hob's cracked", "the flue's blocked", "a hinge has gone", "the handle's come off", "it's sprung a leak", "something inside went clunk"];
+const BREAKS = [
+    "a hob's cracked",
+    "the flue's blocked",
+    "a hinge has gone",
+    "the handle's come off",
+    "it's sprung a leak",
+    "something inside went clunk",
+];
 /** Something was finished here: it wears a little, and may break. */
 export function wearDown(g, slotId, servings) {
     const p = pieceOf(g, slotId);
@@ -68,8 +75,17 @@ export function updateTinker(g) {
 export const canLookOver = (g, uid) => !isBrokenPiece(g, uid) && g.seasoning[uid]?.lookedOver !== g.day;
 /** Start looking a piece over, or mending it yourself: you stay with it for a few seconds. */
 export function startMending(g, uid, name, kind) {
-    g.mending = { uid, name, kind, progress: 0, total: kind === "look" ? H.lookOver.seconds : H.mendSeconds, at: { ...g.keeper.pos } };
-    g.say(kind === "look" ? `You look the ${lowerName(name)} over. Stay with it a moment.` : `You set about mending the ${lowerName(name)}. Stay with it a moment.`);
+    g.mending = {
+        uid,
+        name,
+        kind,
+        progress: 0,
+        total: kind === "look" ? H.lookOver.seconds : H.mendSeconds,
+        at: { ...g.keeper.pos },
+    };
+    g.say(kind === "look"
+        ? `You look the ${lowerName(name)} over. Stay with it a moment.`
+        : `You set about mending the ${lowerName(name)}. Stay with it a moment.`);
 }
 /** Every frame: the looking over or mending under way. Walking away stops it. */
 export function updateMending(g, realDt) {

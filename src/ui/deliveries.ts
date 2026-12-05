@@ -14,11 +14,14 @@ const supplier = (id: string) => SUPPLIERS_DATA.suppliers.find((s) => s.id === i
 /** What's on a slip, a line each: "2 × a dozen of egg". */
 function slipLines(supplierId: string, slip: Record<string, number>): string {
   const s = supplier(supplierId);
-  return Object.entries(slip).filter(([, n]) => n > 0).map(([id, n]) => {
-    const pack = s ? linesOf(s).find((l) => l.item === id)?.pack.name : undefined;
-    const name = INGREDIENTS.find((x) => x.id === id)?.name.toLowerCase() ?? id;
-    return `${n} × ${pack ? `${pack} of ` : ""}${name}`;
-  }).join("<br>");
+  return Object.entries(slip)
+    .filter(([, n]) => n > 0)
+    .map(([id, n]) => {
+      const pack = s ? linesOf(s).find((l) => l.item === id)?.pack.name : undefined;
+      const name = INGREDIENTS.find((x) => x.id === id)?.name.toLowerCase() ?? id;
+      return `${n} × ${pack ? `${pack} of ` : ""}${name}`;
+    })
+    .join("<br>");
 }
 
 const HOW: Record<Game["deliveryLog"][number]["how"], { icon: string; word: string }> = {
@@ -30,7 +33,14 @@ const HOW: Record<Game["deliveryLog"][number]["how"], { icon: string; word: stri
 
 export function openDeliveries(g: Game): void {
   const st = { focus: 0 };
-  const dayName = (day: number) => (day === g.day ? "Today" : day === g.day + 1 ? "Tomorrow" : day === g.day - 1 ? "Yesterday" : `${g.dateOfDay(day).weekday} ${g.dateOfDay(day).dayOfSeason}`);
+  const dayName = (day: number) =>
+    day === g.day
+      ? "Today"
+      : day === g.day + 1
+        ? "Tomorrow"
+        : day === g.day - 1
+          ? "Yesterday"
+          : `${g.dateOfDay(day).weekday} ${g.dateOfDay(day).dayOfSeason}`;
   const build = (): CardScreen => {
     const coming = [...g.deliveries].sort((a, b) => a.day - b.day);
     const past = [...g.deliveryLog].reverse();
@@ -39,7 +49,10 @@ export function openDeliveries(g: Game): void {
       const s = supplier(d.supplierId);
       const can = canCancel(g, d);
       return {
-        pick: `c:${i}`, icon: d.standing ? "📌" : "🛻", name: s?.name ?? d.supplierId, focus: i++ === st.focus,
+        pick: `c:${i}`,
+        icon: d.standing ? "📌" : "🛻",
+        name: s?.name ?? d.supplierId,
+        focus: i++ === st.focus,
         fact: `${dayName(d.day)} · ${s ? moneyHtml(slipTotal(s, d.slip)) : ""}`,
         status: can ? `Paid · can cancel until ${s?.orderBy ?? 24}:00 the evening before` : "Paid · the carter has it",
         tone: "good",
@@ -48,18 +61,28 @@ export function openDeliveries(g: Game): void {
       };
     });
     const crateCards: CardSpec[] = g.crates.map((c) => ({
-      pick: `k:${i}`, icon: "📦", name: "In the kitchen", focus: i++ === st.focus,
-      fact: dayName(c.day), status: "Carry it in to the pantry", tone: "warn",
+      pick: `k:${i}`,
+      icon: "📦",
+      name: "In the kitchen",
+      focus: i++ === st.focus,
+      fact: dayName(c.day),
+      status: "Carry it in to the pantry",
+      tone: "warn",
       detail: c.got.join("<br>"),
     }));
     const pastCards: CardSpec[] = past.map((e) => ({
-      pick: `p:${i}`, icon: HOW[e.how].icon, name: supplier(e.supplierId)?.name ?? e.supplierId, focus: i++ === st.focus,
+      pick: `p:${i}`,
+      icon: HOW[e.how].icon,
+      name: supplier(e.supplierId)?.name ?? e.supplierId,
+      focus: i++ === st.focus,
       fact: `${dayName(e.day)} · ${moneyHtml(e.total)}`,
-      status: HOW[e.how].word, tone: e.how === "cancelled" ? "muted" : undefined,
+      status: HOW[e.how].word,
+      tone: e.how === "cancelled" ? "muted" : undefined,
       detail: slipLines(e.supplierId, e.slip),
     }));
     const all = [...comingCards, ...crateCards, ...pastCards];
-    const section = (title: string, note: string, cards: CardSpec[]) => (cards.length ? `${heading(`${title}`, `${note}`)}${grid(cards)}` : "");
+    const section = (title: string, note: string, cards: CardSpec[]) =>
+      cards.length ? `${heading(`${title}`, `${note}`)}${grid(cards)}` : "";
     const pick = (n: number) => {
       const d = coming[n];
       if (!d || n >= comingCards.length || !canCancel(g, d)) return;
@@ -68,8 +91,15 @@ export function openDeliveries(g: Game): void {
       askChoice({
         title: "Cancel this order?",
         body: `${s?.name ?? d.supplierId}, ${dayName(d.day).toLowerCase()}: ${s ? moneyHtml(slipTotal(s, d.slip)) : ""} back in the purse.${d.standing ? " Your standing order carries on after it." : " Its lines go back on the slip."}`,
-        confirm: "Cancel order", cancel: "Keep it", danger: true,
-        onConfirm: () => { back(); if (cancelDelivery(g, d)) g.bus.emit({ type: "MenuSound", sound: "paperClose" }); st.focus = 0; replaceMenu(build()); },
+        confirm: "Cancel order",
+        cancel: "Keep it",
+        danger: true,
+        onConfirm: () => {
+          back();
+          if (cancelDelivery(g, d)) g.bus.emit({ type: "MenuSound", sound: "paperClose" });
+          st.focus = 0;
+          replaceMenu(build());
+        },
         onCancel: () => back(),
       });
     };
@@ -78,10 +108,20 @@ export function openDeliveries(g: Game): void {
       subtitle: `${moneyHtml(g.purse)} in the purse · what's on its way, and what came · pick an order on its way to cancel it`,
       holdsClock: true,
       cards: all.length
-          ? section("On its way", "paid when sent", comingCards) + section("In the kitchen", "waiting to be carried in", crateCards) + section("Past deliveries", "newest first", pastCards)
-          : `<p class="muted">Nothing on its way, and nothing delivered yet. Order at the desk: 🧺 Buy Supplies.</p>`,
+        ? section("On its way", "paid when sent", comingCards) +
+          section("In the kitchen", "waiting to be carried in", crateCards) +
+          section("Past deliveries", "newest first", pastCards)
+        : `<p class="muted">Nothing on its way, and nothing delivered yet. Order at the desk: 🧺 Buy Supplies.</p>`,
       onPick: (v) => pick(Number(v.slice(2))),
-      nav: { count: () => all.length, focus: () => st.focus, setFocus: (n) => { st.focus = n; replaceMenu(build()); }, use: pick },
+      nav: {
+        count: () => all.length,
+        focus: () => st.focus,
+        setFocus: (n) => {
+          st.focus = n;
+          replaceMenu(build());
+        },
+        use: pick,
+      },
     };
   };
   openMenu(build());

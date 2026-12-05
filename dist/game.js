@@ -7,12 +7,25 @@ import { World, defaultLayout } from "./world.js";
 import { dateOf, randomStartSeason } from "./calendar.js";
 import { newWeather } from "./weather.js";
 import { SKILLS_DATA } from "./gamedata.gen.js";
-import { ROOM, TIME_WORDS, TUNING, timeOfDayAt, MEALS, RECIPES, innOf } from "./data.js";
+import { ROOM, TIME_WORDS, TUNING, timeOfDayAt, MEALS, RECIPES, innOf, } from "./data.js";
 export function emptyStats(day) {
     return {
-        day, arrivals: 0, orders: 0, served: 0, taken: 0, tips: 0, spent: 0, leftEarly: 0, leftUnserved: 0, crafted: 0, garnished: 0, cleaned: 0,
+        day,
+        arrivals: 0,
+        orders: 0,
+        served: 0,
+        taken: 0,
+        tips: 0,
+        spent: 0,
+        leftEarly: 0,
+        leftUnserved: 0,
+        crafted: 0,
+        garnished: 0,
+        cleaned: 0,
         outcomes: { DELIGHT: 0, PLEASED: 0, FULFILLED: 0, UNFINISHED: 0, COMPLAINS: 0 },
-        moments: [], unmet: [], weather: { rainMinutes: 0, storm: false, sky: {} },
+        moments: [],
+        unmet: [],
+        weather: { rainMinutes: 0, storm: false, sky: {} },
     };
 }
 export function emptyTastes() {
@@ -187,7 +200,7 @@ export class Game {
     /** The bill of fare that applies right now: the all-day bill, this meal's, or between meals (drinks). */
     /** What guests can order right now: the bill that's up, less anything this kitchen can't make. */
     billNow() {
-        const bill = !this.mealMode ? this.menu : this.mealNow()?.menu ?? this.betweenMenu;
+        const bill = !this.mealMode ? this.menu : (this.mealNow()?.menu ?? this.betweenMenu);
         return new Set([...bill].filter((r) => this.canMake(r)));
     }
     /** Everything that's on any bill today (for what to prepare). */
@@ -286,7 +299,7 @@ export class Game {
             if (!q.line || this.minute >= q.line.until)
                 continue;
             const v = this.voiceOf(q);
-            if (this.minute < (waiting.has(v) ? q.line.minUntil ?? q.line.until : q.line.until))
+            if (this.minute < (waiting.has(v) ? (q.line.minUntil ?? q.line.until) : q.line.until))
                 busy.add(v);
         }
         for (const q of this.patrons) {

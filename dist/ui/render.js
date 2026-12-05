@@ -12,7 +12,7 @@ import { worldGuide } from "../walkthrough.js";
 import { P } from "./proj.js";
 import { drawLevelUp } from "./levelup.js";
 import { coatColor, eyeColor, underColor } from "./wardrobe.js";
-import { drawEquipmentCards, drawGuestCard, drawWarmthWash, flushCards, guestColor, insightLayer, insightMix } from "./innsight.js";
+import { drawEquipmentCards, drawGuestCard, drawWarmthWash, flushCards, guestColor, insightLayer, insightMix, } from "./innsight.js";
 import { shiverOf } from "../warmth.js";
 import { drawName } from "./labels.js";
 import { gaitOf, keeperGait } from "../sound/footsteps.js";
@@ -28,7 +28,9 @@ export function computeView(canvas, g, minTile = 22, top = 0, zoom = 1, pan = { 
     const mapW = ts * g.world.w, mapH = ts * g.world.h;
     const clampAxis = (want, map, view) => map <= view ? Math.floor((view - map) / 2) : Math.min(0, Math.max(view - map, want));
     const ox = clampAxis(clampAxis(Math.floor(canvas.width / 2 - g.keeper.pos.x * ts), mapW, canvas.width) - Math.round(pan.x), mapW, canvas.width);
-    const oy = top + clampAxis(clampAxis(Math.floor((canvas.height - top) / 2 - g.keeper.pos.y * ts), mapH, canvas.height - top) - Math.round(pan.y), mapH, canvas.height - top);
+    const oy = top +
+        clampAxis(clampAxis(Math.floor((canvas.height - top) / 2 - g.keeper.pos.y * ts), mapH, canvas.height - top) -
+            Math.round(pan.y), mapH, canvas.height - top);
     return { ts, ox, oy };
 }
 /** Numeral size on the plaque over a guest, as a share of the plaque's radius (1-digit numbers; 2 and 3 digits shrink to fit). The ticket's size is .tk-plaque in index.html. */
@@ -424,14 +426,20 @@ export function draw(ctx, g, v, target, clickDest) {
     ctx.fillStyle = "#2a1d14";
     {
         const f = k.facing, side = { x: -f.y * 0.11, y: f.x * 0.11 };
-        const at = (s) => ({ x: X(k.pos.x + f.x * (0.14 + lean) + side.x * s), y: Y(k.pos.y + f.y * (0.14 + lean) + side.y * s) });
+        const at = (s) => ({
+            x: X(k.pos.x + f.x * (0.14 + lean) + side.x * s),
+            y: Y(k.pos.y + f.y * (0.14 + lean) + side.y * s),
+        });
         drawEyes(ctx, at(-1), at(1), ts, eyeColor(underColor(g)));
     }
     drawLight(ctx, g, (x, y) => ({ x: X(x), y: Y(y) }), ts);
     const layer = insightLayer(ctx.canvas);
     if (layer) {
         ctx = layer;
-        drawWarmthWash(ctx, g, (x, y) => { ctx.beginPath(); ctx.rect(X(x), Y(y), ts, ts); });
+        drawWarmthWash(ctx, g, (x, y) => {
+            ctx.beginPath();
+            ctx.rect(X(x), Y(y), ts, ts);
+        });
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         for (const p of g.patrons)
@@ -522,7 +530,7 @@ function drawPatron(ctx, g, p, X, Y, ts, part) {
             ctx.globalAlpha = Math.min(0.95, 0.35 + snow);
             const flecks = Math.ceil(snow * 7);
             for (let i = 0; i < flecks; i++) {
-                const a = ((p.id * 7 + i * 13) % 10) / 10 * Math.PI * 2, d = ((p.id * 3 + i * 29) % 10) / 10 * ts * 0.24;
+                const a = (((p.id * 7 + i * 13) % 10) / 10) * Math.PI * 2, d = (((p.id * 3 + i * 29) % 10) / 10) * ts * 0.24;
                 ctx.beginPath();
                 ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, ts * 0.045, 0, Math.PI * 2);
                 ctx.fill();
@@ -622,7 +630,9 @@ export function drawPatronWords(ctx, g, p, x, y, ts) {
 export const PLATE = "rgba(22,17,13,0.82)";
 const speech = [];
 /** A line to show this frame, over the point (x, anchor); laid out with the rest by drawSpeech. */
-export function say(x, anchor, text, color) { speech.push({ x, anchor, text, color }); }
+export function say(x, anchor, text, color) {
+    speech.push({ x, anchor, text, color });
+}
 function wrapText(ctx, text, maxW) {
     const words = text.split(" ");
     const lines = [];
@@ -822,7 +832,7 @@ export function drawGuide(ctx, g, v) {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         const tw = ctx.measureText(guide.label).width, ph = ts * 0.46, pw = tw + ts * 0.5;
-        const ly = onScreen ? -aw * 1.2 - ph * 0.75 : (y < H / 2 ? aw * 1.6 + ph / 2 : -aw * 1.6 - ph / 2);
+        const ly = onScreen ? -aw * 1.2 - ph * 0.75 : y < H / 2 ? aw * 1.6 + ph / 2 : -aw * 1.6 - ph / 2;
         const lx = Math.max(-x + pw / 2 + 4, Math.min(W - x - pw / 2 - 4, 0));
         ctx.fillStyle = "rgba(22,17,13,0.88)";
         ctx.strokeStyle = "#ffd34d";
@@ -836,9 +846,25 @@ export function drawGuide(ctx, g, v) {
     ctx.restore();
 }
 /** What the keeper's busy bar is for. */
-export const busyWord = (g) => (g.mending ? (g.mending.kind === "mend" ? "Mending…" : "Looking it over…") : g.winding ? "Winding…" : g.pouring ? "Pouring…" : "Cleaning…");
+export const busyWord = (g) => g.mending
+    ? g.mending.kind === "mend"
+        ? "Mending…"
+        : "Looking it over…"
+    : g.winding
+        ? "Winding…"
+        : g.pouring
+            ? "Pouring…"
+            : "Cleaning…";
 /** What a station's bar is doing, by where it's made. */
-export const jobWord = (station) => station === "kettle" ? "Boiling…" : station === "coffee" ? "Brewing…" : station === "oven" ? "Baking…" : station === "prep" ? "Preparing…" : "Cooking…";
+export const jobWord = (station) => station === "kettle"
+    ? "Boiling…"
+    : station === "coffee"
+        ? "Brewing…"
+        : station === "oven"
+            ? "Baking…"
+            : station === "prep"
+                ? "Preparing…"
+                : "Cooking…";
 /** A small word over a progress bar, centred at x with its foot at y. */
 export function barLabel(ctx, text, x, y, ts) {
     ctx.save();
@@ -884,8 +910,14 @@ export function crateCounts(g) {
 const FLIP_MS = 3200;
 const FLIP_INK = "#6b4a8a";
 const flips = [];
-const flipSize = (ts) => ({ font: `700 ${Math.max(13, Math.floor(ts * 0.3))}px Georgia, serif`, h: Math.max(20, ts * 0.46) });
-const flipText = (f) => ({ head: `${f.icon} ${f.from}`, tail: ` → ${f.to}` });
+const flipSize = (ts) => ({
+    font: `700 ${Math.max(13, Math.floor(ts * 0.3))}px Georgia, serif`,
+    h: Math.max(20, ts * 0.46),
+});
+const flipText = (f) => ({
+    head: `${f.icon} ${f.from}`,
+    tail: ` → ${f.to}`,
+});
 /** Leaves room for the guest's tag flip at lineY, if one is showing; returns the new lineY. */
 function stackFlip(g, p, x, lineY, ts) {
     const f = g.tagFlips.find((t) => t.patronId === p.id);
@@ -908,7 +940,10 @@ function flipBoxes(ctx, ts) {
     const { font, h } = flipSize(ts);
     ctx.save();
     ctx.font = font;
-    const out = flips.map((f) => { const w = flipWidth(ctx, f, ts); return { x: f.x - w / 2, y: f.y - h / 2, w, h }; });
+    const out = flips.map((f) => {
+        const w = flipWidth(ctx, f, ts);
+        return { x: f.x - w / 2, y: f.y - h / 2, w, h };
+    });
     ctx.restore();
     return out;
 }

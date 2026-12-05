@@ -8,20 +8,28 @@ export const ISO = { a: 0.75, b: 0.375, z: 0.8 };
 export function turn(v, x, y) {
     const W = v.mw ?? 0, H = v.mh ?? 0;
     switch (v.rot ?? 0) {
-        case 1: return { x: H - y, y: x };
-        case 2: return { x: W - x, y: H - y };
-        case 3: return { x: y, y: W - x };
-        default: return { x, y };
+        case 1:
+            return { x: H - y, y: x };
+        case 2:
+            return { x: W - x, y: H - y };
+        case 3:
+            return { x: y, y: W - x };
+        default:
+            return { x, y };
     }
 }
 /** Back from the turned floor to the inn's own tiles. */
 export function unturn(v, u, w) {
     const W = v.mw ?? 0, H = v.mh ?? 0;
     switch (v.rot ?? 0) {
-        case 1: return { x: w, y: H - u };
-        case 2: return { x: W - u, y: H - w };
-        case 3: return { x: W - w, y: u };
-        default: return { x: u, y: w };
+        case 1:
+            return { x: w, y: H - u };
+        case 2:
+            return { x: W - u, y: H - w };
+        case 3:
+            return { x: W - w, y: u };
+        default:
+            return { x: u, y: w };
     }
 }
 /** The turned floor's size: a quarter turn swaps width and height. */
@@ -53,15 +61,24 @@ export function screenDir(v, dx, dy) {
         return { x: dx, y: dy };
     const du = (dx + dy) / 2, dw = (dy - dx) / 2;
     switch (v.rot ?? 0) {
-        case 1: return { x: dw, y: -du };
-        case 2: return { x: -du, y: -dw };
-        case 3: return { x: -dw, y: du };
-        default: return { x: du, y: dw };
+        case 1:
+            return { x: dw, y: -du };
+        case 2:
+            return { x: -du, y: -dw };
+        case 3:
+            return { x: -dw, y: du };
+        default:
+            return { x: du, y: dw };
     }
 }
 /** Trace the floor area x..x+w, y..y+h (inset by `inset` tiles), at height z: a rectangle, or a diamond-ish shape. */
 export function floorPath(ctx, v, x, y, w, h, inset = 0, z = 0) {
-    const pts = [P(v, x + inset, y + inset, z), P(v, x + w - inset, y + inset, z), P(v, x + w - inset, y + h - inset, z), P(v, x + inset, y + h - inset, z)];
+    const pts = [
+        P(v, x + inset, y + inset, z),
+        P(v, x + w - inset, y + inset, z),
+        P(v, x + w - inset, y + h - inset, z),
+        P(v, x + inset, y + h - inset, z),
+    ];
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
     for (const q of pts.slice(1))

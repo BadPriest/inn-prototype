@@ -27,9 +27,13 @@ export function iconFor(recipeId: string, garnish?: string): string {
 }
 
 export function itemLabel(i: Item): string {
-  if (i.whole && i.recipeId === "tea") return `${iconFor(i.recipeId)} A pot of ${i.name.toLowerCase()} for the urn (${i.whole} cups)`;
-  if (i.whole && i.recipeId === "bread") return `${iconFor(i.recipeId)} A batch of ${i.name.toLowerCase()} for the bread case (${i.whole} slices)`;
-  const base = i.whole ? `${iconFor(i.recipeId, i.garnish)} Whole ${i.name.charAt(0).toLowerCase()}${i.name.slice(1)} (${i.whole} slices)` : `${iconFor(i.recipeId, i.garnish)} ${i.name}`;
+  if (i.whole && i.recipeId === "tea")
+    return `${iconFor(i.recipeId)} A pot of ${i.name.toLowerCase()} for the urn (${i.whole} cups)`;
+  if (i.whole && i.recipeId === "bread")
+    return `${iconFor(i.recipeId)} A batch of ${i.name.toLowerCase()} for the bread case (${i.whole} slices)`;
+  const base = i.whole
+    ? `${iconFor(i.recipeId, i.garnish)} Whole ${i.name.charAt(0).toLowerCase()}${i.name.slice(1)} (${i.whole} slices)`
+    : `${iconFor(i.recipeId, i.garnish)} ${i.name}`;
   return i.ticketName ? `${base} → ${i.ticketName}` : base;
 }
 
@@ -71,7 +75,10 @@ function itemsSetDownOn(g: Game, tableKey: string): Item[] {
 }
 
 export function pickupFromHatch(g: Game): void {
-  if (!g.hatch.length) { g.say("The hatch is empty."); return; }
+  if (!g.hatch.length) {
+    g.say("The hatch is empty.");
+    return;
+  }
   const taken: Item[] = [];
   // Oldest first. Anything that doesn't fit stays where it is.
   for (const item of [...g.hatch]) {
@@ -87,7 +94,10 @@ export function pickupFromHatch(g: Game): void {
 
 /** Take one chosen item from the hatch. */
 export function takeFromHatch(g: Game, item: Item): void {
-  if (!addToTray(g, item)) { g.say("No room on your trays for that."); return; }
+  if (!addToTray(g, item)) {
+    g.say("No room on your trays for that.");
+    return;
+  }
   g.hatch.splice(g.hatch.indexOf(item), 1);
   g.bus.emit({ type: "ItemPickedUp", itemId: item.id });
   g.say(`Picked up ${itemLabel(item)}.`);
@@ -113,9 +123,15 @@ export function surfaceNear(g: Game): { x: number; y: number } | null {
 
 export function setTrayDown(g: Game, index: 0 | 1): void {
   const tray = g.keeper.trays[index];
-  if (!tray.items.length) { g.say("That tray is empty."); return; }
+  if (!tray.items.length) {
+    g.say("That tray is empty.");
+    return;
+  }
   const spot = surfaceNear(g);
-  if (!spot) { g.say("Nowhere to set it down here. Try the counter or a table."); return; }
+  if (!spot) {
+    g.say("Nowhere to set it down here. Try the counter or a table.");
+    return;
+  }
   g.setDown.push({ id: uid(), x: spot.x, y: spot.y, tray: { items: [...tray.items] } });
   tray.items = [];
   g.say("You set the tray down.");
@@ -123,7 +139,10 @@ export function setTrayDown(g: Game, index: 0 | 1): void {
 
 export function pickUpTray(g: Game, s: SetDownTray): void {
   const free = g.keeper.trays.find((t) => t.items.length === 0);
-  if (!free) { g.say("Both hands are full."); return; }
+  if (!free) {
+    g.say("Both hands are full.");
+    return;
+  }
   free.items = s.tray.items;
   g.setDown = g.setDown.filter((x) => x.id !== s.id);
   g.say("You pick the tray back up.");
@@ -136,13 +155,24 @@ export function trayRoomFor(g: Game, recipeId: string): boolean {
 // Pouring takes a moment (the barrel's or urn's serveSeconds). The drink lands on a tray when it's done;
 // walking away stops it. `from` is "tap:<recipe>" or the id of a station holding a drink pot (the urn).
 export function startPour(g: Game, from: string, recipeId?: string): void {
-  if (g.pouring) { g.say("Still pouring…"); return; }
+  if (g.pouring) {
+    g.say("Still pouring…");
+    return;
+  }
   const tap = from.startsWith("tap:");
   const drink = recipeId ?? g.pots.get(from)?.item.recipeId ?? "tea";
-  if (!trayRoomFor(g, drink)) { g.say("No room for a drink on your trays."); return; }
+  if (!trayRoomFor(g, drink)) {
+    g.say("No room for a drink on your trays.");
+    return;
+  }
   const bought = tap ? RECIPES.find((r) => r.id === drink)?.boughtAs : undefined;
-  if (bought && have(g, bought) < 1) { g.say(`The ${drink} barrel is dry. Order more at the desk.`); return; }
-  const piece = tap ? pieceById(g.world.furniture.find((f) => f.tap === drink)?.equip?.id ?? "") : pieceById(g.world.slot(from)?.f.equip?.id ?? "");
+  if (bought && have(g, bought) < 1) {
+    g.say(`The ${drink} barrel is dry. Order more at the desk.`);
+    return;
+  }
+  const piece = tap
+    ? pieceById(g.world.furniture.find((f) => f.tap === drink)?.equip?.id ?? "")
+    : pieceById(g.world.slot(from)?.f.equip?.id ?? "");
   const seconds = piece?.serveSeconds ?? pieceById(tap ? "aleBarrel" : "teaUrn")?.serveSeconds ?? [2, 0.2];
   g.pouring = { id: uid(), from, recipeId, at: { ...g.keeper.pos }, progress: 0, total: organic(seconds) };
   g.bus.emit({ type: "PourStarted", id: g.pouring.id, from: tap ? "tap" : "urn" });
@@ -178,15 +208,23 @@ export function updatePour(g: Game, realDt: number): void {
 
 export function pour(g: Game, recipeId: string): void {
   const r = RECIPES.find((x) => x.id === recipeId)!;
-  if (r.boughtAs && !takeStock(g, [{ id: r.boughtAs, units: 1 }])) { g.say(`The ${r.name.toLowerCase()} barrel is dry.`); return; }
+  if (r.boughtAs && !takeStock(g, [{ id: r.boughtAs, units: 1 }])) {
+    g.say(`The ${r.name.toLowerCase()} barrel is dry.`);
+    return;
+  }
   const item = makeItem(r, []);
   if (addToTray(g, item)) g.say(`Poured ${r.name.toLowerCase()}.`);
-  else { if (r.boughtAs) addStock(g, r.boughtAs, 1); g.say("No room for a drink on your trays."); }
+  else {
+    if (r.boughtAs) addStock(g, r.boughtAs, 1);
+    g.say("No room for a drink on your trays.");
+  }
 }
 
 /** What on the trays could take a garnish: drinks at the bar's garnish spot, dishes at the kitchen's garnish board. */
 export function garnishableDrinks(g: Game, kind?: Item["kind"]): Item[] {
-  return trayItems(g).filter((i) => !i.garnish && !i.whole && (!kind || i.kind === kind) && garnishesFor(i.recipeId).length > 0);
+  return trayItems(g).filter(
+    (i) => !i.garnish && !i.whole && (!kind || i.kind === kind) && garnishesFor(i.recipeId).length > 0,
+  );
 }
 
 /** The kind a garnish place is for: the kitchen's board does dishes, the bar's spot drinks. */
@@ -194,7 +232,10 @@ export const garnishKindAt = (name: string): Item["kind"] => (name === "Garnish 
 
 export function applyGarnish(g: Game, item: Item, garnishId: string): void {
   const gar = garnishById(garnishId)!;
-  if (!takeStock(g, [{ id: gar.id, units: 1 }])) { g.say(`There's no ${gar.name.toLowerCase()} left in the pantry.`); return; }
+  if (!takeStock(g, [{ id: gar.id, units: 1 }])) {
+    g.say(`There's no ${gar.name.toLowerCase()} left in the pantry.`);
+    return;
+  }
   item.garnish = gar.id;
   item.tags = [...new Set([...item.tags, ...gar.tags])];
   item.name = `${item.name} with ${gar.name.toLowerCase()}`;
@@ -216,7 +257,10 @@ function noteServed(g: Game, p: Patron, item: Item, outcome: Outcome): void {
   const icon = iconFor(item.recipeId, item.garnish) || "🥣";
   (p.served ??= []).push({ icon, outcome });
   const st = g.regular(p.regularId);
-  if (st) { (st.served ??= []).push({ icon, outcome, day: g.day }); if (st.served.length > 8) st.served.splice(0, st.served.length - 8); }
+  if (st) {
+    (st.served ??= []).push({ icon, outcome, day: g.day });
+    if (st.served.length > 8) st.served.splice(0, st.served.length - 8);
+  }
 }
 
 /** The unasked-serve card: give a patron something they didn't order. Never fulfils an order. */
@@ -229,20 +273,33 @@ export function serveUnasked(g: Game, p: Patron, item: Item): void {
   else if (v.outcome === "DELIGHT") g.speak(p, "For me? Oh!", 1, true);
   g.stats.served++;
   g.totalServed++;
-  p.consuming = { icon: iconFor(item.recipeId, item.garnish) || "🥣", kind: item.kind, from: g.minute, tags: item.tags, needs: needsOf(item.recipeId) };
+  p.consuming = {
+    icon: iconFor(item.recipeId, item.garnish) || "🥣",
+    kind: item.kind,
+    from: g.minute,
+    tags: item.tags,
+    needs: needsOf(item.recipeId),
+  };
   g.stats.outcomes[v.outcome] = (g.stats.outcomes[v.outcome] ?? 0) + 1;
   g.bus.emit({ type: "ServeOutcome", patronId: p.id, outcome: v.outcome, score: v.score });
   gainXp(g, v.outcome);
   g.noSundries = !useSundries(g);
   takeCoin(g, p, 0, tipFor(v.outcome, priceOf(g, item)), v.outcome === "DELIGHT"); // on the house: only a tip, if it lands
-  g.journal(p, `Offered, unasked: ${item.name} [${item.tags.join(", ")}]: ${describeReaction(p, v)}.${v.line ? ` “${v.line}”` : ""}`);
+  g.journal(
+    p,
+    `Offered, unasked: ${item.name} [${item.tags.join(", ")}]: ${describeReaction(p, v)}.${v.line ? ` “${v.line}”` : ""}`,
+  );
   for (const m of afterServe(g, p, item, v)) {
     g.journal(p, m, "moment");
     g.stats.moments.push(m);
     g.say(`✦ ${m}`);
   }
   // If they had nothing in front of them, they now do.
-  if (p.state === "seated") { p.state = "consuming"; const [c] = p.consumeTime; p.consumeUntil = g.minute + c; }
+  if (p.state === "seated") {
+    p.state = "consuming";
+    const [c] = p.consumeTime;
+    p.consumeUntil = g.minute + c;
+  }
   g.say(`🃏 ${p.name}: ${item.name}, unasked → ${v.outcome}${v.line ? ` “${v.line}”` : ""}`);
   if (v.outcome === "DELIGHT") inspireOthers(g, p, item);
 }
@@ -278,7 +335,13 @@ export function deliverTo(g: Game, p: Patron, quiet = false, extra: Item[] = [])
   if (v.line) g.speak(p, v.line, 1, true);
   g.stats.served++;
   g.totalServed++;
-  p.consuming = { icon: iconFor(item.recipeId, item.garnish) || "🥣", kind: item.kind, from: g.minute, tags: item.tags, needs: needsOf(item.recipeId) };
+  p.consuming = {
+    icon: iconFor(item.recipeId, item.garnish) || "🥣",
+    kind: item.kind,
+    from: g.minute,
+    tags: item.tags,
+    needs: needsOf(item.recipeId),
+  };
   g.stats.outcomes[v.outcome] = (g.stats.outcomes[v.outcome] ?? 0) + 1;
   g.bus.emit({ type: "ServeOutcome", patronId: p.id, outcome: v.outcome, score: v.score });
   gainXp(g, v.outcome);
@@ -306,15 +369,23 @@ export function serveTable(g: Game, tableKey: string): void {
   const table = g.world.tables.find((t) => t.key === tableKey);
   if (!table) return;
   const seated = table.chairs.map((c) => g.patron(c.occupant)).filter((p): p is Patron => !!p && p.state === "waiting");
-  if (!seated.length) { g.say("Nobody at this table is waiting on anything."); return; }
+  if (!seated.length) {
+    g.say("Nobody at this table is waiting on anything.");
+    return;
+  }
   // People with a dish made for them by name go first, so their dish isn't given to a tablemate.
-  seated.sort((a, b) => Number(trayItems(g).some((i) => i.ticket === b.id)) - Number(trayItems(g).some((i) => i.ticket === a.id)));
+  seated.sort(
+    (a, b) => Number(trayItems(g).some((i) => i.ticket === b.id)) - Number(trayItems(g).some((i) => i.ticket === a.id)),
+  );
   let served = 0;
   const missing: string[] = [];
   for (const p of seated) {
     // A tray set down on the table counts too.
     if (deliverTo(g, p, true, itemsSetDownOn(g, tableKey))) served++;
-    else { const o = g.order(p.orderId); if (o?.open) missing.push(`${p.name} (${o.label})`); }
+    else {
+      const o = g.order(p.orderId);
+      if (o?.open) missing.push(`${p.name} (${o.label})`);
+    }
   }
   if (!served) g.say(`Nothing on your trays for this table. Waiting: ${missing.join(", ")}.`);
   else if (missing.length) g.say(`Still waiting here: ${missing.join(", ")}.`);

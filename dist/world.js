@@ -1,5 +1,5 @@
 // The physical inn: tiles, furniture, seats, and pathfinding.
-import { EQUIPMENT, EQUIPMENT_OF_TILE, PLACEABLE_ON, innOf, TILE_LEGEND, TAP_OF_TILE, UNDER_EQUIPMENT } from "./data.js";
+import { EQUIPMENT, EQUIPMENT_OF_TILE, PLACEABLE_ON, innOf, TILE_LEGEND, TAP_OF_TILE, UNDER_EQUIPMENT, } from "./data.js";
 export class World {
     w;
     h;
@@ -42,7 +42,11 @@ export class World {
                 if (s.table && f.tiles.some((t) => t.x === s.table.x && t.y === s.table.y))
                     s.table = { ...anchor };
             }
-            this.tables.push({ key, tile: { ...anchor }, chairs: this.seats.filter((s) => s.table && s.table.x === anchor.x && s.table.y === anchor.y) });
+            this.tables.push({
+                key,
+                tile: { ...anchor },
+                chairs: this.seats.filter((s) => s.table && s.table.x === anchor.x && s.table.y === anchor.y),
+            });
         }
     }
     /** Every place to cook, by id. */
@@ -68,14 +72,25 @@ export class World {
             }
             tiles.forEach((t, i) => {
                 const tile = this.tile(t.x, t.y);
-                tile.def = { kind: "furniture", floor: tile.def.floor, label: i === 0 ? eq.label : "", name: eq.hearth ? "Fireplace" : eq.name, interact: eq.kind ?? "station" };
+                tile.def = {
+                    kind: "furniture",
+                    floor: tile.def.floor,
+                    label: i === 0 ? eq.label : "",
+                    name: eq.hearth ? "Fireplace" : eq.name,
+                    interact: eq.kind ?? "station",
+                };
                 tile.keeperWalk = false;
                 tile.patronWalk = false;
                 tile.equip = p.uid;
             });
             const f = {
-                id: p.uid, kind: eq.kind ?? "station", name: eq.hearth ? "Fireplace" : eq.name, tiles,
-                center: { x: p.x + eq.w / 2, y: p.y + eq.h / 2 }, equip: eq, tap: eq.tap,
+                id: p.uid,
+                kind: eq.kind ?? "station",
+                name: eq.hearth ? "Fireplace" : eq.name,
+                tiles,
+                center: { x: p.x + eq.w / 2, y: p.y + eq.h / 2 },
+                equip: eq,
+                tap: eq.tap,
             };
             const counts = new Map();
             for (const s of eq.slots)
@@ -94,7 +109,14 @@ export class World {
                 const gear = EQUIPMENT.find((e) => e.id === q.type && e.gear);
                 if (!gear)
                     continue;
-                const slot = { id: q.uid, name: gear.name, kinds: gear.slots[0]?.kinds ?? [], f, speed: gear.craftingSpeed, gear };
+                const slot = {
+                    id: q.uid,
+                    name: gear.name,
+                    kinds: gear.slots[0]?.kinds ?? [],
+                    f,
+                    speed: gear.craftingSpeed,
+                    gear,
+                };
                 this.slotIndex.set(slot.id, slot);
                 f.slots.push(slot);
             }
@@ -132,7 +154,12 @@ export class World {
         if (t.base !== ".")
             return false;
         if (eq.seat === "stool")
-            return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => this.tile(x + dx, y + dy)?.def.kind === "counter");
+            return [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+            ].some(([dx, dy]) => this.tile(x + dx, y + dy)?.def.kind === "counter");
         return true;
     }
     /** Can this piece stand here? Floor it's allowed on, nothing else there, and everything still within reach. */
@@ -165,7 +192,12 @@ export class World {
         seen.add(ky * trial.w + kx);
         while (queue.length) {
             const c = queue.shift();
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            for (const [dx, dy] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+            ]) {
                 const n = trial.tile(c.x + dx, c.y + dy);
                 if (!n || !n.keeperWalk || seen.has(n.y * trial.w + n.x))
                     continue;
@@ -255,13 +287,24 @@ export class World {
                 if (t.def.kind === "stool")
                     this.seats.push({ id: id++, tile: { x: t.x, y: t.y }, kind: "stool", occupant: null });
                 if (t.def.kind === "chair") {
-                    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+                    const nb = [
+                        [1, 0],
+                        [-1, 0],
+                        [0, 1],
+                        [0, -1],
+                    ]
                         .map(([dx, dy]) => this.tile(t.x + dx, t.y + dy))
                         .find((n) => n?.def.kind === "table" && room(tableOf(n.x, n.y)));
                     const f = nb ? tableOf(nb.x, nb.y) : undefined;
                     if (f)
                         counted.set(f, (counted.get(f) ?? 0) + 1);
-                    this.seats.push({ id: id++, tile: { x: t.x, y: t.y }, kind: "chair", table: nb ? { x: nb.x, y: nb.y } : undefined, occupant: null });
+                    this.seats.push({
+                        id: id++,
+                        tile: { x: t.x, y: t.y },
+                        kind: "chair",
+                        table: nb ? { x: nb.x, y: nb.y } : undefined,
+                        occupant: null,
+                    });
                 }
             }
         }
@@ -270,10 +313,27 @@ export class World {
             const n = f.equip?.standing ?? 0;
             if (!n)
                 continue;
-            const spots = f.tiles.flatMap((v) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => this.tile(v.x + dx, v.y + dy)))
-                .filter((t) => !!t && t.def.kind === "floor" && t.patronWalk && !t.equip && !this.seats.some((s) => s.tile.x === t.x && s.tile.y === t.y));
+            const spots = f.tiles
+                .flatMap((v) => [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+            ].map(([dx, dy]) => this.tile(v.x + dx, v.y + dy)))
+                .filter((t) => !!t &&
+                t.def.kind === "floor" &&
+                t.patronWalk &&
+                !t.equip &&
+                !this.seats.some((s) => s.tile.x === t.x && s.tile.y === t.y));
             for (const t of spots.slice(0, n))
-                this.seats.push({ id: id++, tile: { x: t.x, y: t.y }, kind: "chair", table: { ...f.tiles[0] }, occupant: null, standing: true });
+                this.seats.push({
+                    id: id++,
+                    tile: { x: t.x, y: t.y },
+                    kind: "chair",
+                    table: { ...f.tiles[0] },
+                    occupant: null,
+                    standing: true,
+                });
         }
     }
     /** Can guests get from the front door to every seat? */
@@ -285,7 +345,16 @@ export class World {
         const seatTile = (t) => t.def.kind === "stool" || t.def.kind === "chair" || t.def.kind === "bench";
         while (queue.length) {
             const c = queue.shift();
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+            for (const [dx, dy] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+                [1, 1],
+                [1, -1],
+                [-1, 1],
+                [-1, -1],
+            ]) {
                 const n = this.tile(c.x + dx, c.y + dy);
                 if (!n || !n.patronWalk || seen.has(`${n.x},${n.y}`))
                     continue;
@@ -339,7 +408,16 @@ export class World {
                 break;
             }
             const x = k % this.w, y = Math.floor(k / this.w);
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+            for (const [dx, dy] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+                [1, 1],
+                [1, -1],
+                [-1, 1],
+                [-1, -1],
+            ]) {
                 const nx = x + dx, ny = y + dy;
                 if (!ok(nx, ny))
                     continue;
@@ -384,7 +462,12 @@ export class World {
         const r = 0.28;
         for (let s = 0; s <= steps; s++) {
             const x = a.x + ((b.x - a.x) * s) / steps, y = a.y + ((b.y - a.y) * s) / steps;
-            for (const [ox, oy] of [[-r, -r], [r, -r], [-r, r], [r, r]]) {
+            for (const [ox, oy] of [
+                [-r, -r],
+                [r, -r],
+                [-r, r],
+                [r, r],
+            ]) {
                 if (!ok(Math.floor(x + ox), Math.floor(y + oy)))
                     return false;
             }
@@ -395,7 +478,12 @@ export class World {
     approachTiles(f) {
         const out = [];
         for (const p of f.tiles) {
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            for (const [dx, dy] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+            ]) {
                 const t = this.tile(p.x + dx, p.y + dy);
                 if (t?.keeperWalk)
                     out.push({ x: t.x, y: t.y });

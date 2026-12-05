@@ -43,7 +43,8 @@ function blurOf(canvas) {
 }
 /** Make the window ahead of time, while the game is idle, so the first menu opens without a pause. */
 export function prepareVeil(canvas) {
-    const later = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+    const later = window.requestIdleCallback ??
+        ((f) => setTimeout(f, 200));
     later(() => veilFor(canvas));
 }
 function veilFor(canvas) {
@@ -78,8 +79,15 @@ function noise(x, y) {
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 const fbm = (x, y) => 0.55 * noise(x, y) + 0.3 * noise(x * 2.1, y * 2.1) + 0.15 * noise(x * 4.3, y * 4.3);
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+const smooth = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+};
+const hex = (s) => [
+    parseInt(s.slice(1, 3), 16),
+    parseInt(s.slice(3, 5), 16),
+    parseInt(s.slice(5, 7), 16),
+];
 /** The blues the window drifts through, in order: deep navy, cobalt, azure, sky, pale ice. */
 const RAMP = ["#14306e", "#1f4fae", "#2f7fd6", "#5eaee8", "#a6d6f2"].map(hex);
 function ramp(t) {

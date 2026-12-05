@@ -12,6 +12,7 @@ Read `docs/specs/sound.md` once before starting. It holds the decided rules (wha
 ## 1. Understand the request
 
 For each file, settle:
+
 - **What it is for**: which moment or state in the game. If Bruno only gave a file, the name usually says it (`sfx-coins-silver`); ask only if it's genuinely unclear.
 - **Is it new, a variant, or a replacement?** A variant joins an existing entry's `files` list (the engine picks one at random each time). A replacement swaps the file and keeps the key.
 - **Does it pass the spec's rule?** A sound is in scope if it reacts to state the game already has. If it needs new authored content per guest or per line (voices, per-guest barks), or nothing in the game can drive it yet, say so and let Bruno decide, rather than building the missing system on the quiet.
@@ -44,20 +45,20 @@ Bruno drops new files anywhere in `assets/sounds/` (often its root). Run the scr
 
 Every sound lives in a folder named for what plays it, which mostly matches the `src/sound/` module that drives it. Nothing sits loose in `assets/sounds/`.
 
-| What | `--kind` | Folder | Plays from |
-| --- | --- | --- | --- |
-| A cue: the game telling you something (orders, confirm, the bill, serve outcomes, delight, coins) | `cue` | `cues/` | `sound.ts` events |
-| A menu: the desk and its papers, ticks, page turns, the pause latch | `cue` | `menus/` | `MenuSound` events → `sound.ts` `menuSound` |
-| Rain, wind, thunder, the rain at the windows | `loop` / `sfx` | `weather/` | `sound/weather.ts` |
-| The crowd's murmur, the street outside | `loop` | `ambience/` | `sound/crowd.ts`, `weather.ts` |
-| The fireplace | `loop` | `fire/` | `sound/fire.ts` |
-| The kettle, the stew | `loop` | `cooking/` | `sound/loops.ts` |
-| Physical noises of people and things: the door and its bell, pouring, footsteps | `sfx` / `loop` | `foley/` | `sound.ts`, `sound/footsteps.ts` |
-| A gramophone record, and the gramophone's own noises (crank, needle, crackle, run-out, winding down) | `record` / `sfx` | `gramophone/` | `sound/gramophone.ts` |
-| Background music: tracks for the rotation, a couple of minutes or more | `bgm` | `bgm/` | `sound/bgm.ts` |
-| A jingle: a short piece of music for one moment (turning in) | `bgm` | `jingles/` | an event in `sound.ts` |
-| Parked: not used, not packed into `standalone.html` | | `questionable/` | |
-| Sources of the treated files (the script puts them here) | | `originals/` | |
+| What                                                                                                 | `--kind`         | Folder          | Plays from                                  |
+| ---------------------------------------------------------------------------------------------------- | ---------------- | --------------- | ------------------------------------------- |
+| A cue: the game telling you something (orders, confirm, the bill, serve outcomes, delight, coins)    | `cue`            | `cues/`         | `sound.ts` events                           |
+| A menu: the desk and its papers, ticks, page turns, the pause latch                                  | `cue`            | `menus/`        | `MenuSound` events → `sound.ts` `menuSound` |
+| Rain, wind, thunder, the rain at the windows                                                         | `loop` / `sfx`   | `weather/`      | `sound/weather.ts`                          |
+| The crowd's murmur, the street outside                                                               | `loop`           | `ambience/`     | `sound/crowd.ts`, `weather.ts`              |
+| The fireplace                                                                                        | `loop`           | `fire/`         | `sound/fire.ts`                             |
+| The kettle, the stew                                                                                 | `loop`           | `cooking/`      | `sound/loops.ts`                            |
+| Physical noises of people and things: the door and its bell, pouring, footsteps                      | `sfx` / `loop`   | `foley/`        | `sound.ts`, `sound/footsteps.ts`            |
+| A gramophone record, and the gramophone's own noises (crank, needle, crackle, run-out, winding down) | `record` / `sfx` | `gramophone/`   | `sound/gramophone.ts`                       |
+| Background music: tracks for the rotation, a couple of minutes or more                               | `bgm`            | `bgm/`          | `sound/bgm.ts`                              |
+| A jingle: a short piece of music for one moment (turning in)                                         | `bgm`            | `jingles/`      | an event in `sound.ts`                      |
+| Parked: not used, not packed into `standalone.html`                                                  |                  | `questionable/` |                                             |
+| Sources of the treated files (the script puts them here)                                             |                  | `originals/`    |                                             |
 
 If a new sound fits none of these, make a folder for it the same way (named for what plays it) and add a row here.
 
@@ -68,6 +69,7 @@ For **records** and **background music**, keep the song's title in the file name
 The script's last line is a ready-made `files` entry to paste.
 
 Act on the script's warnings. For a variant, compare with a sibling first (`--info` on one of the existing files): if they share the quirk, such as a short silent start, the entry already deals with it, so leave it. Flags like `trim` apply to the whole entry, never to one file. Also say if the variant is much longer or shorter than its siblings.
+
 - **Silence at the start** of a cue or effect: the treatment cuts it. Footsteps use `slice` instead (several hits in one file).
 - **Silence at either end of a loop**: it will gap every time it repeats. Tell Bruno; trimming a loop by hand risks a click at the seam, so a cleaner file is usually better.
 - **Touches 0 dB** in the source: it may be clipped. Mention it; the level is set anyway, but distortion stays.
@@ -83,7 +85,7 @@ coinsSilver: { bus: "cue", files: [SND + "cues/sfx-coins-silver.opus"], volume: 
 
 - **key**: camelCase, named for the moment, not the file (`coinsTip`, `rainSoftIn`).
 - **bus**: `"cue"` for the game telling you something; `"music"` for records, background music and the gramophone's own sounds; leave it out for atmosphere. This picks which pause-screen volume slider controls it, so get it right. For a real-world noise that also carries news (the door bell when someone comes in, a slam when a guest storms out), ask: would a player with Cues at 0 miss information? If yes, it's a cue, like the bell. Say which you chose.
-- **volume**: the treatment (and the engine after it) brings every file to the same loudness, so this is the *mix level* relative to other sounds, never a fix for a quiet or loud file. Rough ranges in use: hovers and setting ticks 0.2–0.35, cues 0.45–0.6, foley 0.6–0.8, ambience loops 0.2–0.55, records 0.2, background music 0.15. Start from the nearest similar sound. An accent on a familiar sound (a slam against the ordinary close) sits about 0.1–0.2 above its sibling. Name your guess in the hand-over so Bruno checks it by ear.
+- **volume**: the treatment (and the engine after it) brings every file to the same loudness, so this is the _mix level_ relative to other sounds, never a fix for a quiet or loud file. Rough ranges in use: hovers and setting ticks 0.2–0.35, cues 0.45–0.6, foley 0.6–0.8, ambience loops 0.2–0.55, records 0.2, background music 0.15. Start from the nearest similar sound. An accent on a familiar sound (a slam against the ordinary close) sits about 0.1–0.2 above its sibling. Name your guess in the hand-over so Bruno checks it by ear.
 - **pitch**: random variation per play. Cues and chords 0.01–0.05 (they must stay in tune); foley 0.05–0.07; music 0.
 - **flags**:
   - `loop` for ambiences.
@@ -102,7 +104,7 @@ Pick the pattern that fits. Each already has examples to copy:
 - **A gramophone record**: the `SOUNDS` entry (`recordX`, `tone: "gramophone"`, `bus: "music"`, `volume: 0.2`, `pitch: 0`) plus a line in `GRAMOPHONE.records` with its title. Nothing else.
 - **A jingle**: a piece of music a few seconds long belongs to a moment, not the rotation (its fades would swallow it). Check the length the script reports: anything under about 30 s, ask Bruno which moment it's for. Its `SOUNDS` entry (`bus: "music"`, `heardEverywhere: true`, `pitch: 0`, about 0.25) plays on that moment's event, calling `hushBgm()` first so a background track makes way. See `turnIn`.
 - **Background music**: the `SOUNDS` entry (`bgm` + a word from the title, like `bgmDawn`; the song's title as a comment; `bus: "music"`, `heardEverywhere: true`, `volume: 0.15`, `pitch: 0`) plus its key in `BGM.tracks`. `sound/bgm.ts` skips any key whose file isn't loaded.
-- **Replacing a synthesised placeholder** (`synth.*` in `sound.ts`: a guest leaving early, the ✦ moment): swap the `synth.x()` call for `play(...)` and remove the unused synth if nothing else calls it. But first check *when* the sound should land; see the next point.
+- **Replacing a synthesised placeholder** (`synth.*` in `sound.ts`: a guest leaving early, the ✦ moment): swap the `synth.x()` call for `play(...)` and remove the unused synth if nothing else calls it. But first check _when_ the sound should land; see the next point.
 - **When the moment already has a sound**: if the new sound belongs to something that already makes noise (the door, a pour, the fire), hook into that sound's own code, not the bare event. A slam for a guest storming out belongs in `door()`, played instead of the usual close, as the door shuts. `PatronLeft` fires earlier, when the guest reaches the door, so playing it there would give a slam and then a second close a second later. Think through the sequence a listener would hear.
 
 Sounds that can stack up (a table paying at once, a whole table's reactions) should queue or space out, the way `coin()` and `reaction()` do. Ten clinks on the same frame sound like one bad one.

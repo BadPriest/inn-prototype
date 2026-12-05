@@ -21,8 +21,10 @@ export const STARTING_PURSE = ECONOMY_DATA.startingPurse;
 export function fmtMoney(pence: number): string {
   const neg = pence < 0;
   let d = Math.abs(Math.round(pence));
-  const cr = Math.floor(d / PENCE_PER_CROWN); d -= cr * PENCE_PER_CROWN;
-  const s = Math.floor(d / PENCE_PER_SHILLING); d -= s * PENCE_PER_SHILLING;
+  const cr = Math.floor(d / PENCE_PER_CROWN);
+  d -= cr * PENCE_PER_CROWN;
+  const s = Math.floor(d / PENCE_PER_SHILLING);
+  d -= s * PENCE_PER_SHILLING;
   const parts = [cr ? `${cr} cr` : "", s ? `${s}s` : "", d || (!cr && !s) ? `${d}d` : ""].filter(Boolean);
   return `${neg ? "−" : ""}${parts.join(" ")}`;
 }
@@ -38,8 +40,10 @@ export const COINS: Record<CoinId, { name: string; face: string; rim: string; ed
 /** 193 → [1 crown, 9 shillings, 3 pence]. Zero coins are left out; nothing at all is 0 pence. */
 export function coinParts(pence: number): { coin: CoinId; n: number }[] {
   let d = Math.abs(Math.round(pence));
-  const cr = Math.floor(d / PENCE_PER_CROWN); d -= cr * PENCE_PER_CROWN;
-  const s = Math.floor(d / PENCE_PER_SHILLING); d -= s * PENCE_PER_SHILLING;
+  const cr = Math.floor(d / PENCE_PER_CROWN);
+  d -= cr * PENCE_PER_CROWN;
+  const s = Math.floor(d / PENCE_PER_SHILLING);
+  d -= s * PENCE_PER_SHILLING;
   const parts: { coin: CoinId; n: number }[] = [];
   if (cr) parts.push({ coin: "cr", n: cr });
   if (s) parts.push({ coin: "s", n: s });
@@ -49,7 +53,9 @@ export function coinParts(pence: number): { coin: CoinId; n: number }[] {
 
 /** Money for the screen (HTML): each coin drawn, then its count. The words are kept for screen readers and hover. */
 export function moneyHtml(pence: number): string {
-  const coins = coinParts(pence).map((p) => `<span class="cn"><i class="coin ${p.coin}"></i>${p.n}</span>`).join("");
+  const coins = coinParts(pence)
+    .map((p) => `<span class="cn"><i class="coin ${p.coin}"></i>${p.n}</span>`)
+    .join("");
   return `<span class="money" title="${fmtMoney(pence)}" aria-label="${fmtMoney(pence)}">${pence < 0 ? "−" : ""}${coins}</span>`;
 }
 
@@ -69,7 +75,11 @@ function unitsOf(r: Recipe, id: string): number {
 
 /** The cheapest way to make a dish: the fewest, cheapest choices it allows. */
 function cheapestChoices(r: Recipe): string[] {
-  const cheapest = (c: Recipe["base"]) => [...c.options].sort((a, b) => a.units * worthOf(a.id) - b.units * worthOf(b.id)).slice(0, c.pick[0]).map((o) => o.id);
+  const cheapest = (c: Recipe["base"]) =>
+    [...c.options]
+      .sort((a, b) => a.units * worthOf(a.id) - b.units * worthOf(b.id))
+      .slice(0, c.pick[0])
+      .map((o) => o.id);
   return [...cheapest(r.base), ...cheapest(r.optional)];
 }
 
@@ -78,9 +88,10 @@ function workedOutPrice(r: Recipe, options: string[]): number {
   const fixed = dishData(r.id)?.price?.fixed;
   if (fixed !== undefined) return fixed;
   const servings = r.servings?.[0] ?? 1;
-  const ingredients = r.fundamental.reduce((a, u) => a + u.units * worthOf(u.id), 0)
-    + options.reduce((a, id) => a + unitsOf(r, id) * worthOf(id), 0)
-    + (r.boughtAs ? worthOf(r.boughtAs) : 0);
+  const ingredients =
+    r.fundamental.reduce((a, u) => a + u.units * worthOf(u.id), 0) +
+    options.reduce((a, id) => a + unitsOf(r, id) * worthOf(id), 0) +
+    (r.boughtAs ? worthOf(r.boughtAs) : 0);
   const prep = r.minutes[0] * (r.tended ? P.prepPerMinute.tended : P.prepPerMinute.untended);
   return (ingredients + prep) / servings + P.perTraySlot * traySlotsOf(r.id);
 }
@@ -96,7 +107,8 @@ function levelBlurb(factor: number, flow: number): string {
 }
 export const PRICE_LEVELS: { id: PriceLevel; name: string; factor: number; flow: number; blurb: string }[] =
   ECONOMY_DATA.houseLevels.map((l) => ({ ...l, name: LEVEL_NAMES[l.id], blurb: levelBlurb(l.factor, l.flow) }));
-export const priceLevel = (g: Game) => PRICE_LEVELS.find((l) => l.id === g.priceLevel) ?? PRICE_LEVELS.find((l) => l.id === "fair")!;
+export const priceLevel = (g: Game) =>
+  PRICE_LEVELS.find((l) => l.id === g.priceLevel) ?? PRICE_LEVELS.find((l) => l.id === "fair")!;
 
 export const PRICE_MARKUP = 1 + ECONOMY_DATA.price.markup;
 
@@ -129,7 +141,8 @@ export function priceOf(g: Game, item: Item): number {
 
 /** A tip, by how it went: a Delight tips well, Pleased a little, anything else nothing. Modest either way. */
 export function tipFor(outcome: Outcome, price: number): number {
-  const rule = outcome === "DELIGHT" ? ECONOMY_DATA.tips.delight : outcome === "PLEASED" ? ECONOMY_DATA.tips.pleased : null;
+  const rule =
+    outcome === "DELIGHT" ? ECONOMY_DATA.tips.delight : outcome === "PLEASED" ? ECONOMY_DATA.tips.pleased : null;
   return rule ? Math.max(rule.atLeast, Math.round(price * rule.share)) : 0;
 }
 
@@ -140,7 +153,10 @@ export function tipFor(outcome: Outcome, price: number): number {
 export function takeCoin(g: Game, p: Patron, paid: number, tip: number, delight = false): void {
   if (tip > 0) tip += knack(g, "charm", 0);
   if (tip > 0 && g.noSundries) tip = tipWithoutSundries(tip);
-  if (tip > 0) { p.tipOwed = (p.tipOwed ?? 0) + tip; if (delight) p.tipDelight = true; }
+  if (tip > 0) {
+    p.tipOwed = (p.tipOwed ?? 0) + tip;
+    if (delight) p.tipDelight = true;
+  }
   if (paid <= 0) return;
   g.purse += paid;
   g.stats.taken = (g.stats.taken ?? 0) + paid;

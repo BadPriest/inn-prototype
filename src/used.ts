@@ -23,9 +23,13 @@ function usedPiece(type: string): Game["tinkerStock"][0] {
   if (odd.length && Math.random() < U.oddChance) traits.push(odd[Math.floor(Math.random() * odd.length)].id);
   const health = Math.round(mostHealth(type) * between(U.health));
   const tastes = traits.filter((id) => traitById(id)?.tag).length;
-  const worth = between(U.price) * (1 + U.perLevel * (seasonLevel(made) - 1) + U.perTaste * tastes) * (1 - U.healthWeight * (1 - health / mostHealth(type)));
+  const worth =
+    between(U.price) *
+    (1 + U.perLevel * (seasonLevel(made) - 1) + U.perTaste * tastes) *
+    (1 - U.healthWeight * (1 - health / mostHealth(type)));
   return {
-    id: `used-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, type,
+    id: `used-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+    type,
     price: Math.max(1, Math.round((pieceById(type)?.price ?? 0) * Math.min(U.mostPrice, worth))),
     state: { made, traits, batches: true, health, paid: 0 },
   };
@@ -43,12 +47,17 @@ export function restockTinker(g: Game): void {
 export function buyUsed(g: Game, id: string): boolean {
   const it = g.tinkerStock.find((x) => x.id === id);
   if (!it) return false;
-  if (!spend(g, it.price)) { g.say(`The tinker wants ${fmtMoney(it.price)} for it; you have ${fmtMoney(g.purse)}.`); return false; }
+  if (!spend(g, it.price)) {
+    g.say(`The tinker wants ${fmtMoney(it.price)} for it; you have ${fmtMoney(g.purse)}.`);
+    return false;
+  }
   g.tinkerStock = g.tinkerStock.filter((x) => x !== it);
   g.usedWaiting.push({ type: it.type, state: { ...it.state, paid: it.price } });
   g.toPlace.push(it.type);
   if (pieceById(it.type)?.type === "gear") g.newGear.push(it.type);
-  g.say(`You buy the used ${pieceById(it.type)?.name.toLowerCase()} off the tinker's cart for ${fmtMoney(it.price)}. Place it with G, or from the desk (Arrange the Inn)${pieceById(it.type)?.type === "gear" ? ", or set it out from a stove's Manage tab" : ""}.`);
+  g.say(
+    `You buy the used ${pieceById(it.type)?.name.toLowerCase()} off the tinker's cart for ${fmtMoney(it.price)}. Place it with G, or from the desk (Arrange the Inn)${pieceById(it.type)?.type === "gear" ? ", or set it out from a stove's Manage tab" : ""}.`,
+  );
   return true;
 }
 
@@ -66,7 +75,17 @@ export function claimUsed(g: Game, uid: string, type: string, which?: number | "
 export function shelveWear(g: Game, uid: string, type: string): void {
   const s = g.seasoning[uid];
   if (!s) return;
-  g.usedWaiting.push({ type, state: { made: s.made, traits: [...s.traits], batches: s.batches, health: s.health ?? mostHealth(type), paid: s.paid ?? 0, broken: s.broken } });
+  g.usedWaiting.push({
+    type,
+    state: {
+      made: s.made,
+      traits: [...s.traits],
+      batches: s.batches,
+      health: s.health ?? mostHealth(type),
+      paid: s.paid ?? 0,
+      broken: s.broken,
+    },
+  });
   delete g.seasoning[uid];
 }
 
@@ -86,12 +105,21 @@ export function wearInStartingPieces(g: Game): void {
     if (!p) continue;
     const [two, three] = levelsAt();
     const t = roll(2, [], true, type);
-    g.seasoning[p.uid] = { made: two + Math.floor(Math.random() * (three - two)), traits: t ? [t.id] : [], batches: true, health: Math.round(mostHealth(type) * between(U.health)) };
+    g.seasoning[p.uid] = {
+      made: two + Math.floor(Math.random() * (three - two)),
+      traits: t ? [t.id] : [],
+      batches: true,
+      health: Math.round(mostHealth(type) * between(U.health)),
+    };
   }
 }
 
 /** One piece of gear on the shelf: a used one (its place in usedWaiting) or a new one. */
-export interface ShelfItem { key: string; type: string; worn?: number }
+export interface ShelfItem {
+  key: string;
+  type: string;
+  worn?: number;
+}
 
 /** Gear on the shelf, each piece on its own: the used ones with their wear, then the new ones. */
 export function gearShelf(g: Game): ShelfItem[] {
@@ -99,7 +127,10 @@ export function gearShelf(g: Game): ShelfItem[] {
   for (const type of [...new Set(g.toPlace)]) {
     if (pieceById(type)?.type !== "gear") continue;
     const n = g.toPlace.filter((x) => x === type).length;
-    const worn = g.usedWaiting.map((w, i) => (w.type === type ? i : -1)).filter((i) => i >= 0).slice(0, n);
+    const worn = g.usedWaiting
+      .map((w, i) => (w.type === type ? i : -1))
+      .filter((i) => i >= 0)
+      .slice(0, n);
     for (const i of worn) out.push({ key: `worn:${i}`, type, worn: i });
     for (let k = worn.length; k < n; k++) out.push({ key: `new:${type}:${k}`, type });
   }

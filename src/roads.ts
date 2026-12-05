@@ -9,14 +9,20 @@ import { carterArrives } from "./shop.js";
 import { deliveriesArrive } from "./supplies.js";
 
 /** Bad roads today: shut till tomorrow, or only slow; whether it's snow that did it. */
-export interface Roads { shut: boolean; snow: boolean }
+export interface Roads {
+  shut: boolean;
+  snow: boolean;
+}
 /** The carter on his way today: the game minute he comes, and how many of the pieces on order he brings (those ordered before he set out). */
-export interface CarterRound { at: number; pieces: number }
+export interface CarterRound {
+  at: number;
+  pieces: number;
+}
 
 /** Chance the roads are bad this morning: snow falling or just fallen, and the location's own roads. */
 export function badRoadsChance(g: Game): number {
   const w = g.weather;
-  const snow = w.band && w.snow ? ROADS.snow[w.band] ?? 0 : w.afterSnow > 0 ? ROADS.afterSnow : 0;
+  const snow = w.band && w.snow ? (ROADS.snow[w.band] ?? 0) : w.afterSnow > 0 ? ROADS.afterSnow : 0;
   const roads = g.loc.climate[g.date.season].carterLate ?? 0;
   return 1 - (1 - snow) * (1 - roads);
 }

@@ -13,9 +13,11 @@ import { ECONOMY_DATA } from "./gamedata.gen.js";
 
 export const priceOfThing = (id: string): number => pieceById(id)?.price ?? 100;
 /** Half what it cost: a used piece, half what you paid for it. */
-export const sellBackPrice = (id: string, paid?: number): number => Math.floor((paid || priceOfThing(id)) * ECONOMY_DATA.sellBackShare);
+export const sellBackPrice = (id: string, paid?: number): number =>
+  Math.floor((paid || priceOfThing(id)) * ECONOMY_DATA.sellBackShare);
 export const FETCH_MINUTES = ECONOMY_DATA.fetchMinutes;
-export const SELL_BACK_SHARE_WORDS = ECONOMY_DATA.sellBackShare === 0.5 ? "half" : `${Math.round(ECONOMY_DATA.sellBackShare * 100)}% of`;
+export const SELL_BACK_SHARE_WORDS =
+  ECONOMY_DATA.sellBackShare === 0.5 ? "half" : `${Math.round(ECONOMY_DATA.sellBackShare * 100)}% of`;
 
 const nameOf = (id: string) => pieceById(id)?.name ?? id;
 /** Utensils and trays: owned and used, never placed. */
@@ -55,14 +57,18 @@ export function fetchThing(g: Game, id: string): boolean {
   if (!spend(g, priceOfThing(id))) return false;
   g.minute = Math.min(g.minute + FETCH_MINUTES, TUNING.dayLengthMinutes - 1); // never past the end of the day
   receive(g, id);
-  g.say(`You walk into town and fetch the ${nameOf(id).toLowerCase()} yourself. It's ${g.clockText()} when you get back.`);
+  g.say(
+    `You walk into town and fetch the ${nameOf(id).toLowerCase()} yourself. It's ${g.clockText()} when you get back.`,
+  );
   return true;
 }
 
 function receive(g: Game, id: string): void {
   const hearth = pieceById(id)?.hearth ? hearthPiece(g) : undefined;
-  if (hearth) { hearth.type = id; g.rebuildWorld(); }
-  else if (isCarried(id)) g.upgrades.add(id);
+  if (hearth) {
+    hearth.type = id;
+    g.rebuildWorld();
+  } else if (isCarried(id)) g.upgrades.add(id);
   else g.toPlace.push(id);
 }
 
@@ -76,7 +82,11 @@ export function carterArrives(g: Game, pieces = g.onOrder.length): void {
   const list = came.map((id) => nameOf(id).toLowerCase()).join(", ");
   const gear = came.filter((id) => pieceById(id)?.type === "gear");
   g.newGear.push(...gear);
-  const place = came.some((id) => !isUpgrade(id) && !gear.includes(id)) ? " Place it with G, or from the desk: Arrange the Inn." : gear.length ? " Set it on a stove from the stove's Manage stove tab." : "";
+  const place = came.some((id) => !isUpgrade(id) && !gear.includes(id))
+    ? " Place it with G, or from the desk: Arrange the Inn."
+    : gear.length
+      ? " Set it on a stove from the stove's Manage stove tab."
+      : "";
   g.say(`🛻 The carter's been: ${list}.${place}`);
 }
 

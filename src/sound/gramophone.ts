@@ -67,7 +67,10 @@ export function updateWinding(g: Game, realDt: number): void {
 /** A different record: lift the needle, drop it on the next. */
 export function gramophoneChanged(g: Game): void {
   g.gramophone.resumeAt = null;
-  if (song) { stop(song, 200); song = null; }
+  if (song) {
+    stop(song, 200);
+    song = null;
+  }
   startAt = performance.now() + 250;
 }
 
@@ -84,8 +87,14 @@ export function gramophoneSound(g: Game, realDt: number): void {
   const gr = g.gramophone;
   const at = where(g);
   if (!gr.on) {
-    if (song) { stop(song, 900); song = null; }
-    if (crackle) { stop(crackle, 1200); crackle = null; }
+    if (song) {
+      stop(song, 900);
+      song = null;
+    }
+    if (crackle) {
+      stop(crackle, 1200);
+      crackle = null;
+    }
     playing = -1;
     return;
   }
@@ -99,12 +108,19 @@ export function gramophoneSound(g: Game, realDt: number): void {
       ending = true;
       const secs = Math.max(0.5, gr.spring);
       // Where the needle will stop: the speed falls steadily to toRate, then 0.3 s more at that speed.
-      gr.resumeAt = position(song) + secs * (1 + GRAMOPHONE.sag.toRate) / 2 + 0.3 * GRAMOPHONE.sag.toRate;
+      gr.resumeAt = position(song) + (secs * (1 + GRAMOPHONE.sag.toRate)) / 2 + 0.3 * GRAMOPHONE.sag.toRate;
       rampRate(song, GRAMOPHONE.sag.toRate, secs);
       setLevel(song, GRAMOPHONE.sag.toLevel, secs);
       play("gramoWindDown", at);
       const last = song;
-      setTimeout(() => { stop(last, 300); if (song === last) song = null; if (crackle) { stop(crackle, 600); crackle = null; } }, secs * 1000);
+      setTimeout(() => {
+        stop(last, 300);
+        if (song === last) song = null;
+        if (crackle) {
+          stop(crackle, 600);
+          crackle = null;
+        }
+      }, secs * 1000);
       stopAfter(g, secs * 1000 + 300);
       return;
     }
@@ -116,14 +132,22 @@ export function gramophoneSound(g: Game, realDt: number): void {
     const n = GRAMOPHONE.records.length;
     let tries = 0;
     while (!hasSound(GRAMOPHONE.records[gr.record].sound) && tries++ < n) gr.record = (gr.record + 1) % n;
-    if (tries >= n) { startAt = performance.now() + 1000; return; }
+    if (tries >= n) {
+      startAt = performance.now() + 1000;
+      return;
+    }
     if (tries > 0) gr.resumeAt = null; // that one wasn't ready: a different record, from its start
     startAt = null;
     const rec = GRAMOPHONE.records[gr.record];
     if (gr.resumeAt !== null) {
       // The needle never left the record: it comes back up to speed from where it stopped.
       const { spinUpSeconds } = GRAMOPHONE.resume;
-      song = play(rec.sound, at, { offset: gr.resumeAt, fadeInMs: 200, spinUpFrom: GRAMOPHONE.sag.toRate, spinUpSeconds });
+      song = play(rec.sound, at, {
+        offset: gr.resumeAt,
+        fadeInMs: 200,
+        spinUpFrom: GRAMOPHONE.sag.toRate,
+        spinUpSeconds,
+      });
       gr.resumeAt = null;
     } else {
       play("gramoNeedle", at);
@@ -144,7 +168,10 @@ export function gramophoneSound(g: Game, realDt: number): void {
       gr.record = (gr.record + 1) % GRAMOPHONE.records.length; // wound again, it plays the next one
       gr.resumeAt = null;
       setTimeout(() => {
-        if (crackle) { stop(crackle, 600); crackle = null; }
+        if (crackle) {
+          stop(crackle, 600);
+          crackle = null;
+        }
         const down = play("gramoWindDown", at);
         stopAfter(g, length(down, 1.5) * 1000);
       }, after);
@@ -159,5 +186,9 @@ export function gramophoneSound(g: Game, realDt: number): void {
 export function springLeft(g: Game): string {
   const s = g.gramophone.spring;
   if (ending || s <= GRAMOPHONE.sag.seconds) return "winding down";
-  return s > GRAMOPHONE.springSeconds * 0.6 ? "freshly wound" : s > GRAMOPHONE.springSeconds * 0.25 ? "running a while yet" : "nearly spent";
+  return s > GRAMOPHONE.springSeconds * 0.6
+    ? "freshly wound"
+    : s > GRAMOPHONE.springSeconds * 0.25
+      ? "running a while yet"
+      : "nearly spent";
 }

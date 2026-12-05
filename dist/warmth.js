@@ -29,8 +29,12 @@ export const airing = (g) => Math.min(1, g.windowsOpen.size * ROOM.windows.perWi
  */
 export function roomTarget(g) {
     const i = insulationIndex(g), out = g.weather.temp, air = airing(g);
-    const heat = heatSources(g).reduce((a, s) => a + s.room, 0) * ROOM.insulation.keep[i] + Math.min(ROOM.guestsMost, ROOM.perGuest * guestsInside(g));
-    return out + (ROOM.comfortable - out) * ROOM.insulation.pull[i] * (1 - air) + heat * (1 - ROOM.windows.heatLost * air) - ROOM.windows.breeze * air;
+    const heat = heatSources(g).reduce((a, s) => a + s.room, 0) * ROOM.insulation.keep[i] +
+        Math.min(ROOM.guestsMost, ROOM.perGuest * guestsInside(g));
+    return (out +
+        (ROOM.comfortable - out) * ROOM.insulation.pull[i] * (1 - air) +
+        heat * (1 - ROOM.windows.heatLost * air) -
+        ROOM.windows.breeze * air);
 }
 /** Open a window, or close it. */
 export function toggleWindow(g, x, y) {
@@ -41,7 +45,11 @@ export function toggleWindow(g, x, y) {
     }
     g.windowsOpen.add(key);
     const out = g.weather.temp;
-    g.say(out < ROOM.comfortable - 1 ? "You open the window. Cold air pours in." : out > ROOM.comfortable ? "You open the window. Air moves through the room." : "You open the window. Fresh air comes in.");
+    g.say(out < ROOM.comfortable - 1
+        ? "You open the window. Cold air pours in."
+        : out > ROOM.comfortable
+            ? "You open the window. Air moves through the room."
+            : "You open the window. Fresh air comes in.");
 }
 let saidStuffy = -1;
 /** Every frame: the keeper is told once a day when the room's stuffy with every window shut. */
@@ -61,7 +69,12 @@ export const roomName = (g) => stepName(roomTemp(g));
 /** Every frame the clock runs: the room settles towards its target; the cold at the door flares while it's open. */
 export function updateRoom(g, simMinutes) {
     const target = roomTarget(g);
-    g.room.temp = g.room.temp === null ? target : g.room.temp + (target - g.room.temp) * Math.min(1, simMinutes / 60 / (ROOM.insulation.settleHours[insulationIndex(g)] * (1 - 0.5 * airing(g))));
+    g.room.temp =
+        g.room.temp === null
+            ? target
+            : g.room.temp +
+                (target - g.room.temp) *
+                    Math.min(1, simMinutes / 60 / (ROOM.insulation.settleHours[insulationIndex(g)] * (1 - 0.5 * airing(g))));
     g.room.flare = g.frontDoor.open ? 1 : Math.max(0, g.room.flare - simMinutes / ROOM.door.flareMinutes);
 }
 /** 1 in the doorway, fading to 0 at the edge of the door's patch. */
@@ -112,4 +125,4 @@ export function warmthAppeal(g, at, who) {
     return (1 + ROOM.seekWarmth * who.cold * warmer) * (1 - TOO_HOT.seatAvoid * tooHotAt(here, who.comfort));
 }
 /** This cold or over, they shiver: 0 not at all … 1 hard. */
-export const shiverOf = (p) => (p.needs.warmth < ROOM.shiverAt ? 0 : 0.4 + 0.6 * clamp01((p.needs.warmth - ROOM.shiverAt) / (1 - ROOM.shiverAt)));
+export const shiverOf = (p) => p.needs.warmth < ROOM.shiverAt ? 0 : 0.4 + 0.6 * clamp01((p.needs.warmth - ROOM.shiverAt) / (1 - ROOM.shiverAt));

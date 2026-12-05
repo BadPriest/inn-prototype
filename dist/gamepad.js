@@ -18,7 +18,26 @@ import { padAlt, padCancel, padConfirm } from "./ui/menu.js";
 import { padTilt } from "./ui/cards.js";
 import { dealStick } from "./ui/deal.js";
 // Standard mapping (what Chrome and Edge give a DualSense or an Xbox pad). `share` is Create on a DualSense, View on Xbox.
-const B = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, share: 8, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15, ps: 16, touchpad: 17 };
+const B = {
+    cross: 0,
+    circle: 1,
+    square: 2,
+    triangle: 3,
+    l1: 4,
+    r1: 5,
+    l2: 6,
+    r2: 7,
+    share: 8,
+    options: 9,
+    l3: 10,
+    r3: 11,
+    up: 12,
+    down: 13,
+    left: 14,
+    right: 15,
+    ps: 16,
+    touchpad: 17,
+};
 const DEAD = 0.22; // stick dead zone
 const MENU_STICK = 0.5; // in menus the stick moves the focus only when pushed this far: a resting stick that drifts doesn't
 const HOLD = 0.5; // seconds: a long press
@@ -44,10 +63,14 @@ export function initPad(h) {
     hooks = h;
     window.addEventListener("gamepadconnected", () => setActive(true));
     // Anything from the keyboard or mouse hands the prompts back to them.
-    window.addEventListener("keydown", (e) => { if (e.isTrusted)
-        setActive(false); }, true);
-    window.addEventListener("pointerdown", (e) => { if (e.isTrusted)
-        setActive(false); }, true);
+    window.addEventListener("keydown", (e) => {
+        if (e.isTrusted)
+            setActive(false);
+    }, true);
+    window.addEventListener("pointerdown", (e) => {
+        if (e.isTrusted)
+            setActive(false);
+    }, true);
 }
 /** The controller is in use: buttons show its glyphs (body.pad). */
 function setActive(on) {
@@ -57,15 +80,31 @@ function setActive(on) {
     document.body.classList.toggle("pad", on);
 }
 /** Whether to show controller buttons in the prompts. */
-export function padActive() { return active; }
+export function padActive() {
+    return active;
+}
 /** Which controller's buttons the prompts name. */
-export function padKind() { return kind; }
+export function padKind() {
+    return kind;
+}
 function kindOf(id) {
     return /054c|playstation|dualsense|dualshock|wireless controller/i.test(id) ? "ps" : "xbox";
 }
 const XBOX = [
-    [/\btouchpad or Create\b/g, "View"], [/✕/g, "A"], [/○/g, "B"], [/□/g, "X"], [/△/g, "Y"], [/\bL1\b/g, "LB"], [/\bR1\b/g, "RB"], [/\bL2\b/g, "LT"], [/\bR2\b/g, "RT"],
-    [/\bL3\b/g, "LS"], [/\bR3\b/g, "RS"], [/\bOptions\b/g, "Menu"], [/\btouchpad\b/g, "View"], [/\bPS5 or similar\b/g, "Xbox or similar"],
+    [/\btouchpad or Create\b/g, "View"],
+    [/✕/g, "A"],
+    [/○/g, "B"],
+    [/□/g, "X"],
+    [/△/g, "Y"],
+    [/\bL1\b/g, "LB"],
+    [/\bR1\b/g, "RB"],
+    [/\bL2\b/g, "LT"],
+    [/\bR2\b/g, "RT"],
+    [/\bL3\b/g, "LS"],
+    [/\bR3\b/g, "RS"],
+    [/\bOptions\b/g, "Menu"],
+    [/\btouchpad\b/g, "View"],
+    [/\bPS5 or similar\b/g, "Xbox or similar"],
 ];
 /** Text written with PlayStation buttons, in the buttons of the controller in use. */
 export function padText(text) {
@@ -94,7 +133,14 @@ function key(k, opts = {}) {
         window.dispatchEvent(new KeyboardEvent("keyup", init));
 }
 function pointer(type, at) {
-    const ev = new PointerEvent(type, { clientX: at.x, clientY: at.y, button: 0, pointerType: "mouse", bubbles: true, cancelable: true });
+    const ev = new PointerEvent(type, {
+        clientX: at.x,
+        clientY: at.y,
+        button: 0,
+        pointerType: "mouse",
+        bubbles: true,
+        cancelable: true,
+    });
     (type === "pointerup" ? window : hooks.canvas).dispatchEvent(ev);
 }
 const stick = (x, y) => {
@@ -109,7 +155,9 @@ export function pollPad(dt) {
     if (!hooks)
         return;
     const pads = navigator.getGamepads?.() ?? [];
-    const pad = [...pads].find((p) => p && p.connected && p.mapping === "standard") ?? [...pads].find((p) => p && p.connected) ?? null;
+    const pad = [...pads].find((p) => p && p.connected && p.mapping === "standard") ??
+        [...pads].find((p) => p && p.connected) ??
+        null;
     if (!pad) {
         if (lastIndex >= 0) {
             hooks.setWalk(null, false);
@@ -130,10 +178,12 @@ export function pollPad(dt) {
     const btn = pad.buttons.map((b) => b.pressed);
     const pressed = (i) => btn[i] && !prev[i];
     const released = (i) => !btn[i] && prev[i];
-    btn.forEach((b, i) => { if (b && !prev[i]) {
-        downAt[i] = now;
-        longFired[i] = false;
-    } });
+    btn.forEach((b, i) => {
+        if (b && !prev[i]) {
+            downAt[i] = now;
+            longFired[i] = false;
+        }
+    });
     const heldFor = (i) => (btn[i] ? now - (downAt[i] ?? now) : 0);
     const left = stick(pad.axes[0] ?? 0, pad.axes[1] ?? 0);
     const right = stick(pad.axes[2] ?? 0, pad.axes[3] ?? 0);
@@ -145,9 +195,26 @@ export function pollPad(dt) {
         hooks.setWalk(null, false);
         hideCursor();
         // Move: the D-pad or the left stick, repeating like a held key.
-        const dpad = btn[B.up] ? "ArrowUp" : btn[B.down] ? "ArrowDown" : btn[B.left] ? "ArrowLeft" : btn[B.right] ? "ArrowRight" : "";
+        const dpad = btn[B.up]
+            ? "ArrowUp"
+            : btn[B.down]
+                ? "ArrowDown"
+                : btn[B.left]
+                    ? "ArrowLeft"
+                    : btn[B.right]
+                        ? "ArrowRight"
+                        : "";
         const firm = left && !dpad && Math.hypot(left.x, left.y) > MENU_STICK ? left : null;
-        const dir = dpad || (firm ? (Math.abs(firm.x) > Math.abs(firm.y) ? (firm.x > 0 ? "ArrowRight" : "ArrowLeft") : firm.y > 0 ? "ArrowDown" : "ArrowUp") : "");
+        const dir = dpad ||
+            (firm
+                ? Math.abs(firm.x) > Math.abs(firm.y)
+                    ? firm.x > 0
+                        ? "ArrowRight"
+                        : "ArrowLeft"
+                    : firm.y > 0
+                        ? "ArrowDown"
+                        : "ArrowUp"
+                : "");
         if (dir !== stickDir) {
             stickDir = dir;
             if (dir) {

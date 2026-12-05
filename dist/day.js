@@ -5,7 +5,7 @@ import { chargeWear } from "./wear.js";
 import { placeStanding, supplierDays } from "./supplies.js";
 import { carterSetsOut, roadsThisMorning } from "./roads.js";
 import { shutForWork, worksThisMorning } from "./building.js";
-import { MEALS, TUNING, currentEquipmentId, pieceById, EQUIPMENT, currentDishId, RECIPES, DEFAULT_MENU } from "./data.js";
+import { MEALS, TUNING, currentEquipmentId, pieceById, EQUIPMENT, currentDishId, RECIPES, DEFAULT_MENU, } from "./data.js";
 import { emptyStats } from "./game.js";
 import { defaultLayout, setOnStove } from "./world.js";
 import { callLastOrders, clearPatrons, scheduleRegulars, unlockRegulars } from "./patrons.js";
@@ -155,15 +155,68 @@ export function beginDay(g) {
 }
 export function save(g) {
     try {
-        const regulars = [...g.regulars.values()].map(({ arriveAt, visitedToday, ...rest }) => { void arriveAt; void visitedToday; return rest; });
+        const regulars = [...g.regulars.values()].map(({ arriveAt, visitedToday, ...rest }) => {
+            void arriveAt;
+            void visitedToday;
+            return rest;
+        });
         // The needs log is big: keep it for the last two weeks of days only, so the save stays small.
         const history = g.history.map((d, i) => (i < g.history.length - 14 ? { ...d, unmet: undefined } : d));
-        localStorage.setItem(SAVE_KEY, JSON.stringify({ day: g.day, calendarStart: g.calendarStart, location: g.location, inn: g.inn, weather: g.weather, history, regulars, visitorNotes: g.visitorNotes,
-            menu: [...g.menu], menuChosen: g.menuChosen,
-            layout: g.layout, mealMode: g.mealMode, meals: g.meals.map((m) => ({ id: m.id, from: m.from, to: m.to, menu: [...m.menu] })), betweenMenu: [...g.betweenMenu], upgrades: [...g.upgrades], totalServed: g.totalServed, showObjectives: g.showObjectives, walkthroughStep: g.walkthrough?.step, known: [...g.known], pointsSpent: g.pointsSpent, xp: g.xp, knacks: g.knacks, seasoning: g.seasoning, tinkerCalls: g.tinkerCalls, tinkerStock: g.tinkerStock, usedWaiting: g.usedWaiting, tinkerStockedDay: g.tinkerStockedDay, newSkills: g.newSkills, crates: g.crates, coat: g.coat, under: g.under, newGear: g.newGear, insulation: g.insulation, buildingDone: g.buildingDone, works: g.works,
-            purse: g.purse, priceLevel: g.priceLevel, onOrder: g.onOrder, toPlace: g.toPlace, lots: g.lots, slips: g.slips, lastSlips: g.lastSlips, deliveries: g.deliveries, standing: g.standing, standingSkips: g.standingSkips, deliveryLog: g.deliveryLog, roads: g.roads, carter: g.carter, paperPrinted: g.paperPrinted }));
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+            day: g.day,
+            calendarStart: g.calendarStart,
+            location: g.location,
+            inn: g.inn,
+            weather: g.weather,
+            history,
+            regulars,
+            visitorNotes: g.visitorNotes,
+            menu: [...g.menu],
+            menuChosen: g.menuChosen,
+            layout: g.layout,
+            mealMode: g.mealMode,
+            meals: g.meals.map((m) => ({ id: m.id, from: m.from, to: m.to, menu: [...m.menu] })),
+            betweenMenu: [...g.betweenMenu],
+            upgrades: [...g.upgrades],
+            totalServed: g.totalServed,
+            showObjectives: g.showObjectives,
+            walkthroughStep: g.walkthrough?.step,
+            known: [...g.known],
+            pointsSpent: g.pointsSpent,
+            xp: g.xp,
+            knacks: g.knacks,
+            seasoning: g.seasoning,
+            tinkerCalls: g.tinkerCalls,
+            tinkerStock: g.tinkerStock,
+            usedWaiting: g.usedWaiting,
+            tinkerStockedDay: g.tinkerStockedDay,
+            newSkills: g.newSkills,
+            crates: g.crates,
+            coat: g.coat,
+            under: g.under,
+            newGear: g.newGear,
+            insulation: g.insulation,
+            buildingDone: g.buildingDone,
+            works: g.works,
+            purse: g.purse,
+            priceLevel: g.priceLevel,
+            onOrder: g.onOrder,
+            toPlace: g.toPlace,
+            lots: g.lots,
+            slips: g.slips,
+            lastSlips: g.lastSlips,
+            deliveries: g.deliveries,
+            standing: g.standing,
+            standingSkips: g.standingSkips,
+            deliveryLog: g.deliveryLog,
+            roads: g.roads,
+            carter: g.carter,
+            paperPrinted: g.paperPrinted,
+        }));
     }
-    catch { /* storage unavailable: carry on */ }
+    catch {
+        /* storage unavailable: carry on */
+    }
 }
 export function load(g) {
     try {
@@ -224,7 +277,10 @@ export function load(g) {
         g.upgrades = new Set((s.upgrades ?? []).map(currentEquipmentId).filter((id) => pieceById(id)));
         g.totalServed = s.totalServed ?? 0;
         g.showObjectives = s.showObjectives ?? true;
-        g.known = new Set([...SKILLS_DATA.startKnown, ...(Array.isArray(s.known) ? s.known.map(currentDishId) : RECIPES.map((r) => r.id))]);
+        g.known = new Set([
+            ...SKILLS_DATA.startKnown,
+            ...(Array.isArray(s.known) ? s.known.map(currentDishId) : RECIPES.map((r) => r.id)),
+        ]);
         g.pointsSpent = s.pointsSpent ?? 0;
         // Saves from before experience: two for each guest served.
         g.xp = s.xp ?? g.totalServed * 2;
@@ -245,7 +301,8 @@ export function load(g) {
         g.tinkerStockedDay = s.tinkerStockedDay;
         // A tutorial still going in the save is offered again on the welcome, never resumed on its own.
         g.walkthrough = undefined;
-        savedTutorialStep = typeof s.walkthroughStep === "number" && s.walkthroughStep < STEPS.length ? s.walkthroughStep : undefined;
+        savedTutorialStep =
+            typeof s.walkthroughStep === "number" && s.walkthroughStep < STEPS.length ? s.walkthroughStep : undefined;
         // Saves from before coin start with the new keeper's purse.
         if (typeof s.purse === "number")
             g.purse = s.purse;
@@ -256,7 +313,9 @@ export function load(g) {
         if (s.lots)
             g.lots = s.lots;
         else if (s.stock)
-            g.lots = Object.fromEntries(Object.entries(s.stock).filter(([, n]) => n > 0).map(([id, units]) => [id, [{ units, day: g.day }]]));
+            g.lots = Object.fromEntries(Object.entries(s.stock)
+                .filter(([, n]) => n > 0)
+                .map(([id, units]) => [id, [{ units, day: g.day }]]));
         // Saves from before upkeep: the starting firewood, lamp oil and sundries, as if just delivered.
         for (const id of ["firewood", "lampOil", "sundries"])
             if (!(id in g.lots))
@@ -265,11 +324,19 @@ export function load(g) {
         g.lastSlips = s.lastSlips ?? {};
         // Standing orders: a list; saves from when there was one per supplier (by supplier id) become one each, on all their days.
         const st = s.standing;
-        g.standing = Array.isArray(st) ? st : Object.entries((st ?? {})).map(([supplierId, slip], i) => {
-            const sup = SUPPLIERS_DATA.suppliers.find((x) => x.id === supplierId);
-            return { id: -1 - i, supplierId, slip, days: sup ? supplierDays(sup) : [], paused: s.standingPaused?.includes(supplierId) || undefined };
-        });
-        g.standingSkips = Array.isArray(st) ? s.standingSkips ?? [] : [];
+        g.standing = Array.isArray(st)
+            ? st
+            : Object.entries((st ?? {})).map(([supplierId, slip], i) => {
+                const sup = SUPPLIERS_DATA.suppliers.find((x) => x.id === supplierId);
+                return {
+                    id: -1 - i,
+                    supplierId,
+                    slip,
+                    days: sup ? supplierDays(sup) : [],
+                    paused: s.standingPaused?.includes(supplierId) || undefined,
+                };
+            });
+        g.standingSkips = Array.isArray(st) ? (s.standingSkips ?? []) : [];
         g.deliveryLog = s.deliveryLog ?? [];
         g.deliveries = s.deliveries ?? [];
         g.roads = s.roads ? { shut: s.roads.shut, snow: s.roads.snow } : null;
@@ -289,7 +356,9 @@ export function load(g) {
             g.regulars.set(r.id, r);
         g.visitorNotes = s.visitorNotes ?? [];
     }
-    catch { /* ignore a broken save */ }
+    catch {
+        /* ignore a broken save */
+    }
 }
 /** The tutorial's step in the save, if it was still going: offered on the welcome (main.ts). */
 export let savedTutorialStep;
@@ -297,5 +366,7 @@ export function resetSave() {
     try {
         localStorage.removeItem(SAVE_KEY);
     }
-    catch { /* ignore */ }
+    catch {
+        /* ignore */
+    }
 }

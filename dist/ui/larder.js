@@ -1,7 +1,7 @@
 // Card screens for what's already made: the snack bowl on a table, and the pie safe.
 // Same template as cooking (docs/specs/ui.md): what's there now pinned on top, then cards to pick.
 import { setOut } from "../readymade.js";
-import { amount, clearSpoiled, condition, describeUses, have, lotsOf, spoiledNow, stageName, takeStock, throwOutPastFresh } from "../stock.js";
+import { amount, clearSpoiled, condition, describeUses, have, lotsOf, spoiledNow, stageName, takeStock, throwOutPastFresh, } from "../stock.js";
 import { SNACKS, INGREDIENTS } from "../data.js";
 import { returnSlice, storePie, takeSlice } from "../crafting.js";
 import { trayItems, trayRoomFor } from "../serving.js";
@@ -24,7 +24,9 @@ function sourceOf(g, sn) {
 }
 export function openSnackScreen(g, key) {
     const bowl = g.bowls.get(key);
-    const st = { focus: Math.max(0, SNACKS.findIndex((x) => x.id === bowl?.snack)) };
+    const st = {
+        focus: Math.max(0, SNACKS.findIndex((x) => x.id === bowl?.snack)),
+    };
     openMenu(snackSpec(g, key, st));
 }
 function snackSpec(g, key, st) {
@@ -54,7 +56,9 @@ function snackSpec(g, key, st) {
             takeStock(g, [{ id: from.bought, units: 1 }]);
         const again = bowl?.snack === sn.id;
         g.bowls.set(key, { snack: sn.id, left: 1 });
-        g.say(again ? `You fill the bowl with ${sn.name.toLowerCase()} again.` : `You set out a bowl of ${sn.name.toLowerCase()}.`);
+        g.say(again
+            ? `You fill the bowl with ${sn.name.toLowerCase()} again.`
+            : `You set out a bowl of ${sn.name.toLowerCase()}.`);
         g.bus.emit({ type: "MenuSound", sound: "tick" });
         closeAll();
     };
@@ -63,27 +67,83 @@ function snackSpec(g, key, st) {
         const from = sourceOf(g, sn);
         const off = !from || !empty;
         return {
-            pick: String(i), icon: sn.icon, name: sn.name, tags: sn.tags, on: here, off, focus: i === st.focus,
-            status: here && !empty ? `on the ${where} now` : from ? from.label : sn.madeAt ? `make a batch at the ${STATION_WORDS[sn.madeAt]}` : "none in the pantry",
+            pick: String(i),
+            icon: sn.icon,
+            name: sn.name,
+            tags: sn.tags,
+            on: here,
+            off,
+            focus: i === st.focus,
+            status: here && !empty
+                ? `on the ${where} now`
+                : from
+                    ? from.label
+                    : sn.madeAt
+                        ? `make a batch at the ${STATION_WORDS[sn.madeAt]}`
+                        : "none in the pantry",
             tone: here && empty ? "warn" : here ? "good" : from ? undefined : "muted",
-            detail: [sn.blurb, ...sn.effects.map((e) => e.shown).filter(Boolean).map((t) => `<div class="eff">✦ ${t}</div>`)].filter(Boolean).join(" "),
+            detail: [
+                sn.blurb,
+                ...sn.effects
+                    .map((e) => e.shown)
+                    .filter(Boolean)
+                    .map((t) => `<div class="eff">✦ ${t}</div>`),
+            ]
+                .filter(Boolean)
+                .join(" "),
             fact: sn.effects.find((e) => e.shown)?.shown,
-            does: !empty ? "The bowl isn't empty yet" : !from ? (sn.madeAt ? "None ready: make a batch first" : "None left: order more at the desk") : here ? "Fill it again" : "Set out a bowl",
+            does: !empty
+                ? "The bowl isn't empty yet"
+                : !from
+                    ? sn.madeAt
+                        ? "None ready: make a batch first"
+                        : "None left: order more at the desk"
+                    : here
+                        ? "Fill it again"
+                        : "Set out a bowl",
         };
     });
     const pct = bowl ? Math.round(bowl.left * 100) : 0;
     const now = bowl && current
-        ? resultPanel({ icon: current.icon, name: `${current.name} on the ${where}`, tags: current.tags,
-            meta: `<div class="meter"><span style="width:${pct}%"></span></div>${bowl.left < 0.15 ? "Empty" : `About ${pct}% left`}` })
-        : resultPanel({ icon: "🥣", name: `No bowl on the ${where}`, tags: [], meta: "Pick a snack to set one out", empty: true });
+        ? resultPanel({
+            icon: current.icon,
+            name: `${current.name} on the ${where}`,
+            tags: current.tags,
+            meta: `<div class="meter"><span style="width:${pct}%"></span></div>${bowl.left < 0.15 ? "Empty" : `About ${pct}% left`}`,
+        })
+        : resultPanel({
+            icon: "🥣",
+            name: `No bowl on the ${where}`,
+            tags: [],
+            meta: "Pick a snack to set one out",
+            empty: true,
+        });
     return {
         title: where === "counter" ? "🥜 Snacks for the counter" : "🥜 Snacks for the table",
         subtitle: `On the house${where === "counter" ? ", for the stools beside it" : ""} · salty ones make guests thirsty, and thirsty guests order drinks`,
         summary: now,
         cards: `${heading(`Snacks`, `${empty ? "choose one" : "the bowl can be filled once it's empty"}`)}${grid(cards)}`,
         onPick: (v) => setOut(Number(v)),
-        nav: { count: () => SNACKS.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; refresh(); }, use: setOut },
-        alt: bowl ? { label: "Clear the bowl away", run: () => { g.bowls.delete(key); g.say("You clear the snack bowl away."); g.bus.emit({ type: "MenuSound", sound: "tick" }); closeAll(); } } : undefined,
+        nav: {
+            count: () => SNACKS.length,
+            focus: () => st.focus,
+            setFocus: (i) => {
+                st.focus = i;
+                refresh();
+            },
+            use: setOut,
+        },
+        alt: bowl
+            ? {
+                label: "Clear the bowl away",
+                run: () => {
+                    g.bowls.delete(key);
+                    g.say("You clear the snack bowl away.");
+                    g.bus.emit({ type: "MenuSound", sound: "tick" });
+                    closeAll();
+                },
+            }
+            : undefined,
     };
 }
 // ---------------------------------------------------------------------------
@@ -106,7 +166,12 @@ function pieSpec(g, st) {
     const full = g.pieSafe.length >= g.pieSafeCapacity;
     // One list for the keyboard: whole pies to put away, then pies in the safe, then slices you could put back.
     const bought = have(g, "bakersPie");
-    const picks = [...wholes.map((w) => `store:${w.id}`), ...(bought >= 1 ? ["bought:"] : []), ...g.pieSafe.map((p) => `take:${p.id}`), ...slices.map((s) => `back:${s.id}`)];
+    const picks = [
+        ...wholes.map((w) => `store:${w.id}`),
+        ...(bought >= 1 ? ["bought:"] : []),
+        ...g.pieSafe.map((p) => `take:${p.id}`),
+        ...slices.map((s) => `back:${s.id}`),
+    ];
     st.focus = Math.min(st.focus, Math.max(0, picks.length - 1));
     const refresh = () => {
         if (!g.pieSafe.length && !trayItems(g).some((i) => i.recipeId === "pie") && have(g, "bakersPie") < 1) {
@@ -134,30 +199,57 @@ function pieSpec(g, st) {
         refresh();
     };
     const store = wholes.map((w, i) => ({
-        pick: `store:${w.id}`, icon: "🥧", name: w.name, tags: w.tags, off: full, focus: i === st.focus,
-        fact: pips(w.whole ?? 0, w.whole ?? 0), status: full ? "the safe is full" : "whole, from the oven", tone: full ? "warn" : undefined,
+        pick: `store:${w.id}`,
+        icon: "🥧",
+        name: w.name,
+        tags: w.tags,
+        off: full,
+        focus: i === st.focus,
+        fact: pips(w.whole ?? 0, w.whole ?? 0),
+        status: full ? "the safe is full" : "whole, from the oven",
+        tone: full ? "warn" : undefined,
         detail: `${w.whole ?? 0} slices once it's in the safe.`,
         does: full ? "Sell or serve a pie first" : "Put it in the safe",
     }));
-    const boughtCard = bought >= 1 ? [{
-            pick: "bought:", icon: "🥧", name: "Baker's pie", off: full, focus: wholes.length === st.focus,
-            fact: `${Math.floor(bought)} in the pantry`, status: full ? "the safe is full" : "set one out", tone: full ? "warn" : "good",
-            detail: "Bought from the baker: six slices, pleasant enough, nothing special.",
-            does: full ? "Sell or serve a pie first" : "Put one in the safe",
-        }] : [];
+    const boughtCard = bought >= 1
+        ? [
+            {
+                pick: "bought:",
+                icon: "🥧",
+                name: "Baker's pie",
+                off: full,
+                focus: wholes.length === st.focus,
+                fact: `${Math.floor(bought)} in the pantry`,
+                status: full ? "the safe is full" : "set one out",
+                tone: full ? "warn" : "good",
+                detail: "Bought from the baker: six slices, pleasant enough, nothing special.",
+                does: full ? "Sell or serve a pie first" : "Put one in the safe",
+            },
+        ]
+        : [];
     const pies = g.pieSafe.map((p, i0) => {
         const old = g.day - p.bakedDay >= 1;
         return {
-            pick: `take:${p.id}`, icon: "🥧", name: p.item.name.replace(/^Day-old (\w)/, (_m, c) => c.toUpperCase()),
-            tags: p.item.tags, off: !room, focus: wholes.length + boughtCard.length + i0 === st.focus,
-            fact: pips(p.left, p.total), status: `${p.left} of ${p.total} left${old ? " · day-old" : ""}`, tone: old ? "warn" : undefined,
+            pick: `take:${p.id}`,
+            icon: "🥧",
+            name: p.item.name.replace(/^Day-old (\w)/, (_m, c) => c.toUpperCase()),
+            tags: p.item.tags,
+            off: !room,
+            focus: wholes.length + boughtCard.length + i0 === st.focus,
+            fact: pips(p.left, p.total),
+            status: `${p.left} of ${p.total} left${old ? " · day-old" : ""}`,
+            tone: old ? "warn" : undefined,
             detail: `${p.item.readyMade ? "From the baker. " : ""}${old ? "Baked yesterday: it goes to the hens tomorrow." : "Baked today."}`,
             does: room ? "Cut a slice onto your tray" : "No room on your trays",
         };
     });
     const back = slices.map((s, i) => ({
-        pick: `back:${s.id}`, icon: "🍰", name: s.name, focus: wholes.length + boughtCard.length + g.pieSafe.length + i === st.focus,
-        status: s.ticketName ? `was for ${s.ticketName}` : "on your tray", tags: s.tags,
+        pick: `back:${s.id}`,
+        icon: "🍰",
+        name: s.name,
+        focus: wholes.length + boughtCard.length + g.pieSafe.length + i === st.focus,
+        status: s.ticketName ? `was for ${s.ticketName}` : "on your tray",
+        tags: s.tags,
         does: "Put it back in the pie",
     }));
     const html = `
@@ -172,7 +264,15 @@ function pieSpec(g, st) {
         flavour: "Pies keep for the day they're baked. Tomorrow they're day-old; the day after, they go to the hens.",
         cards: html,
         onPick: use,
-        nav: { count: () => picks.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; refresh(); }, use: (i) => use(picks[i]) },
+        nav: {
+            count: () => picks.length,
+            focus: () => st.focus,
+            setFocus: (i) => {
+                st.focus = i;
+                refresh();
+            },
+            use: (i) => use(picks[i]),
+        },
     };
 }
 // ---------------------------------------------------------------------------
@@ -191,7 +291,9 @@ export function openPantryScreen(g) {
         const shelves = INGREDIENTS.filter((x) => x.worth > 0 && lotsOf(g, x.id).some((l) => l.units > 0.001))
             .map((x) => ({ x, c: condition(g, x.id) }))
             // What needs using or clearing first: spoiled, then turning, then soonest to turn.
-            .sort((a, b) => Number(b.c.spoiled > 0) - Number(a.c.spoiled > 0) || Number(b.c.turning > 0) - Number(a.c.turning > 0) || (a.c.nextTurn ?? 1e9) - (b.c.nextTurn ?? 1e9));
+            .sort((a, b) => Number(b.c.spoiled > 0) - Number(a.c.spoiled > 0) ||
+            Number(b.c.turning > 0) - Number(a.c.turning > 0) ||
+            (a.c.nextTurn ?? 1e9) - (b.c.nextTurn ?? 1e9));
         const spoiled = spoiledNow(g);
         const cards = shelves.map(({ x, c }, i) => {
             const parts = [
@@ -201,12 +303,24 @@ export function openPantryScreen(g) {
             ].filter(Boolean);
             const soon = c.fresh > 0 && c.nextTurn !== undefined && c.nextTurn < 2;
             return {
-                pick: x.id, icon: x.icon, name: x.name, tags: x.tags, focus: i === st.focus,
+                pick: x.id,
+                icon: x.icon,
+                name: x.name,
+                tags: x.tags,
+                focus: i === st.focus,
                 fact: amount(x.id, have(g, x.id)),
-                status: c.spoiled > 0 ? `${amount(x.id, c.spoiled)} spoiled` : c.turning > 0 ? `${amount(x.id, c.turning)} ${stageName(c.turningStage ?? "onTheTurn")}` : soon ? `turns ${untilWords(c.nextTurn)}` : "",
+                status: c.spoiled > 0
+                    ? `${amount(x.id, c.spoiled)} spoiled`
+                    : c.turning > 0
+                        ? `${amount(x.id, c.turning)} ${stageName(c.turningStage ?? "onTheTurn")}`
+                        : soon
+                            ? `turns ${untilWords(c.nextTurn)}`
+                            : "",
                 tone: c.spoiled > 0 ? "warn" : c.turning > 0 || soon ? "warn" : undefined,
                 detail: `On the shelves: ${parts.join(", ")}.${c.fresh > 0 && c.nextTurn !== undefined && c.nextTurn < 60 ? ` The fresh turns ${untilWords(c.nextTurn)}.` : ""}${c.turning > 0 ? ` Cooking takes the fresh first; once it's gone, a dish made with the ${stageName(c.turningStage ?? "onTheTurn")} shows it.` : ""}${c.spoiled > 0 ? " Spoiled can't be used." : ""}`,
-                does: c.turning > 0 || c.spoiled > 0 ? `Throw out the ${[c.turning > 0 ? stageName(c.turningStage ?? "onTheTurn") : "", c.spoiled > 0 ? "spoiled" : ""].filter(Boolean).join(" and ")} ${x.name.toLowerCase()}` : undefined,
+                does: c.turning > 0 || c.spoiled > 0
+                    ? `Throw out the ${[c.turning > 0 ? stageName(c.turningStage ?? "onTheTurn") : "", c.spoiled > 0 ? "spoiled" : ""].filter(Boolean).join(" and ")} ${x.name.toLowerCase()}`
+                    : undefined,
             };
         });
         /** Pick an ingredient that's past fresh: throw that out (asked first). */
@@ -218,8 +332,15 @@ export function openPantryScreen(g) {
             askChoice({
                 title: `Throw out the old ${name}?`,
                 body: `<p>${describeUses([{ id, units: c.turning + c.spoiled }])} that's past fresh goes to the hens. The fresh stays.</p>`,
-                confirm: "Throw it out", cancel: "Keep it",
-                onConfirm: () => { const n = throwOutPastFresh(g, id); back(); g.bus.emit({ type: "MenuSound", sound: "tick" }); g.say(`You throw out ${describeUses([{ id, units: n }])}.`); replaceMenu(build()); },
+                confirm: "Throw it out",
+                cancel: "Keep it",
+                onConfirm: () => {
+                    const n = throwOutPastFresh(g, id);
+                    back();
+                    g.bus.emit({ type: "MenuSound", sound: "tick" });
+                    g.say(`You throw out ${describeUses([{ id, units: n }])}.`);
+                    replaceMenu(build());
+                },
                 onCancel: () => back(),
             });
         };
@@ -233,11 +354,23 @@ export function openPantryScreen(g) {
         };
         return {
             title: "🧺 Pantry",
-            subtitle: shelves.length ? "What's on the shelves, and how it's keeping · order more at the desk (Supplies)" : "The shelves are bare · order supplies at the desk",
+            subtitle: shelves.length
+                ? "What's on the shelves, and how it's keeping · order more at the desk (Supplies)"
+                : "The shelves are bare · order supplies at the desk",
             cards: cards.length ? grid(cards) : `<div class="muted">Nothing left. Water from the pump is always there.</div>`,
             onPick: (v) => throwOut(v),
-            nav: { count: () => cards.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: (i) => throwOut(cards[i]?.pick ?? "") },
-            confirm: spoiled.length ? { label: "🗑️ Clear out the spoiled", sub: describeUses(spoiled), run: clear } : undefined,
+            nav: {
+                count: () => cards.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: (i) => throwOut(cards[i]?.pick ?? ""),
+            },
+            confirm: spoiled.length
+                ? { label: "🗑️ Clear out the spoiled", sub: describeUses(spoiled), run: clear }
+                : undefined,
         };
     };
     openMenu(build());

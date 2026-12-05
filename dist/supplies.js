@@ -9,14 +9,24 @@ import { fmtMoney, spend } from "./money.js";
 import { addStock, amount } from "./stock.js";
 import { canFetch } from "./shop.js";
 import { CALENDAR, TUNING } from "./data.js";
-const WEEKDAY_IDS = { Monday: "mon", Tuesday: "tue", Wednesday: "wed", Thursday: "thu", Friday: "fri", Saturday: "sat", Sunday: "sun" };
+const WEEKDAY_IDS = {
+    Monday: "mon",
+    Tuesday: "tue",
+    Wednesday: "wed",
+    Thursday: "thu",
+    Friday: "fri",
+    Saturday: "sat",
+    Sunday: "sun",
+};
 /** The suppliers at this inn's location, with the location's own terms for them. Only those with something to put on a slip. */
 export function suppliersHere(g) {
     const loc = LOCATIONS_DATA.locations.find((l) => l.id === (g.location ?? "town")) ?? LOCATIONS_DATA.locations[0];
     return loc.suppliers
         .map((o) => {
         const base = SUPPLIERS_DATA.suppliers.find((s) => s.id === o.id);
-        return base ? { ...base, ...o, inventory: o.inventory ? [...base.inventory, ...o.inventory] : base.inventory } : undefined;
+        return base
+            ? { ...base, ...o, inventory: o.inventory ? [...base.inventory, ...o.inventory] : base.inventory }
+            : undefined;
     })
         .filter((s) => !!s && s.inventory.some((l) => !!l.pack && INGREDIENTS.some((i) => i.id === l.item)));
 }
@@ -50,7 +60,7 @@ export function backIn(g, id) {
 export function seasonsText(id) {
     const s = INGREDIENTS_DATA.ingredients.find((i) => i.id === id)?.seasons ?? [];
     const names = CALENDAR.seasons.filter((x) => s.includes(x.id)).map((x) => x.name.toLowerCase());
-    return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "";
+    return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "");
 }
 /** Off the slip: whatever's out of season. */
 function dropOutOfSeason(g, slip) {
@@ -85,7 +95,15 @@ export function deliveryDaysText(s) {
         return "doesn't deliver";
     if (s.deliveryDays === "daily")
         return "delivers every morning";
-    const names = { mon: "Mondays", tue: "Tuesdays", wed: "Wednesdays", thu: "Thursdays", fri: "Fridays", sat: "Saturdays", sun: "Sundays" };
+    const names = {
+        mon: "Mondays",
+        tue: "Tuesdays",
+        wed: "Wednesdays",
+        thu: "Thursdays",
+        fri: "Fridays",
+        sat: "Saturdays",
+        sun: "Sundays",
+    };
     return `delivers ${s.deliveryDays.map((d) => names[d]).join(" and ")}`;
 }
 /** Send the slip: paid now, it comes with the carter. */
@@ -110,7 +128,15 @@ export function sendSlip(g, s) {
 export function supplierDays(s) {
     return !s.deliveryDays ? [] : s.deliveryDays === "daily" ? Object.values(WEEKDAY_IDS) : [...s.deliveryDays];
 }
-const DAY_NAMES = { mon: "Mondays", tue: "Tuesdays", wed: "Wednesdays", thu: "Thursdays", fri: "Fridays", sat: "Saturdays", sun: "Sundays" };
+const DAY_NAMES = {
+    mon: "Mondays",
+    tue: "Tuesdays",
+    wed: "Wednesdays",
+    thu: "Thursdays",
+    fri: "Fridays",
+    sat: "Saturdays",
+    sun: "Sundays",
+};
 export const dayName = (id) => DAY_NAMES[id]?.slice(0, -1) ?? id;
 /** When a standing order comes: "every morning", "on Mondays and Fridays". */
 export function standingWhen(o) {
@@ -120,7 +146,9 @@ export function standingWhen(o) {
         return "every morning";
     if (all.length && all.every((d) => o.days.includes(d)) && s?.deliveryDays !== "daily")
         return `on ${deliveryDaysText(s).replace("delivers ", "")}`;
-    const names = Object.values(WEEKDAY_IDS).filter((d) => o.days.includes(d)).map((d) => DAY_NAMES[d]);
+    const names = Object.values(WEEKDAY_IDS)
+        .filter((d) => o.days.includes(d))
+        .map((d) => DAY_NAMES[d]);
     return `on ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0]}`;
 }
 /** The next delivery day a standing order is placed for. */
@@ -152,7 +180,9 @@ export function sendStanding(g, s) {
 export function pauseStanding(g, o, paused) {
     o.paused = paused || undefined;
     const name = SUPPLIERS_DATA.suppliers.find((x) => x.id === o.supplierId)?.name ?? o.supplierId;
-    g.say(paused ? `⏸ A standing order with ${name} is paused: nothing more is placed until you resume it. Anything already sent still comes.` : `📌 A standing order with ${name} is resumed: it's placed again from tomorrow morning.`);
+    g.say(paused
+        ? `⏸ A standing order with ${name} is paused: nothing more is placed until you resume it. Anything already sent still comes.`
+        : `📌 A standing order with ${name} is resumed: it's placed again from tomorrow morning.`);
 }
 /** A standing order's days: one on or off (never none). */
 export function toggleStandingDay(o, day) {
@@ -201,7 +231,10 @@ export function placeStanding(g) {
             continue;
         const s = SUPPLIERS_DATA.suppliers.find((x) => x.id === o.supplierId);
         const day = s && nextStandingDay(g, s, o);
-        if (!s || day === undefined || g.deliveries.some((d) => d.standingId === o.id && d.day === day) || g.standingSkips.includes(`${o.id}@${day}`))
+        if (!s ||
+            day === undefined ||
+            g.deliveries.some((d) => d.standingId === o.id && d.day === day) ||
+            g.standingSkips.includes(`${o.id}@${day}`))
             continue;
         const slip = { ...o.slip };
         dropOutOfSeason(g, slip);
@@ -264,7 +297,12 @@ export function deliverySpot(g) {
     // In a corner of the kitchen if one's free (else along a wall), nearest the pantry, out of every doorway
     // and off the spots where the keeper stands to use things.
     const inTheWay = new Set(w.furniture.flatMap((f) => w.approachTiles(f)).map((t) => `${t.x},${t.y}`));
-    const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const sides = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+    ];
     let best = null, bestD = Infinity;
     for (let y = 0; y < w.h; y++)
         for (let x = 0; x < w.w; x++) {

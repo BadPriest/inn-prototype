@@ -25,7 +25,9 @@ export function itemLabel(i) {
         return `${iconFor(i.recipeId)} A pot of ${i.name.toLowerCase()} for the urn (${i.whole} cups)`;
     if (i.whole && i.recipeId === "bread")
         return `${iconFor(i.recipeId)} A batch of ${i.name.toLowerCase()} for the bread case (${i.whole} slices)`;
-    const base = i.whole ? `${iconFor(i.recipeId, i.garnish)} Whole ${i.name.charAt(0).toLowerCase()}${i.name.slice(1)} (${i.whole} slices)` : `${iconFor(i.recipeId, i.garnish)} ${i.name}`;
+    const base = i.whole
+        ? `${iconFor(i.recipeId, i.garnish)} Whole ${i.name.charAt(0).toLowerCase()}${i.name.slice(1)} (${i.whole} slices)`
+        : `${iconFor(i.recipeId, i.garnish)} ${i.name}`;
     return i.ticketName ? `${base} → ${i.ticketName}` : base;
 }
 const slotsOfItem = (it) => (it.whole ? Math.max(2, traySlotsOf(it.recipeId)) : traySlotsOf(it.recipeId));
@@ -158,7 +160,9 @@ export function startPour(g, from, recipeId) {
         g.say(`The ${drink} barrel is dry. Order more at the desk.`);
         return;
     }
-    const piece = tap ? pieceById(g.world.furniture.find((f) => f.tap === drink)?.equip?.id ?? "") : pieceById(g.world.slot(from)?.f.equip?.id ?? "");
+    const piece = tap
+        ? pieceById(g.world.furniture.find((f) => f.tap === drink)?.equip?.id ?? "")
+        : pieceById(g.world.slot(from)?.f.equip?.id ?? "");
     const seconds = piece?.serveSeconds ?? pieceById(tap ? "aleBarrel" : "teaUrn")?.serveSeconds ?? [2, 0.2];
     g.pouring = { id: uid(), from, recipeId, at: { ...g.keeper.pos }, progress: 0, total: organic(seconds) };
     g.bus.emit({ type: "PourStarted", id: g.pouring.id, from: tap ? "tap" : "urn" });
@@ -260,7 +264,13 @@ export function serveUnasked(g, p, item) {
         g.speak(p, "For me? Oh!", 1, true);
     g.stats.served++;
     g.totalServed++;
-    p.consuming = { icon: iconFor(item.recipeId, item.garnish) || "🥣", kind: item.kind, from: g.minute, tags: item.tags, needs: needsOf(item.recipeId) };
+    p.consuming = {
+        icon: iconFor(item.recipeId, item.garnish) || "🥣",
+        kind: item.kind,
+        from: g.minute,
+        tags: item.tags,
+        needs: needsOf(item.recipeId),
+    };
     g.stats.outcomes[v.outcome] = (g.stats.outcomes[v.outcome] ?? 0) + 1;
     g.bus.emit({ type: "ServeOutcome", patronId: p.id, outcome: v.outcome, score: v.score });
     gainXp(g, v.outcome);
@@ -315,7 +325,13 @@ export function deliverTo(g, p, quiet = false, extra = []) {
         g.speak(p, v.line, 1, true);
     g.stats.served++;
     g.totalServed++;
-    p.consuming = { icon: iconFor(item.recipeId, item.garnish) || "🥣", kind: item.kind, from: g.minute, tags: item.tags, needs: needsOf(item.recipeId) };
+    p.consuming = {
+        icon: iconFor(item.recipeId, item.garnish) || "🥣",
+        kind: item.kind,
+        from: g.minute,
+        tags: item.tags,
+        needs: needsOf(item.recipeId),
+    };
     g.stats.outcomes[v.outcome] = (g.stats.outcomes[v.outcome] ?? 0) + 1;
     g.bus.emit({ type: "ServeOutcome", patronId: p.id, outcome: v.outcome, score: v.score });
     gainXp(g, v.outcome);

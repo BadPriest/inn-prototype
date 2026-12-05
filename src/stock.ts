@@ -13,9 +13,17 @@ import { ECONOMY_DATA, INGREDIENTS_DATA, SPOILAGE_DATA } from "./gamedata.gen.js
 import type { StageEffect } from "./gamedata.js";
 
 /** Some of an ingredient. `stages`: the only stages a dish takes it at (stale fish won't fry); any, if not given. `prefer`: the stage taken first (the cook's choice). */
-export interface Use { id: string; units: number; stages?: string[]; prefer?: string }
+export interface Use {
+  id: string;
+  units: number;
+  stages?: string[];
+  prefer?: string;
+}
 /** A batch on the shelves: how much, and the day it came in. */
-export interface Lot { units: number; day: number }
+export interface Lot {
+  units: number;
+  day: number;
+}
 
 /** The tag a dish made all from fresh stock carries. */
 export const FRESH_TAG = "fresh";
@@ -24,18 +32,31 @@ const ingredient = (id: string) => INGREDIENTS.find((x) => x.id === id);
 export const isFree = (id: string) => (ingredient(id)?.worth ?? 0) === 0;
 export const unitsOf = (id: string) => ingredient(id)?.unit ?? "unit";
 export const nameOf = (id: string) => ingredient(id)?.name ?? id;
-const IRREGULAR: Record<string, string> = { loaf: "loaves", pinch: "pinches", bunch: "bunches", lb: "lb", handful: "handfuls", bowlful: "bowlfuls" };
+const IRREGULAR: Record<string, string> = {
+  loaf: "loaves",
+  pinch: "pinches",
+  bunch: "bunches",
+  lb: "lb",
+  handful: "handfuls",
+  bowlful: "bowlfuls",
+};
 /** "1 loaf", "6 loaves", "2.5 lb". */
 export function amount(id: string, n: number): string {
   const unit = unitsOf(id);
   const shown = +n.toFixed(1);
-  return `${shown} ${shown === 1 ? unit : IRREGULAR[unit] ?? `${unit}s`}`;
+  return `${shown} ${shown === 1 ? unit : (IRREGULAR[unit] ?? `${unit}s`)}`;
 }
 
 // ---------------------------------------------------------------------------
 // Ageing
 
-export interface Stage { id: string; index: number; last: boolean; effect: StageEffect; nextAt?: number }
+export interface Stage {
+  id: string;
+  index: number;
+  last: boolean;
+  effect: StageEffect;
+  nextAt?: number;
+}
 
 const NO_EFFECT: StageEffect = { addTags: [], removeTags: [], priceFactor: 1, tastePenalty: 0 };
 
@@ -43,28 +64,55 @@ const NO_EFFECT: StageEffect = { addTags: [], removeTags: [], priceFactor: 1, ta
 function stagesOf(id: string): { id: string; at: number; effect: StageEffect }[] {
   const ing = INGREDIENTS_DATA.ingredients.find((x) => x.id === id);
   const profile = SPOILAGE_DATA.profiles[ing?.spoilage ?? "keeps"] ?? SPOILAGE_DATA.profiles.keeps;
-  return Object.entries(profile.stages).sort((a, b) => a[1] - b[1]).map(([sid, at]) => ({
-    id: sid, at,
-    effect: { ...NO_EFFECT, ...SPOILAGE_DATA.stageEffects[sid], ...profile.stageEffects?.[sid], ...ing?.spoilageOverrides?.[sid] } as StageEffect,
-  }));
+  return Object.entries(profile.stages)
+    .sort((a, b) => a[1] - b[1])
+    .map(([sid, at]) => ({
+      id: sid,
+      at,
+      effect: {
+        ...NO_EFFECT,
+        ...SPOILAGE_DATA.stageEffects[sid],
+        ...profile.stageEffects?.[sid],
+        ...ing?.spoilageOverrides?.[sid],
+      } as StageEffect,
+    }));
 }
 
 /** Days old: nothing ages on the day it arrives; from the next morning, by the clock. */
-export const ageOf = (g: Game, lot: Lot): number => Math.max(0, g.day + g.minute / TUNING.dayLengthMinutes - (lot.day + 1));
+export const ageOf = (g: Game, lot: Lot): number =>
+  Math.max(0, g.day + g.minute / TUNING.dayLengthMinutes - (lot.day + 1));
 
 export function stageOf(g: Game, id: string, lot: Lot): Stage {
   const stages = stagesOf(id);
   const age = ageOf(g, lot);
   let i = 0;
   while (i + 1 < stages.length && age >= stages[i + 1].at) i++;
-  return { id: stages[i].id, index: i, last: i === stages.length - 1, effect: stages[i].effect, nextAt: stages[i + 1] ? stages[i + 1].at - age : undefined };
+  return {
+    id: stages[i].id,
+    index: i,
+    last: i === stages.length - 1,
+    effect: stages[i].effect,
+    nextAt: stages[i + 1] ? stages[i + 1].at - age : undefined,
+  };
 }
 
 const usable = (g: Game, id: string, lot: Lot) => !stageOf(g, id, lot).effect.unservable;
 
 /** A stage's name for people: "fresh", "on the turn", "stale", "spoiled", "sour"… */
 export function stageName(stageId: string): string {
-  return ({ fresh: "fresh", onTheTurn: "on the turn", stale: "stale", spoiled: "spoiled", sour: "sour", curdled: "curdled", flat: "flat" } as Record<string, string>)[stageId] ?? stageId;
+  return (
+    (
+      {
+        fresh: "fresh",
+        onTheTurn: "on the turn",
+        stale: "stale",
+        spoiled: "spoiled",
+        sour: "sour",
+        curdled: "curdled",
+        flat: "flat",
+      } as Record<string, string>
+    )[stageId] ?? stageId
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -86,13 +134,27 @@ export function have(g: Game, id: string, stages?: string[]): number {
 }
 
 /** Everything on the shelves, by how it's keeping: fresh, past fresh (still usable), spoiled. */
-export function condition(g: Game, id: string): { fresh: number; turning: number; spoiled: number; turningStage?: string; nextTurn?: number } {
-  const out = { fresh: 0, turning: 0, spoiled: 0 } as { fresh: number; turning: number; spoiled: number; turningStage?: string; nextTurn?: number };
+export function condition(
+  g: Game,
+  id: string,
+): { fresh: number; turning: number; spoiled: number; turningStage?: string; nextTurn?: number } {
+  const out = { fresh: 0, turning: 0, spoiled: 0 } as {
+    fresh: number;
+    turning: number;
+    spoiled: number;
+    turningStage?: string;
+    nextTurn?: number;
+  };
   for (const l of lotsOf(g, id)) {
     const s = stageOf(g, id, l);
     if (s.effect.unservable) out.spoiled += l.units;
-    else if (s.index === 0) { out.fresh += l.units; if (s.nextAt !== undefined) out.nextTurn = Math.min(out.nextTurn ?? Infinity, s.nextAt); }
-    else { out.turning += l.units; out.turningStage ??= s.id; }
+    else if (s.index === 0) {
+      out.fresh += l.units;
+      if (s.nextAt !== undefined) out.nextTurn = Math.min(out.nextTurn ?? Infinity, s.nextAt);
+    } else {
+      out.turning += l.units;
+      out.turningStage ??= s.id;
+    }
   }
   return out;
 }
@@ -102,7 +164,10 @@ export function addStock(g: Game, id: string, units: number, day = g.day): void 
   const lots = (g.lots[id] ??= []);
   const same = lots.find((l) => l.day === day);
   if (same) same.units += units;
-  else { lots.push({ units, day }); lots.sort((a, b) => a.day - b.day); }
+  else {
+    lots.push({ units, day });
+    lots.sort((a, b) => a.day - b.day);
+  }
 }
 
 /** What one go of a recipe takes from the pantry, with these choices. A role takes whichever ingredient with it there's enough of, cheapest first. */
@@ -113,7 +178,11 @@ export function usesOf(g: Game, r: Recipe, chosen: string[], prefer: Record<stri
   const dish = dishData(r.id)?.ingredients;
   r.fundamental.forEach((u, i) => {
     const stages = dish?.fundamental[i]?.stages;
-    const candidates = u.role ? INGREDIENTS.filter((x) => x.roles.includes(u.role!)).sort((a, b) => a.worth - b.worth).map((x) => x.id) : [u.id];
+    const candidates = u.role
+      ? INGREDIENTS.filter((x) => x.roles.includes(u.role!))
+          .sort((a, b) => a.worth - b.worth)
+          .map((x) => x.id)
+      : [u.id];
     const id = candidates.find((c) => have(g, c, stages) >= u.units * times) ?? u.id;
     uses.push({ id, units: u.units * times, stages });
   });
@@ -134,11 +203,17 @@ export function shortOf(g: Game, uses: Use[]): Use[] {
     const n = need.get(k);
     need.set(k, { id: u.id, units: (n?.units ?? 0) + u.units, stages: u.stages });
   }
-  return [...need.values()].filter((u) => have(g, u.id, u.stages) < u.units).map((u) => ({ id: u.id, units: u.units - have(g, u.id, u.stages), stages: u.stages }));
+  return [...need.values()]
+    .filter((u) => have(g, u.id, u.stages) < u.units)
+    .map((u) => ({ id: u.id, units: u.units - have(g, u.id, u.stages), stages: u.stages }));
 }
 
 /** What a dish made from what was taken carries: the tags of anything past fresh, or `fresh` when all of it was. */
-export interface Taken { addTags: string[]; removeTags: string[]; past: { id: string; stage: string }[] }
+export interface Taken {
+  addTags: string[];
+  removeTags: string[];
+  past: { id: string; stage: string }[];
+}
 
 /** The stages a dish takes one of its choices at (dishes.json), if it says. */
 export function optionStages(r: Recipe, id: string): string[] | undefined {
@@ -147,14 +222,19 @@ export function optionStages(r: Recipe, id: string): string[] | undefined {
 }
 
 /** What's on the shelves of one ingredient, stage by stage, freshest first: only stages a dish takes (`stages`), never spoiled. */
-export function stagesInPantry(g: Game, id: string, stages?: string[]): { stage: string; index: number; units: number; effect: StageEffect }[] {
+export function stagesInPantry(
+  g: Game,
+  id: string,
+  stages?: string[],
+): { stage: string; index: number; units: number; effect: StageEffect }[] {
   const out: { stage: string; index: number; units: number; effect: StageEffect }[] = [];
   if (isFree(id)) return out;
   for (const l of lotsOf(g, id)) {
     if (!allowed(g, id, l, stages)) continue;
     const s = stageOf(g, id, l);
     const at = out.find((x) => x.stage === s.id);
-    if (at) at.units += l.units; else out.push({ stage: s.id, index: s.index, units: l.units, effect: s.effect });
+    if (at) at.units += l.units;
+    else out.push({ stage: s.id, index: s.index, units: l.units, effect: s.effect });
   }
   return out.sort((a, b) => a.index - b.index);
 }
@@ -175,8 +255,14 @@ function planTake(g: Game, uses: Use[]): { taken: Taken; cuts: Map<Lot, number> 
     let left = u.units;
     const wantsOld = !!u.stages && !u.stages.includes("fresh");
     const first = (l: Lot) => (u.prefer && stageOf(g, u.id, l).id === u.prefer ? 0 : 1);
-    const order = lotsOf(g, u.id).filter((l) => allowed(g, u.id, l, u.stages))
-      .sort((a, b) => first(a) - first(b) || (wantsOld ? 0 : stageOf(g, u.id, a).index - stageOf(g, u.id, b).index) || a.day - b.day);
+    const order = lotsOf(g, u.id)
+      .filter((l) => allowed(g, u.id, l, u.stages))
+      .sort(
+        (a, b) =>
+          first(a) - first(b) ||
+          (wantsOld ? 0 : stageOf(g, u.id, a).index - stageOf(g, u.id, b).index) ||
+          a.day - b.day,
+      );
     for (const l of order) {
       if (left <= 1e-9) break;
       const n = Math.min(left, l.units - (cuts.get(l) ?? 0));
@@ -206,7 +292,8 @@ export function takeStockFrom(g: Game, uses: Use[]): Taken | null {
   const plan = planTake(g, uses);
   if (!plan) return null;
   for (const [l, n] of plan.cuts) l.units -= n;
-  for (const id of new Set(uses.map((u) => u.id))) if (g.lots[id]) g.lots[id] = g.lots[id].filter((l) => l.units > 1e-9);
+  for (const id of new Set(uses.map((u) => u.id)))
+    if (g.lots[id]) g.lots[id] = g.lots[id].filter((l) => l.units > 1e-9);
   return plan.taken;
 }
 
@@ -221,7 +308,11 @@ export function applyTaken(tags: string[], taken: Taken | null | undefined): str
 /** Throw out everything of one ingredient that's past fresh (on the turn, stale or spoiled). How much went. */
 export function throwOutPastFresh(g: Game, id: string): number {
   let n = 0;
-  g.lots[id] = lotsOf(g, id).filter((l) => { if (stageOf(g, id, l).index === 0) return true; n += l.units; return false; });
+  g.lots[id] = lotsOf(g, id).filter((l) => {
+    if (stageOf(g, id, l).index === 0) return true;
+    n += l.units;
+    return false;
+  });
   return n;
 }
 
@@ -230,7 +321,11 @@ export function clearSpoiled(g: Game): Use[] {
   const gone: Use[] = [];
   for (const id of Object.keys(g.lots)) {
     let n = 0;
-    g.lots[id] = lotsOf(g, id).filter((l) => { if (usable(g, id, l)) return true; n += l.units; return false; });
+    g.lots[id] = lotsOf(g, id).filter((l) => {
+      if (usable(g, id, l)) return true;
+      n += l.units;
+      return false;
+    });
     if (n > 0) gone.push({ id, units: n });
   }
   return gone;
@@ -238,7 +333,9 @@ export function clearSpoiled(g: Game): Use[] {
 
 /** Everything that's spoiled now, by ingredient. */
 export function spoiledNow(g: Game): Use[] {
-  return Object.keys(g.lots).map((id) => ({ id, units: condition(g, id).spoiled })).filter((u) => u.units > 0);
+  return Object.keys(g.lots)
+    .map((id) => ({ id, units: condition(g, id).spoiled }))
+    .filter((u) => u.units > 0);
 }
 
 /** Past fresh is all that's left (no fresh batch): its stage. Null while there's fresh. */
@@ -260,10 +357,14 @@ export function pantryNews(g: Game): string | null {
     const c = condition(g, id);
     const name = nameOf(id).toLowerCase();
     if (c.spoiled > 0) spoiled.push(name);
-    if (c.turning > 0) { const st = stageName(c.turningStage ?? "onTheTurn"); byStage.set(st, [...(byStage.get(st) ?? []), name]); }
+    if (c.turning > 0) {
+      const st = stageName(c.turningStage ?? "onTheTurn");
+      byStage.set(st, [...(byStage.get(st) ?? []), name]);
+    }
   }
   if (!byStage.size && !spoiled.length) return null;
-  const list = (xs: string[]) => (xs.length > 4 ? `${xs.slice(0, 4).join(", ")} and ${xs.length - 4} more` : xs.join(", "));
+  const list = (xs: string[]) =>
+    xs.length > 4 ? `${xs.slice(0, 4).join(", ")} and ${xs.length - 4} more` : xs.join(", ");
   const turned = [...byStage].map(([st, xs]) => `${st}: ${list(xs)}`).join("; ");
   return `🧺 In the pantry${turned ? `, ${turned}. Use it first.` : "."}${spoiled.length ? ` Spoiled: ${list(spoiled)}. Clear it out at the pantry.` : ""}`;
 }

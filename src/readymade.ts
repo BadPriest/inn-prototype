@@ -10,7 +10,10 @@ import { breadCaseKeys } from "./crafting.js";
 import { applyTaken, have, takeStockFrom } from "./stock.js";
 
 /** Each ready-made good: the dish it serves as, how many servings, and where it's kept. */
-export const READY_MADE: Record<string, { dish: string; servings: number; name: string; keptIn: "piesafe" | "breadcase" }> = {
+export const READY_MADE: Record<
+  string,
+  { dish: string; servings: number; name: string; keptIn: "piesafe" | "breadcase" }
+> = {
   bakersPie: { dish: "pie", servings: 6, name: "Baker's pie", keptIn: "piesafe" },
   bakersBread: { dish: "bread", servings: 8, name: "Baker's bread", keptIn: "breadcase" },
 };
@@ -35,12 +38,17 @@ export function setOut(g: Game, id: string, quiet = false): boolean {
     const item = readyItem(id, applyTaken(["homely"], taken));
     g.pieSafe.push({ id: uid(), item, left: r.servings, total: r.servings, bakedDay: g.day });
   } else {
-    const key = keepers(g, "breadcase").flatMap((f) => breadCaseKeys(f.id)).find((k) => !g.pots.has(k));
+    const key = keepers(g, "breadcase")
+      .flatMap((f) => breadCaseKeys(f.id))
+      .find((k) => !g.pots.has(k));
     if (!key) return false;
     const taken = takeStockFrom(g, [{ id, units: 1 }]);
     g.pots.set(key, { item: readyItem(id, applyTaken(["homely"], taken)), left: r.servings, total: r.servings });
   }
-  if (!quiet) g.say(`${r.name} set out: ${r.servings} ${r.keptIn === "piesafe" ? "slices in the pie safe" : "slices in the bread case"}.`);
+  if (!quiet)
+    g.say(
+      `${r.name} set out: ${r.servings} ${r.keptIn === "piesafe" ? "slices in the pie safe" : "slices in the bread case"}.`,
+    );
   return true;
 }
 
@@ -49,7 +57,10 @@ export function setOutDelivered(g: Game): void {
   for (const id of Object.keys(READY_MADE)) {
     let n = 0;
     while (setOut(g, id, true)) n++;
-    if (n) g.say(`${READY_MADE[id].name}${n > 1 ? ` ×${n}` : ""} set out in the ${READY_MADE[id].keptIn === "piesafe" ? "pie safe" : "bread case"}.`);
+    if (n)
+      g.say(
+        `${READY_MADE[id].name}${n > 1 ? ` ×${n}` : ""} set out in the ${READY_MADE[id].keptIn === "piesafe" ? "pie safe" : "bread case"}.`,
+      );
   }
 }
 
@@ -67,7 +78,11 @@ export function servedReadyMade(g: Game, dish: string): boolean {
 export function onDisplay(g: Game): Set<string> {
   const out = new Set<string>();
   for (const p of g.pieSafe) if (p.left > 0) out.add(p.item.recipeId);
-  for (const f of keepers(g, "breadcase")) for (const k of breadCaseKeys(f.id)) { const pot = g.pots.get(k); if (pot && pot.left > 0) out.add(pot.item.recipeId); }
+  for (const f of keepers(g, "breadcase"))
+    for (const k of breadCaseKeys(f.id)) {
+      const pot = g.pots.get(k);
+      if (pot && pot.left > 0) out.add(pot.item.recipeId);
+    }
   return out;
 }
 

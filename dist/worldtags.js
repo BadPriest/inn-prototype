@@ -16,7 +16,9 @@ export function worldTags(g) {
         g.paper.news.forEach((news, i) => tags.push({ kind: "happening", topic: "paper", id: `paper-${i}`, line: news }));
     g.loc.history.forEach((h, i) => {
         const ago = agoText(h.yearsAgo + (g.date.year - 1));
-        const text = pick(h.lines).replace("{ago}", ago).replace("{Ago}", ago[0].toUpperCase() + ago.slice(1));
+        const text = pick(h.lines)
+            .replace("{ago}", ago)
+            .replace("{Ago}", ago[0].toUpperCase() + ago.slice(1));
         tags.push({ kind: "history", topic: "history", id: `history-${i}`, line: text });
     });
     return tags;

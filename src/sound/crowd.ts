@@ -14,7 +14,10 @@ export function crowd(g: Game): void {
   const count = g.patrons.filter((p) => roomAt(p.pos) === "taproom").length;
   const level = [...CROWD].reverse().find((c) => count >= c.from)?.sound ?? null;
   const t = performance.now();
-  if (level !== heading) { heading = level; since = t; }
+  if (level !== heading) {
+    heading = level;
+    since = t;
+  }
   if (heading !== playing && t - since >= T.crowdSettleMs) {
     stop(voice, T.crowdFadeMs);
     voice = null;

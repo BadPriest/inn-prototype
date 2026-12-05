@@ -12,10 +12,16 @@ const OUTCOMES: { key: string; name: string; tone: string }[] = [
   { key: "COMPLAINS", name: "Complained", tone: "co" },
 ];
 
-const line = (label: string, value: string, cls = "") => `<div class="de-line ${cls}"><span>${label}</span><b>${value}</b></div>`;
+const line = (label: string, value: string, cls = "") =>
+  `<div class="de-line ${cls}"><span>${label}</span><b>${value}</b></div>`;
 
 function purse(g: Game, s: DayStats): string {
-  const taken = s.taken ?? 0, tips = s.tips ?? 0, sold = s.sold ?? 0, spent = s.spent ?? 0, upkeep = Math.round(s.upkeep ?? 0), wear = s.wear ?? 0;
+  const taken = s.taken ?? 0,
+    tips = s.tips ?? 0,
+    sold = s.sold ?? 0,
+    spent = s.spent ?? 0,
+    upkeep = Math.round(s.upkeep ?? 0),
+    wear = s.wear ?? 0;
   const net = taken + tips + sold - spent - upkeep - wear;
   return `<section class="de-card de-purse">
     <h3>🪙 The purse</h3>
@@ -37,7 +43,9 @@ function guests(s: DayStats): string {
   const o = s.outcomes;
   const total = OUTCOMES.reduce((n, x) => n + (o[x.key] ?? 0), 0);
   const bar = total
-    ? `<div class="de-bar">${OUTCOMES.filter((x) => o[x.key]).map((x) => `<i class="t-${x.tone}" style="flex:${o[x.key]}" title="${x.name}: ${o[x.key]}"></i>`).join("")}</div>`
+    ? `<div class="de-bar">${OUTCOMES.filter((x) => o[x.key])
+        .map((x) => `<i class="t-${x.tone}" style="flex:${o[x.key]}" title="${x.name}: ${o[x.key]}"></i>`)
+        .join("")}</div>`
     : `<div class="de-bar empty"></div>`;
   const away = s.leftEarly + s.leftUnserved;
   return `<section class="de-card de-guests">
@@ -55,9 +63,11 @@ function guests(s: DayStats): string {
 function learned(s: DayStats): string {
   return `<section class="de-card de-learned">
     <h3>✦ Learned today</h3>
-    ${s.moments.length
-      ? `<div class="de-big">${s.moments.length}<small> ${s.moments.length === 1 ? "discovery" : "discoveries"}</small></div><ul class="de-moments">${s.moments.map((m) => `<li>${m}</li>`).join("")}</ul>`
-      : `<div class="de-big quiet">Nothing new</div><div class="de-sub">Regulars tell you more about themselves each visit, the better you serve them.</div>`}
+    ${
+      s.moments.length
+        ? `<div class="de-big">${s.moments.length}<small> ${s.moments.length === 1 ? "discovery" : "discoveries"}</small></div><ul class="de-moments">${s.moments.map((m) => `<li>${m}</li>`).join("")}</ul>`
+        : `<div class="de-big quiet">Nothing new</div><div class="de-sub">Regulars tell you more about themselves each visit, the better you serve them.</div>`
+    }
     <div class="de-foot"><div class="de-note">In the kitchen: ${s.crafted} made · ${s.garnished} garnished · ${s.cleaned} cleared away</div></div>
   </section>`;
 }

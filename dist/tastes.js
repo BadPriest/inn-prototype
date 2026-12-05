@@ -4,7 +4,7 @@
 //   score         how a serve scores (the veiled add noise here)
 //   afterServe    what a strong reaction changes (locks, breakthroughs, opening up)
 import { chance, pick, weightedPick } from "./core.js";
-import { TOO_HOT, SCHEMA_TUNING, SEASONAL_TASTES, SPECIFIC_ORDERS, TASTE_POOL, TUNING, garnishById } from "./data.js";
+import { TOO_HOT, SCHEMA_TUNING, SEASONAL_TASTES, SPECIFIC_ORDERS, TASTE_POOL, TUNING, garnishById, } from "./data.js";
 import { emptyTastes } from "./game.js";
 import { tooHot } from "./warmth.js";
 import { favouredTags } from "./worldtags.js";
@@ -192,7 +192,9 @@ export function judge(g, p, item, order) {
     else {
         switch (outcome) {
             case "DELIGHT":
-                line = hitCraving ? pick(["That's exactly it.", "How did you know?", "Just what I wanted."]) : pick(["Oh, that's lovely.", "Now that's something.", "Just what I needed."]);
+                line = hitCraving
+                    ? pick(["That's exactly it.", "How did you know?", "Just what I wanted."])
+                    : pick(["Oh, that's lovely.", "Now that's something.", "Just what I needed."]);
                 break;
             case "PLEASED":
                 line = pick(["Mm. Good.", "That'll do nicely.", "Thank you."]);
@@ -204,9 +206,14 @@ export function judge(g, p, item, order) {
                 line = wrongOption ? pick(SPECIFIC_ORDERS.wrongLines) : "";
                 break;
             case "COMPLAINS":
-                line = wrongOption ? pick(SPECIFIC_ORDERS.wrongLines) : missingGarnish && g2 ? `No ${g2.name.toLowerCase()}? Really?` : pick(["Not quite to my taste.", "Hm. No.", "That's... not for me."]);
+                line = wrongOption
+                    ? pick(SPECIFIC_ORDERS.wrongLines)
+                    : missingGarnish && g2
+                        ? `No ${g2.name.toLowerCase()}? Really?`
+                        : pick(["Not quite to my taste.", "Hm. No.", "That's... not for me."]);
                 break;
-            default: line = "";
+            default:
+                line = "";
         }
     }
     return { outcome, score, rawScore, line, hitCraving, trueDelight };
@@ -227,7 +234,7 @@ export function afterServe(g, p, item, v) {
         const newly = [];
         if (v.outcome === "DELIGHT") {
             for (const tag of item.tags) {
-                const good = tonight.love.includes(tag) || (p.craving?.tag === tag);
+                const good = tonight.love.includes(tag) || p.craving?.tag === tag;
                 if (good && !L.love.includes(tag) && !L.dislike.includes(tag)) {
                     L.love.push(tag);
                     newly.push(`loves ${tag}`);
@@ -266,18 +273,28 @@ export function afterServe(g, p, item, v) {
 export function describeReaction(p, v) {
     if (p.schema === "reserved") {
         switch (v.outcome) {
-            case "DELIGHT": return "ate it all, and nodded";
-            case "PLEASED": return "finished all of it";
-            case "FULFILLED": return "ate most of it";
-            default: return "left most of it";
+            case "DELIGHT":
+                return "ate it all, and nodded";
+            case "PLEASED":
+                return "finished all of it";
+            case "FULFILLED":
+                return "ate most of it";
+            default:
+                return "left most of it";
         }
     }
     switch (v.outcome) {
-        case "DELIGHT": return "delighted";
-        case "PLEASED": return "pleased";
-        case "FULFILLED": return "fine with it";
-        case "UNFINISHED": return "left it unfinished";
-        case "COMPLAINS": return "complained";
-        default: return v.outcome.toLowerCase();
+        case "DELIGHT":
+            return "delighted";
+        case "PLEASED":
+            return "pleased";
+        case "FULFILLED":
+            return "fine with it";
+        case "UNFINISHED":
+            return "left it unfinished";
+        case "COMPLAINS":
+            return "complained";
+        default:
+            return v.outcome.toLowerCase();
     }
 }

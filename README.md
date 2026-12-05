@@ -27,19 +27,19 @@ Design decisions live in [docs/design-session-journal.md](docs/design-session-jo
 
 Controls are listed in-game: press **H** (or the touchpad on a controller). A PS5 or Xbox controller works in Chrome and Edge, and prompts show its own buttons (✕ ○ □ △ or A B X Y): left stick walks, ✕ uses, D-pad ↓ puts down (a dish back where it came from, or a tray; hold: empty a pot), hold □ to hurry; in menus the D-pad moves over the cards, ✕ picks a card, □ presses the confirm button, △ the alternative one and ○ cancels (or goes back); L3 takes one off a supply slip (Enter, 1 and Backspace on the keyboard; Delete takes one off). The keyboard and mouse basics:
 
-| | |
-| --- | --- |
-| Click or tap the floor | walk (double-click runs) |
-| Click a thing or person | go and use it |
-| WASD / arrows, Shift | walk, run |
-| Space | use what's in reach: serve, pick up, pour, cook (hold to hurry cooking or clean) |
-| Tab | pick between things in reach, or one part of a stove (a hob, the kettle) |
-| F (hold) | hurry what's cooking where you are |
-| R (or Q) | put down: a dish back where you picked it up, or a tray on the nearest counter or table |
-| X | empty a pot, urn or kettle |
-| E · C | garnish · offer something unasked |
-| Wheel or [ ] · V · , . | zoom · top-down view · turn the camera |
-| J · K · O · P · H | journal · calendar · today's list in the log · pause and settings · all the keys |
+|                         |                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| Click or tap the floor  | walk (double-click runs)                                                                |
+| Click a thing or person | go and use it                                                                           |
+| WASD / arrows, Shift    | walk, run                                                                               |
+| Space                   | use what's in reach: serve, pick up, pour, cook (hold to hurry cooking or clean)        |
+| Tab                     | pick between things in reach, or one part of a stove (a hob, the kettle)                |
+| F (hold)                | hurry what's cooking where you are                                                      |
+| R (or Q)                | put down: a dish back where you picked it up, or a tray on the nearest counter or table |
+| X                       | empty a pot, urn or kettle                                                              |
+| E · C                   | garnish · offer something unasked                                                       |
+| Wheel or [ ] · V · , .  | zoom · top-down view · turn the camera                                                  |
+| J · K · O · P · H       | journal · calendar · today's list in the log · pause and settings · all the keys        |
 
 ## What's in
 
@@ -52,6 +52,7 @@ Controls are listed in-game: press **H** (or the touchpad on a controller). A PS
 **Innsight.** Hold L2 (Alt on the keyboard) to read the room: the camera eases in, the room greys out, and guests, who otherwise wear everyday clothes like yours, show their occupation's colour. A card under each guest gives their name (??? until they tell you) and role, how hungry, thirsty or cold they look, anything they said they fancy, and what you served them and how it went; their tastes stay unknown. Equipment shows what's cooking and how much is left, the tap how much ale, the fire whether it's lit and how warm the room is. The floor is washed blue where it's cold and amber to red where it's warm. R2 (Shift+Alt) adds a debug layer with each guest's true tastes and exact needs.
 
 **Food and drink.**
+
 - Breakfast: scrambled eggs, toast, a fried breakfast, porridge.
 - Mains: stew, soup, fried fish, fish cakes, salad, pie, roast, bread, bread pudding.
 - Drinks: ale and cider on tap, coffee by the pot, tea by the cup or the urn, with garnishes.
@@ -63,6 +64,7 @@ Controls are listed in-game: press **H** (or the touchpad on a controller). A PS
 - **The baker's goods.** Pies and bread bought from the baker go in the pie safe and bread case and serve anyone who orders pie or bread: no recipe or oven needed, pleasant but plain.
 
 **Coin.**
+
 - A purse in crowns, shillings and pence (10d = 1s, 10s = 1 crown), on the status card. You start with 2 crowns.
 - Guests always pay for what they ordered, when it's served. Tips follow how it went (a Delight tips well, Pleased a little) and build up over the visit; they're paid all at once when the guest leaves (half, if they walk out on an order). Unasked serves are on the house, though a Delight still tips.
 - Prices are worked out from what goes in (ingredients, the cook's time, a margin) and never inflate. One house-wide knob at the desk: Cheap, Fair or Dear, which also nudges how many come in.
@@ -70,6 +72,7 @@ Controls are listed in-game: press **H** (or the touchpad on a controller). A PS
 - **Table snacks do things**: some make guests wait longer, some make them hungry or thirsty, some put them at ease. Pickled onions and the cheese board change how a taste lands (sweet tastes bright, bitter tastes rich), shown over the guest's head.
 
 **The kitchen.**
+
 - Equipment to buy at the desk, for coin: order it and the carter brings it the next morning, or fetch it yourself while the inn's shut (you're out about an hour and a half). Delivered pieces wait to be placed; kettles, coffee pots and a Dutch oven go on a stove's small back spots or a hook over the fire, from its Manage tab, and swap there; anything sells back for half. The shop is sorted into Stoves and ovens, Hearth and heating, Pots and pans, Drinks, Storage and Serving, each line from its first tier up. Stoves come in three tiers: a wood stove (one hob, one small spot), a two-hob stove (two and two) and a range stove (two hobs, two small spots and an oven). Also on offer: a bread oven that bakes two at once, a prep table, kettles, a copper kettle, an urn, coffee pots, ale and cider barrels, pie safes, wider trays, seasoned firewood.
 - **Heaters.** A brazier (6s, warms the tables round it), a pot-belly stove (2 cr 2s, warms the room and bakes the tables beside it) and a parlour stove (4 cr 8s, warms the whole room evenly) stand on the taproom or entry floor; walk up to one to light it or put it out. They burn firewood.
 - **Building work.** At the desk, book the builders for work on the inn itself, in order: draught-proofing (1 cr 5s, done overnight), lath and plaster (6 cr) and storm windows (12 cr), each shutting the inn for a day. Each makes the building snugger, keeping more warmth in and more summer heat out.
@@ -82,6 +85,7 @@ Controls are listed in-game: press **H** (or the touchpad on a controller). A PS
 - Hobs take a pot or a pan. Tended dishes (fish, eggs, toast, a fry-up) need you at the stove, and go straight onto your tray when they're done if there's room. Put back what you picked up by mistake: a serving into any pot of the same dish made the same way, if it has room; a dish onto the shelf it came from. Empty a pot you don't need.
 
 **The inn.** Light changes with the hour, the time of year and the weather, and the temperature colours it: blue and frosty when it's cold, golden when it's hot. Snow drifts past the windows and whitens the sills. The keeper lights the lamps when it gets gloomy and carries a candle at night. The other parts of the inn:
+
 - a fire to light and keep going
 - a gramophone with records and a spring that runs down (wound again, it carries on where it stopped)
 - background music when the gramophone has been quiet a while
@@ -92,6 +96,7 @@ Controls are listed in-game: press **H** (or the touchpad on a controller). A PS
 **Sound.** Every action and event has a cue. Rain, wind, thunder, the street, the fire, the kettle and the stew all have their own sounds. The crowd's murmur follows the headcount, records play on the gramophone, and background music fills long silences (in the menus, after a moment's quiet). The title and the setup have their own: hovers, a chord and a latch, cards dealt, played, landing and taken back. Most short sounds have several takes, so they never quite repeat. Volume sliders cover effects, music and background, and the sound fades in as the keeper wakes.
 
 **Screen and settings.**
+
 - Isometric view (top-down with V), with zoom and a turnable camera.
 - Order tickets, readable speech plates, and a side panel with orders, trays and a log.
 - A UI size slider, touch controls with a toolbar, controller support (PS5, Xbox or similar), and a keys screen (H).
@@ -110,61 +115,61 @@ npm run dev      # builds, then serves at http://localhost:3000
 
 Other commands:
 
-| Command | Does |
-| --- | --- |
-| `npm run build` | Bumps the build number (shown in-game), compiles `src/` to `dist/`, and regenerates `standalone.html` |
-| `npm run build -- --no-bump` | Same, but keeps the current build number |
-| `npm start` | Serves the folder without rebuilding |
-| `npm run deploy` | Builds, then deploys to Vercel production. Pushing to `main` deploys too. The site is password-protected via `middleware.js`; the password is the `SITE_PASSWORD` env var on Vercel. Add `-- --no-bump` to keep the build number |
+| Command                      | Does                                                                                                                                                                                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`              | Bumps the build number (shown in-game), compiles `src/` to `dist/`, and regenerates `standalone.html`                                                                                                                            |
+| `npm run build -- --no-bump` | Same, but keeps the current build number                                                                                                                                                                                         |
+| `npm start`                  | Serves the folder without rebuilding                                                                                                                                                                                             |
+| `npm run deploy`             | Builds, then deploys to Vercel production. Pushing to `main` deploys too. The site is password-protected via `middleware.js`; the password is the `SITE_PASSWORD` env var on Vercel. Add `-- --no-bump` to keep the build number |
 
 The built `dist/` folder is committed, so a fresh clone runs with `npm start` without building; `standalone.html` isn't (Vercel builds its own on each deploy). Rebuild after changing anything in `src/`.
 
 ## Where things are
 
-| Path | What |
-| --- | --- |
-| `data/` | **Game data in JSON, checked by every build** (schemas in `data/schemas/`): dishes, ingredients, equipment, suppliers, locations, spoilage, economy, the tutorial's steps and rewards, and the recipe book (skills). Edit these to tune. |
-| `src/data.ts` | The rest of the authored content and tuning: the map, tags, archetypes, regulars, weather, light, sound choices, pacing |
-| `src/core.ts` | Organic randomness (centre + spread) and the event bus |
-| `src/world.ts` | Tiles, furniture, equipment placement, seats, pathfinding (8-direction A* with smoothing, routing round guests) |
-| `src/game.ts` | Shared state and types |
-| `src/tastes.ts` | Scoring and the taste schemas (open, reserved, unformed, veiled) |
-| `src/patrons.ts` | Arrivals, regulars, ordering, chatter, names, waiting, mess, leaving |
-| `src/needs.ts` | Hunger, thirst and warmth |
-| `src/warmth.ts` | The room's temperature: the fire, heaters, the door, open windows, insulation; how warm each spot is and how guests feel it |
-| `src/building.ts`, `src/ui/building.ts` | Building work: upgrades to the inn itself, booked at the desk |
-| `src/weather.ts` | Weather states, rain and snow, temperature, the wet ground, and what guests walk in from |
-| `src/worldtags.ts` | World tags: facts about the world (now, happenings, history) that tastes, talk and the hot-day fire read |
-| `src/tracks.ts` | Prints from the front door, and snow blown in |
-| `src/calendar.ts` | Dates, calendar seasons, weekdays |
-| `src/newspaper.ts` | The morning paper |
-| `src/crafting.ts` | Stations and their slots, cooking, pots, shelves, putting back, emptying |
-| `src/serving.ts` | Trays, pickup, pouring, garnishing, delivery |
-| `src/objectives.ts` | The "Today" checklist |
-| `src/ui/dayend.ts` | The end-of-day tally: the purse, the guests, what was learned |
-| `src/ui/innsight.ts` | Innsight: hold L2 (Alt) to read the room, R2 (Shift+Alt) for the debug layer |
-| `src/walkthrough.ts` | The tutorial: its steps, rewards, the first guest, and what the guide points at |
-| `src/skills.ts` | Levels, the recipe book and knacks |
-| `src/money.ts`, `src/upkeep.ts`, `src/wear.ts`, `src/roads.ts` | Coin, prices and tips; upkeep (firewood, lamp oil, sundries, the licence); wear, the mishaps paid at turn-in; the roads, which can hold the carter up |
-| `src/shop.ts`, `src/used.ts` | Buying equipment (order or fetch), the hearth's upgrades; the tinker's cart of used pieces |
-| `src/seasoning.ts`, `src/breakdowns.ts` | Equipment wearing in (levels and traits by servings made); health, breaking down, the tinker's repairs, mending and looking over |
-| `src/stock.ts`, `src/supplies.ts` | The pantry, and slips to the suppliers |
-| `src/door.ts` | The front door |
-| `src/day.ts` | Clock, meal times, open and close, turning in, saving |
-| `src/interact.ts` | What Space (and R, X) do on each thing; crafting and journal menus |
-| `src/sound.ts`, `src/sound/` | What plays when; the engine (loudness, placement, walls), loops, footsteps, crowd, fire, weather, gramophone, background music |
-| `src/ui/render.ts` | The top-down view |
-| `src/ui/render-iso.ts` | The isometric view (blocks sorted by depth, clicks that allow for height) |
-| `src/ui/proj.ts` | Tiles to screen and back for both views, camera turning |
-| `src/ui/menu.ts`, `src/ui/cards.ts` | The two shapes of menu (a list, and a card screen with at most confirm, alternative and cancel), and the cards themselves; see [docs/specs/ui.md](docs/specs/ui.md) |
-| `src/ui/deal.ts` | The start: "press any key", the title screen, the new game dealt as cards onto a table, and spreads of cards (what the game is about, the basics) |
-| `src/ui/labels.ts` | Names drawn on the map, wrapped to fit the piece |
-| `src/ui/stove.ts` | The Manage tab on anything that cooks: its wear, its spots or hooks, the shelf |
-| `src/ui/` (others) | Light, tickets, side panel, the card screens (desk, bill of fare, shop, supplies, cooking, larder, trays, skills), arranging the inn, calendar, newspaper |
-| `src/gamepad.ts` | The controller: read each frame and turned into the same keys and clicks as the keyboard and mouse |
-| `src/main.ts` | Input, settings, the pause and keys screens, the welcome screen and the main loop |
-| `tools/` | The build (`build.mjs`), the standalone packer (`standalone.mjs`), the deploy (`deploy.mjs`), the autopilot keeper that plays a week and reports the money, guests, Delights and equipment wear (`sim/run.mjs`), and headless checks: screenshots and the controller crawl (`check/`, see [tools/check/README.md](tools/check/README.md)) |
-| `assets/sounds/` | Sound files (all .opus), packed into `standalone.html` by the build; `originals/` (sources), `questionable/` (parked) and `music/` (song originals) are left out |
+| Path                                                           | What                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data/`                                                        | **Game data in JSON, checked by every build** (schemas in `data/schemas/`): dishes, ingredients, equipment, suppliers, locations, spoilage, economy, the tutorial's steps and rewards, and the recipe book (skills). Edit these to tune.                                                                                                  |
+| `src/data.ts`                                                  | The rest of the authored content and tuning: the map, tags, archetypes, regulars, weather, light, sound choices, pacing                                                                                                                                                                                                                   |
+| `src/core.ts`                                                  | Organic randomness (centre + spread) and the event bus                                                                                                                                                                                                                                                                                    |
+| `src/world.ts`                                                 | Tiles, furniture, equipment placement, seats, pathfinding (8-direction A* with smoothing, routing round guests)                                                                                                                                                                                                                           |
+| `src/game.ts`                                                  | Shared state and types                                                                                                                                                                                                                                                                                                                    |
+| `src/tastes.ts`                                                | Scoring and the taste schemas (open, reserved, unformed, veiled)                                                                                                                                                                                                                                                                          |
+| `src/patrons.ts`                                               | Arrivals, regulars, ordering, chatter, names, waiting, mess, leaving                                                                                                                                                                                                                                                                      |
+| `src/needs.ts`                                                 | Hunger, thirst and warmth                                                                                                                                                                                                                                                                                                                 |
+| `src/warmth.ts`                                                | The room's temperature: the fire, heaters, the door, open windows, insulation; how warm each spot is and how guests feel it                                                                                                                                                                                                               |
+| `src/building.ts`, `src/ui/building.ts`                        | Building work: upgrades to the inn itself, booked at the desk                                                                                                                                                                                                                                                                             |
+| `src/weather.ts`                                               | Weather states, rain and snow, temperature, the wet ground, and what guests walk in from                                                                                                                                                                                                                                                  |
+| `src/worldtags.ts`                                             | World tags: facts about the world (now, happenings, history) that tastes, talk and the hot-day fire read                                                                                                                                                                                                                                  |
+| `src/tracks.ts`                                                | Prints from the front door, and snow blown in                                                                                                                                                                                                                                                                                             |
+| `src/calendar.ts`                                              | Dates, calendar seasons, weekdays                                                                                                                                                                                                                                                                                                         |
+| `src/newspaper.ts`                                             | The morning paper                                                                                                                                                                                                                                                                                                                         |
+| `src/crafting.ts`                                              | Stations and their slots, cooking, pots, shelves, putting back, emptying                                                                                                                                                                                                                                                                  |
+| `src/serving.ts`                                               | Trays, pickup, pouring, garnishing, delivery                                                                                                                                                                                                                                                                                              |
+| `src/objectives.ts`                                            | The "Today" checklist                                                                                                                                                                                                                                                                                                                     |
+| `src/ui/dayend.ts`                                             | The end-of-day tally: the purse, the guests, what was learned                                                                                                                                                                                                                                                                             |
+| `src/ui/innsight.ts`                                           | Innsight: hold L2 (Alt) to read the room, R2 (Shift+Alt) for the debug layer                                                                                                                                                                                                                                                              |
+| `src/walkthrough.ts`                                           | The tutorial: its steps, rewards, the first guest, and what the guide points at                                                                                                                                                                                                                                                           |
+| `src/skills.ts`                                                | Levels, the recipe book and knacks                                                                                                                                                                                                                                                                                                        |
+| `src/money.ts`, `src/upkeep.ts`, `src/wear.ts`, `src/roads.ts` | Coin, prices and tips; upkeep (firewood, lamp oil, sundries, the licence); wear, the mishaps paid at turn-in; the roads, which can hold the carter up                                                                                                                                                                                     |
+| `src/shop.ts`, `src/used.ts`                                   | Buying equipment (order or fetch), the hearth's upgrades; the tinker's cart of used pieces                                                                                                                                                                                                                                                |
+| `src/seasoning.ts`, `src/breakdowns.ts`                        | Equipment wearing in (levels and traits by servings made); health, breaking down, the tinker's repairs, mending and looking over                                                                                                                                                                                                          |
+| `src/stock.ts`, `src/supplies.ts`                              | The pantry, and slips to the suppliers                                                                                                                                                                                                                                                                                                    |
+| `src/door.ts`                                                  | The front door                                                                                                                                                                                                                                                                                                                            |
+| `src/day.ts`                                                   | Clock, meal times, open and close, turning in, saving                                                                                                                                                                                                                                                                                     |
+| `src/interact.ts`                                              | What Space (and R, X) do on each thing; crafting and journal menus                                                                                                                                                                                                                                                                        |
+| `src/sound.ts`, `src/sound/`                                   | What plays when; the engine (loudness, placement, walls), loops, footsteps, crowd, fire, weather, gramophone, background music                                                                                                                                                                                                            |
+| `src/ui/render.ts`                                             | The top-down view                                                                                                                                                                                                                                                                                                                         |
+| `src/ui/render-iso.ts`                                         | The isometric view (blocks sorted by depth, clicks that allow for height)                                                                                                                                                                                                                                                                 |
+| `src/ui/proj.ts`                                               | Tiles to screen and back for both views, camera turning                                                                                                                                                                                                                                                                                   |
+| `src/ui/menu.ts`, `src/ui/cards.ts`                            | The two shapes of menu (a list, and a card screen with at most confirm, alternative and cancel), and the cards themselves; see [docs/specs/ui.md](docs/specs/ui.md)                                                                                                                                                                       |
+| `src/ui/deal.ts`                                               | The start: "press any key", the title screen, the new game dealt as cards onto a table, and spreads of cards (what the game is about, the basics)                                                                                                                                                                                         |
+| `src/ui/labels.ts`                                             | Names drawn on the map, wrapped to fit the piece                                                                                                                                                                                                                                                                                          |
+| `src/ui/stove.ts`                                              | The Manage tab on anything that cooks: its wear, its spots or hooks, the shelf                                                                                                                                                                                                                                                            |
+| `src/ui/` (others)                                             | Light, tickets, side panel, the card screens (desk, bill of fare, shop, supplies, cooking, larder, trays, skills), arranging the inn, calendar, newspaper                                                                                                                                                                                 |
+| `src/gamepad.ts`                                               | The controller: read each frame and turned into the same keys and clicks as the keyboard and mouse                                                                                                                                                                                                                                        |
+| `src/main.ts`                                                  | Input, settings, the pause and keys screens, the welcome screen and the main loop                                                                                                                                                                                                                                                         |
+| `tools/`                                                       | The build (`build.mjs`), the standalone packer (`standalone.mjs`), the deploy (`deploy.mjs`), the autopilot keeper that plays a week and reports the money, guests, Delights and equipment wear (`sim/run.mjs`), and headless checks: screenshots and the controller crawl (`check/`, see [tools/check/README.md](tools/check/README.md)) |
+| `assets/sounds/`                                               | Sound files (all .opus), packed into `standalone.html` by the build; `originals/` (sources), `questionable/` (parked) and `music/` (song originals) are left out                                                                                                                                                                          |
 
 Systems talk through the event bus in `core.ts` rather than calling each other directly where possible.
 

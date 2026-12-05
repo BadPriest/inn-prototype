@@ -4,7 +4,7 @@ import { seasonLevel, traitById } from "../seasoning.js";
 import { mostHealth } from "../breakdowns.js";
 import { EQUIPMENT_DATA } from "../gamedata.gen.js";
 import { READY_MADE, servedReadyMade } from "../readymade.js";
-import { CARRIED, EQUIP_GROUPS, EQUIPMENT, FUELS, MEALS, RECIPES, TUNING, bestInLine, pieceById } from "../data.js";
+import { CARRIED, EQUIP_GROUPS, EQUIPMENT, FUELS, MEALS, RECIPES, TUNING, bestInLine, pieceById, } from "../data.js";
 import { back, closeAll, openMenu, replaceMenu } from "./menu.js";
 import { startArranging } from "./arrange.js";
 import { grid } from "./cards.js";
@@ -20,7 +20,7 @@ import { ingredientsHtml } from "./cook.js";
 import { knows, levelOf, levelProgress, pointsLeft } from "../skills.js";
 import { openSkills, ROMAN } from "./skills.js";
 import { needs, whereFull, whereShort } from "./where.js";
-import { canFetch, fetchThing, FETCH_MINUTES, hasOrBetter, hearthPiece, onOrderCount, orderThing, priceOfThing, SELL_BACK_SHARE_WORDS, toPlaceCount } from "../shop.js";
+import { canFetch, fetchThing, FETCH_MINUTES, hasOrBetter, hearthPiece, onOrderCount, orderThing, priceOfThing, SELL_BACK_SHARE_WORDS, toPlaceCount, } from "../shop.js";
 import { fmtMoney, moneyHtml, priceLevel, priceOfRecipe, readyMadePrice, PRICE_LEVELS } from "../money.js";
 export function openDeskScreen(g, openJournal) {
     const st = { focus: 0 };
@@ -38,67 +38,150 @@ export function openDeskScreen(g, openJournal) {
         const standing = g.standing.filter((o) => !o.paused).length, pausedSo = g.standing.length - standing;
         const progress = levelProgress(g);
         const cards = [
-            { pick: "fare", icon: "📜", name: "Bill of Fare", warn: !g.menuChosen,
+            {
+                pick: "fare",
+                icon: "📜",
+                name: "Bill of Fare",
+                warn: !g.menuChosen,
                 fact: !g.menuChosen ? "Not set yet" : `${n(onMenu, "dish and drink", "dishes and drinks")} on the menu`,
                 status: !g.menuChosen ? "Only ale and cider for now" : g.mealMode ? `Meal times · ${meal} now` : "All day",
                 tone: !g.menuChosen ? "warn" : undefined,
-                body: `<div class="desc">Your menu: guests only order what's on it.</div>`, detail: `Your menu: guests only order what's on it.`,
-                cta: "Set the menu" },
-            { pick: "prices", icon: "🪙", name: "House Prices",
+                body: `<div class="desc">Your menu: guests only order what's on it.</div>`,
+                detail: `Your menu: guests only order what's on it.`,
+                cta: "Set the menu",
+            },
+            {
+                pick: "prices",
+                icon: "🪙",
+                name: "House Prices",
                 fact: `Set to: ${level.name}`,
                 status: `Ale ${fmtMoney(priceOfRecipe(g, "ale"))} a pint`,
-                body: `<div class="desc">Cheaper brings a few more guests; dearer, fewer.</div>`, detail: `Cheaper brings a few more guests; dearer, fewer.`,
-                cta: "Set prices" },
-            { pick: "paper", icon: "📰", name: "Today's Newspaper",
+                body: `<div class="desc">Cheaper brings a few more guests; dearer, fewer.</div>`,
+                detail: `Cheaper brings a few more guests; dearer, fewer.`,
+                cta: "Set prices",
+            },
+            {
+                pick: "paper",
+                icon: "📰",
+                name: "Today's Newspaper",
                 fact: !g.paper ? "None yet" : g.paper.read ? "Read" : "Unread",
                 tone: g.paper && !g.paper.read ? "good" : undefined,
-                body: `<div class="desc">Tomorrow's weather and the town's news.</div>`, detail: `Tomorrow's weather and the news around town: market days, who's about.`,
-                cta: "Read the paper" },
-            { pick: "calendar", icon: "📅", name: "Calendar",
+                body: `<div class="desc">Tomorrow's weather and the town's news.</div>`,
+                detail: `Tomorrow's weather and the news around town: market days, who's about.`,
+                cta: "Read the paper",
+            },
+            {
+                pick: "calendar",
+                icon: "📅",
+                name: "Calendar",
                 fact: `${g.date.weekday}, ${g.date.seasonName} ${g.date.dayOfSeason}`,
                 status: g.loc.marketDay ? `Market day: ${g.loc.marketDay}s` : undefined,
-                body: `<div class="desc">The season at a glance.</div>`, detail: `The season at a glance: past weather, market days, deliveries.`,
-                cta: "Look ahead" },
-            { pick: "supplies", icon: "🧺", name: "Buy Supplies",
+                body: `<div class="desc">The season at a glance.</div>`,
+                detail: `The season at a glance: past weather, market days, deliveries.`,
+                cta: "Look ahead",
+            },
+            {
+                pick: "supplies",
+                icon: "🧺",
+                name: "Buy Supplies",
                 fact: openSlips ? `${n(openSlips, "open order")}` : "No open orders",
                 status: openSlips ? "Pencilled in, not sent yet" : undefined,
                 tone: openSlips ? "warn" : undefined,
-                body: `<div class="desc">Order food and fuel from town.</div>`, detail: `Order ingredients and fuel from the town's suppliers. The carter brings them in the morning.`,
-                cta: "Buy goods" },
-            { pick: "deliveries", icon: "🛻", name: "Deliveries", warn: g.crates.length > 0,
-                fact: g.crates.length ? `📦 ${n(g.crates.length, "crate")} at the kitchen door` : g.deliveries.length ? `${n(g.deliveries.length, "delivery", "deliveries")} incoming` : "Nothing incoming",
-                status: [g.crates.length && g.deliveries.length ? `${n(g.deliveries.length, "delivery", "deliveries")} incoming` : g.deliveries.length ? `Next: ${whenText(g, Math.min(...g.deliveries.map((d) => d.day))).replace(" morning", "")}` : "",
-                    g.standing.length ? `📌 ${n(standing, "standing order")}${pausedSo ? ` (${pausedSo} paused)` : ""}` : ""].filter(Boolean).join(" · ") || undefined,
+                body: `<div class="desc">Order food and fuel from town.</div>`,
+                detail: `Order ingredients and fuel from the town's suppliers. The carter brings them in the morning.`,
+                cta: "Buy goods",
+            },
+            {
+                pick: "deliveries",
+                icon: "🛻",
+                name: "Deliveries",
+                warn: g.crates.length > 0,
+                fact: g.crates.length
+                    ? `📦 ${n(g.crates.length, "crate")} at the kitchen door`
+                    : g.deliveries.length
+                        ? `${n(g.deliveries.length, "delivery", "deliveries")} incoming`
+                        : "Nothing incoming",
+                status: [
+                    g.crates.length && g.deliveries.length
+                        ? `${n(g.deliveries.length, "delivery", "deliveries")} incoming`
+                        : g.deliveries.length
+                            ? `Next: ${whenText(g, Math.min(...g.deliveries.map((d) => d.day))).replace(" morning", "")}`
+                            : "",
+                    g.standing.length ? `📌 ${n(standing, "standing order")}${pausedSo ? ` (${pausedSo} paused)` : ""}` : "",
+                ]
+                    .filter(Boolean)
+                    .join(" · ") || undefined,
                 tone: g.crates.length ? "warn" : g.deliveries.length ? "good" : undefined,
-                body: `<div class="desc">What's coming, and what came.</div>`, detail: `What's coming, what's waiting to be carried in, and what came. Cancel an order until the evening before.`,
-                cta: "Check them" },
-            { pick: "shop", icon: "🛒", name: "Equipment",
+                body: `<div class="desc">What's coming, and what came.</div>`,
+                detail: `What's coming, what's waiting to be carried in, and what came. Cancel an order until the evening before.`,
+                cta: "Check them",
+            },
+            {
+                pick: "shop",
+                icon: "🛒",
+                name: "Equipment",
                 fact: g.onOrder.length ? `${n(g.onOrder.length, "piece")} on order` : `${moneyHtml(g.purse)} in the purse`,
                 tone: g.onOrder.length ? "good" : undefined,
-                body: `<div class="desc">Stoves, kettles and more.</div>`, detail: `Stoves, kettles, a pie safe and more, for a kitchen that can make more.`,
-                cta: "Browse" },
-            { pick: "arrange", icon: "🛠", name: "Arrange the Inn", warn: g.toPlace.length > 0,
+                body: `<div class="desc">Stoves, kettles and more.</div>`,
+                detail: `Stoves, kettles, a pie safe and more, for a kitchen that can make more.`,
+                cta: "Browse",
+            },
+            {
+                pick: "arrange",
+                icon: "🛠",
+                name: "Arrange the Inn",
+                warn: g.toPlace.length > 0,
                 fact: g.toPlace.length ? `📦 ${n(g.toPlace.length, "piece")} to place` : "Everything in place",
                 tone: g.toPlace.length ? "warn" : undefined,
-                body: `<div class="desc">Move, place or sell back.</div>`, detail: `Move your equipment, place what came, or sell a piece back for ${SELL_BACK_SHARE_WORDS} its price. The clock stops.`,
-                cta: "Arrange" },
-            { pick: "building", icon: "🔨", name: "Building Work",
-                fact: g.works ? (g.day >= g.works.from ? "The builders are in" : "🔨 Builders booked") : nextWork(g) ? `Next: ${nextWork(g).name}` : "All done",
+                body: `<div class="desc">Move, place or sell back.</div>`,
+                detail: `Move your equipment, place what came, or sell a piece back for ${SELL_BACK_SHARE_WORDS} its price. The clock stops.`,
+                cta: "Arrange",
+            },
+            {
+                pick: "building",
+                icon: "🔨",
+                name: "Building Work",
+                fact: g.works
+                    ? g.day >= g.works.from
+                        ? "The builders are in"
+                        : "🔨 Builders booked"
+                    : nextWork(g)
+                        ? `Next: ${nextWork(g).name}`
+                        : "All done",
                 status: `The building is ${insulationName(g.insulation)}`,
                 tone: g.works ? "good" : undefined,
-                body: `<div class="desc">Make the old place snugger.</div>`, detail: `Work on the inn itself: draught-proofing, plaster, storm windows. A snugger building keeps the warmth in.`,
-                cta: "See the work" },
-            { pick: "skills", icon: "📚", name: "Skills", warn: pointsLeft(g) > 0,
-                fact: pointsLeft(g) ? `✦ ${n(pointsLeft(g), "point")} to spend` : `Level ${levelOf(g)} · ${n(g.known.size, "recipe")}`,
+                body: `<div class="desc">Make the old place snugger.</div>`,
+                detail: `Work on the inn itself: draught-proofing, plaster, storm windows. A snugger building keeps the warmth in.`,
+                cta: "See the work",
+            },
+            {
+                pick: "skills",
+                icon: "📚",
+                name: "Skills",
+                warn: pointsLeft(g) > 0,
+                fact: pointsLeft(g)
+                    ? `✦ ${n(pointsLeft(g), "point")} to spend`
+                    : `Level ${levelOf(g)} · ${n(g.known.size, "recipe")}`,
                 status: `Next point: ${Math.floor((progress.have / Math.max(1, progress.need)) * 100)}% there`,
                 tone: pointsLeft(g) ? "good" : undefined,
-                body: `<div class="desc">Points for recipes and knacks.</div>`, detail: `Serving guests earns points. Spend them on new recipes and knacks.`,
-                cta: pointsLeft(g) ? "Spend points" : "Recipe book" },
-            { pick: "journal", icon: "📖", name: "Journal",
-                fact: g.journalUnread ? `${n(g.journalUnread, "new note")}` : known ? `${n(known, "regular")} met` : "No notes yet",
+                body: `<div class="desc">Points for recipes and knacks.</div>`,
+                detail: `Serving guests earns points. Spend them on new recipes and knacks.`,
+                cta: pointsLeft(g) ? "Spend points" : "Recipe book",
+            },
+            {
+                pick: "journal",
+                icon: "📖",
+                name: "Journal",
+                fact: g.journalUnread
+                    ? `${n(g.journalUnread, "new note")}`
+                    : known
+                        ? `${n(known, "regular")} met`
+                        : "No notes yet",
                 tone: g.journalUnread ? "good" : undefined,
-                body: `<div class="desc">What your guests said and liked.</div>`, detail: `What your guests said and liked. Regulars reward getting to know them.`,
-                cta: "Read the journal" },
+                body: `<div class="desc">What your guests said and liked.</div>`,
+                detail: `What your guests said and liked. Regulars reward getting to know them.`,
+                cta: "Read the journal",
+            },
         ].map((c, i) => ({ ...c, focus: i === st.focus }));
         const go = (v) => {
             if (v === "fare")
@@ -142,27 +225,49 @@ export function openDeskScreen(g, openJournal) {
             title: "🕯️ Desk",
             holdsClock: true,
             subtitle: "Run the inn from here: the menu, prices, supplies, the kitchen and the news · pick a card",
-            cards: (!g.menuChosen ? `<p class="desk-warn">⚠️ <b>Your menu isn't set.</b> Until you choose it in the Bill of Fare, guests can only order ale and cider.</p>` : "")
-                + grid(cards, { cols: 5, size: "l" }),
+            cards: (!g.menuChosen
+                ? `<p class="desk-warn">⚠️ <b>Your menu isn't set.</b> Until you choose it in the Bill of Fare, guests can only order ale and cider.</p>`
+                : "") + grid(cards, { cols: 5, size: "l" }),
             onPick: go,
-            nav: { count: () => cards.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: (i) => go(cards[i].pick) },
+            nav: {
+                count: () => cards.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: (i) => go(cards[i].pick),
+            },
         };
     };
     openMenu(build());
 }
 /** House prices: one house-wide level, Cheap, Fair or Dear. Three cards, side by side. */
 function openHousePrices(g, changed) {
-    const st = { focus: Math.max(0, PRICE_LEVELS.findIndex((l) => l.id === g.priceLevel)) };
-    const ale = (factor) => fmtMoney(Math.max(1, Math.round(priceOfRecipe(g, "ale") / priceLevel(g).factor * factor)));
-    const FLOW = { cheap: "A few more guests come in", fair: "The usual number of guests", dear: "Fewer guests come in" };
+    const st = {
+        focus: Math.max(0, PRICE_LEVELS.findIndex((l) => l.id === g.priceLevel)),
+    };
+    const ale = (factor) => fmtMoney(Math.max(1, Math.round((priceOfRecipe(g, "ale") / priceLevel(g).factor) * factor)));
+    const FLOW = {
+        cheap: "A few more guests come in",
+        fair: "The usual number of guests",
+        dear: "Fewer guests come in",
+    };
     const build = () => {
         const cards = PRICE_LEVELS.map((l, i) => ({
-            pick: l.id, icon: l.id === "cheap" ? "🪙" : l.id === "fair" ? "⚖️" : "💰", name: l.name,
+            pick: l.id,
+            icon: l.id === "cheap" ? "🪙" : l.id === "fair" ? "⚖️" : "💰",
+            name: l.name,
             fact: `ale ${ale(l.factor)} a pint`,
-            status: l.factor === 1 ? "what things are worth" : l.factor < 1 ? `${Math.round((1 - l.factor) * 100)}% off everything` : `${Math.round((l.factor - 1) * 100)}% on everything`,
+            status: l.factor === 1
+                ? "what things are worth"
+                : l.factor < 1
+                    ? `${Math.round((1 - l.factor) * 100)}% off everything`
+                    : `${Math.round((l.factor - 1) * 100)}% on everything`,
             detail: FLOW[l.id] + ".",
             does: g.priceLevel === l.id ? "The price now" : `Set prices to ${l.name.toLowerCase()}`,
-            on: g.priceLevel === l.id, focus: i === st.focus,
+            on: g.priceLevel === l.id,
+            focus: i === st.focus,
         }));
         const pick = (id) => {
             if (g.priceLevel !== id) {
@@ -179,7 +284,15 @@ function openHousePrices(g, changed) {
             subtitle: "One level for everything on the bill of fare · pick one",
             cards: grid(cards, { cols: 3, size: "l", open: true }),
             onPick: pick,
-            nav: { count: () => cards.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: (i) => pick(cards[i].pick) },
+            nav: {
+                count: () => cards.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: (i) => pick(cards[i].pick),
+            },
         };
     };
     openMenu(build());
@@ -193,7 +306,9 @@ function openHousePrices(g, changed) {
 function expected(g) {
     const day = Math.min(...g.deliveries.map((d) => d.day));
     const next = g.deliveries.filter((d) => d.day === day);
-    const from = [...new Set(next.map((d) => SUPPLIERS_DATA.suppliers.find((s) => s.id === d.supplierId)?.name ?? d.supplierId))];
+    const from = [
+        ...new Set(next.map((d) => SUPPLIERS_DATA.suppliers.find((s) => s.id === d.supplierId)?.name ?? d.supplierId)),
+    ];
     return `${next.every((d) => d.standing) ? "📌 Your standing order" : "Your order"} from ${from.join(" and ")}`;
 }
 const MENU = RECIPES.filter((r) => !r.internal && !r.tableSnack);
@@ -212,11 +327,15 @@ function seedMeals(g) {
 function dayStrip(g, tab) {
     const span = DAY_TO - DAY_FROM;
     const pct = (h) => ((h - DAY_FROM) / span) * 100;
-    const segs = g.meals.map((m) => {
+    const segs = g.meals
+        .map((m) => {
         const def = MEALS.find((x) => x.id === m.id);
         return `<div class="bf-seg ${tab === m.id ? "on" : ""}" data-pick="mode:${m.id}" style="left:${pct(m.from)}%;width:${pct(m.to) - pct(m.from)}%" title="${def.name} ${hourLabel(m.from)}–${hourLabel(m.to)}">${def.icon}</div>`;
-    }).join("");
-    const ticks = [6, 9, 12, 15, 18, 21, 24].map((h) => `<span class="bf-tick" style="left:${pct(h)}%">${hourLabel(h)}</span>`).join("");
+    })
+        .join("");
+    const ticks = [6, 9, 12, 15, 18, 21, 24]
+        .map((h) => `<span class="bf-tick" style="left:${pct(h)}%">${hourLabel(h)}</span>`)
+        .join("");
     const now = Math.min(DAY_TO, g.clockHour);
     return `<div class="bf-strip">${segs}<div class="bf-now" style="left:${pct(now)}%" title="Now"></div>${ticks}</div>`;
 }
@@ -224,8 +343,8 @@ export function openBillOfFare(g) {
     g.bus.emit({ type: "MenuSound", sound: "billOfFare" }); // picked up off the desk
     const st = { focus: 0, tab: g.mealNow()?.id ?? "breakfast" };
     const meal = () => g.meals.find((m) => m.id === st.tab);
-    const bill = () => !g.mealMode ? g.menu : meal()?.menu ?? g.betweenMenu;
-    const choices = () => g.mealMode && st.tab === "between" ? DRINKS : MENU;
+    const bill = () => (!g.mealMode ? g.menu : (meal()?.menu ?? g.betweenMenu));
+    const choices = () => (g.mealMode && st.tab === "between" ? DRINKS : MENU);
     const build = () => {
         const list = choices();
         const set = bill();
@@ -250,8 +369,13 @@ export function openBillOfFare(g) {
             st.focus = i;
             redraw();
         };
-        const setTab = (t) => { if (t !== st.tab)
-            g.bus.emit({ type: "MenuSound", sound: "pageTurn" }); st.tab = t; st.focus = 0; redraw(); };
+        const setTab = (t) => {
+            if (t !== st.tab)
+                g.bus.emit({ type: "MenuSound", sound: "pageTurn" });
+            st.tab = t;
+            st.focus = 0;
+            redraw();
+        };
         const setMode = (meals) => {
             if (g.mealMode === meals)
                 return;
@@ -283,11 +407,15 @@ export function openBillOfFare(g) {
             g.menuChosen = true;
             g.bus.emit({ type: "MenuSound", sound: "tick" }); // ticked off and put up
             if (!g.mealMode)
-                g.say(`The bill of fare is up: ${MENU.filter((r) => g.menu.has(r.id)).map((r) => r.icon).join(" ") || "nothing yet"}.`);
+                g.say(`The bill of fare is up: ${MENU.filter((r) => g.menu.has(r.id))
+                    .map((r) => r.icon)
+                    .join(" ") || "nothing yet"}.`);
             else {
                 const now = g.mealNow();
                 const name = now ? MEALS.find((m) => m.id === now.id).name.toLowerCase() : "between meals";
-                g.say(`The bills of fare are up, one for each meal. Now (${name}): ${MENU.filter((r) => g.billNow().has(r.id)).map((r) => r.icon).join(" ") || "nothing"}.`);
+                g.say(`The bills of fare are up, one for each meal. Now (${name}): ${MENU.filter((r) => g.billNow().has(r.id))
+                    .map((r) => r.icon)
+                    .join(" ") || "nothing"}.`);
             }
             back();
         };
@@ -295,14 +423,42 @@ export function openBillOfFare(g) {
             const bought = servedReadyMade(g, r.id);
             const can = g.canMake(r.id), on = set.has(r.id), known = knows(g, r.id) || bought;
             const unit = r.storedIn === "piesafe" ? "a slice" : r.servings ? "a serving" : r.station === "tap" ? "a pint" : "";
-            const how = r.storedIn === "piesafe" ? "Baked whole, sold by the slice." : r.servings ? `Made by the pot: about ${r.servings[0]} servings, ~${r.minutes[0]} min.` : r.station === "tap" ? "Poured from the barrel." : `Made to order, ~${r.minutes[0]} min.`;
+            const how = r.storedIn === "piesafe"
+                ? "Baked whole, sold by the slice."
+                : r.servings
+                    ? `Made by the pot: about ${r.servings[0]} servings, ~${r.minutes[0]} min.`
+                    : r.station === "tap"
+                        ? "Poured from the barrel."
+                        : `Made to order, ~${r.minutes[0]} min.`;
             return {
-                pick: String(i), icon: r.icon, name: r.name,
-                fact: can && bought && !knows(g, r.id) ? `${moneyHtml(Math.round(readyMadePrice(g, Object.keys(READY_MADE).find((k) => READY_MADE[k].dish === r.id))))}${unit ? ` <span class="unit">${unit}</span>` : ""}` : can ? `${r.base.options.length > 1 || r.optional.pick[1] > 0 ? "from " : ""}${moneyHtml(priceOfRecipe(g, r.id))}${unit ? ` <span class="unit">${unit}</span>` : ""}` : "",
-                status: !known ? "📚 learn it in Skills" : bought && !knows(g, r.id) ? "🧺 the baker's" : can ? whereShort(r) : needs(r), tone: can ? undefined : "warn",
-                tags: r.baseTags, on, off: !can, focus: i === st.focus,
+                pick: String(i),
+                icon: r.icon,
+                name: r.name,
+                fact: can && bought && !knows(g, r.id)
+                    ? `${moneyHtml(Math.round(readyMadePrice(g, Object.keys(READY_MADE).find((k) => READY_MADE[k].dish === r.id))))}${unit ? ` <span class="unit">${unit}</span>` : ""}`
+                    : can
+                        ? `${r.base.options.length > 1 || r.optional.pick[1] > 0 ? "from " : ""}${moneyHtml(priceOfRecipe(g, r.id))}${unit ? ` <span class="unit">${unit}</span>` : ""}`
+                        : "",
+                status: !known
+                    ? "📚 learn it in Skills"
+                    : bought && !knows(g, r.id)
+                        ? "🧺 the baker's"
+                        : can
+                            ? whereShort(r)
+                            : needs(r),
+                tone: can ? undefined : "warn",
+                tags: r.baseTags,
+                on,
+                off: !can,
+                focus: i === st.focus,
                 detail: `${how} ${whereFull(r)}.${ingredientsHtml(g, r)}`,
-                does: !known ? "Learn the recipe in Skills, at the desk" : !can ? "Buy what it needs in Equipment" : on ? "Take it off the board" : "Put it on the board",
+                does: !known
+                    ? "Learn the recipe in Skills, at the desk"
+                    : !can
+                        ? "Buy what it needs in Equipment"
+                        : on
+                            ? "Take it off the board"
+                            : "Put it on the board",
             };
         });
         let head = "";
@@ -321,16 +477,31 @@ export function openBillOfFare(g) {
             subtitle: `${g.mealMode ? "A bill for each meal. Guests order only what's on it." : "Guests order only what's on the board, all day."} Pick dishes, then put it up`,
             // Two levels of tabs: all-day bill or meal times (Tab, L1/R1), then which meal (PageUp/PageDown, L2/R2).
             // Every bill keeps what's on it when you switch.
-            tabs: { list: [{ id: "all", label: "All day" }, { id: "meals", label: "Meal times" }], current: g.mealMode ? "meals" : "all", pick: (id) => setMode(id === "meals") },
-            modes: g.mealMode ? {
-                list: TABS.map((t) => {
-                    const m = g.meals.find((x) => x.id === t);
-                    const def = MEALS.find((x) => x.id === t);
-                    const now = live === t ? " · now" : "";
-                    return { id: t, label: def && m ? `${def.icon} ${def.name}<small>${hourLabel(m.from)}–${hourLabel(m.to)}${now}</small>` : `🍺 Between<small>drinks only${now}</small>` };
-                }),
-                current: st.tab, pick: (id) => setTab(id),
-            } : undefined,
+            tabs: {
+                list: [
+                    { id: "all", label: "All day" },
+                    { id: "meals", label: "Meal times" },
+                ],
+                current: g.mealMode ? "meals" : "all",
+                pick: (id) => setMode(id === "meals"),
+            },
+            modes: g.mealMode
+                ? {
+                    list: TABS.map((t) => {
+                        const m = g.meals.find((x) => x.id === t);
+                        const def = MEALS.find((x) => x.id === t);
+                        const now = live === t ? " · now" : "";
+                        return {
+                            id: t,
+                            label: def && m
+                                ? `${def.icon} ${def.name}<small>${hourLabel(m.from)}–${hourLabel(m.to)}${now}</small>`
+                                : `🍺 Between<small>drinks only${now}</small>`,
+                        };
+                    }),
+                    current: st.tab,
+                    pick: (id) => setTab(id),
+                }
+                : undefined,
             summary: head || undefined,
             cards: grid(cards, { cols: 6 }),
             onPick: (v) => {
@@ -340,7 +511,15 @@ export function openBillOfFare(g) {
                 else
                     toggle(Number(v));
             },
-            nav: { count: () => list.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; redraw(); }, use: toggle },
+            nav: {
+                count: () => list.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    redraw();
+                },
+                use: toggle,
+            },
             confirm: { label: "Put it up", sub: `${set.size} on ${g.mealMode ? "this bill" : "the board"}`, run: putUp },
         };
     };
@@ -369,25 +548,55 @@ function whereItGoes(id) {
         if (p.seat === "bench")
             return { short: "Taproom or entry", long: `Stands anywhere on the taproom or entry floor.${empty}` };
         if (p.seat === "chair")
-            return { short: "Against a table", long: `Stands on the taproom floor; against a table, it seats a guest there.${empty}` };
-        return { short: p.standing ? `${p.standing} stand at it` : `Seats ${p.seats}`, long: `Stands on the taproom floor.${p.standing ? ` ${p.standing} guests stand beside it.` : ` Chairs against it seat up to ${p.seats}.`}${empty}` };
+            return {
+                short: "Against a table",
+                long: `Stands on the taproom floor; against a table, it seats a guest there.${empty}`,
+            };
+        return {
+            short: p.standing ? `${p.standing} stand at it` : `Seats ${p.seats}`,
+            long: `Stands on the taproom floor.${p.standing ? ` ${p.standing} guests stand beside it.` : ` Chairs against it seat up to ${p.seats}.`}${empty}`,
+        };
     }
     if (p.type === "heater")
-        return { short: "Taproom or entry", long: `Burns ${p.heat?.logsPerHour} logs of firewood an hour while it's lit. Stands anywhere on the taproom or entry floor, with room for everyone to get past. Place it with G, or from the desk (Arrange the Inn); walk up to it to light it or put it out.` };
+        return {
+            short: "Taproom or entry",
+            long: `Burns ${p.heat?.logsPerHour} logs of firewood an hour while it's lit. Stands anywhere on the taproom or entry floor, with room for everyone to get past. Place it with G, or from the desk (Arrange the Inn); walk up to it to light it or put it out.`,
+        };
     if (p.hearth)
-        return { short: "In the fireplace", long: "Built into the fireplace in the taproom. Buying it replaces the hooks you have now." };
+        return {
+            short: "In the fireplace",
+            long: "Built into the fireplace in the taproom. Buying it replaces the hooks you have now.",
+        };
     if (p.type === "crafting")
-        return { short: "Stands in the kitchen", long: "Stands on the kitchen floor. Place it with G, or from the desk: Arrange the Inn." };
+        return {
+            short: "Stands in the kitchen",
+            long: "Stands on the kitchen floor. Place it with G, or from the desk: Arrange the Inn.",
+        };
     if (p.type === "storage")
-        return { short: "Behind the bar or in the kitchen", long: "Stands behind the bar, in a nook in the counter, or in the kitchen. Place it with G, or from the desk: Arrange the Inn." };
+        return {
+            short: "Behind the bar or in the kitchen",
+            long: "Stands behind the bar, in a nook in the counter, or in the kitchen. Place it with G, or from the desk: Arrange the Inn.",
+        };
     if (p.type === "tray")
-        return { short: "In your hands", long: "Nothing to place: you carry two trays, one in each hand, and they're always your best size." };
+        return {
+            short: "In your hands",
+            long: "Nothing to place: you carry two trays, one in each hand, and they're always your best size.",
+        };
     if (p.type === "gear")
         return p.hearthOnly
-            ? { short: "Hangs over the fire", long: "Hangs on a hook over the fire in the taproom. Set it there from the fireplace's Manage tab." }
-            : { short: "On a stove, or over the fire", long: "Sits on a small spot at the back of a stove, or hangs on a hook over the fire. Set it there from the stove's or the fireplace's Manage tab." };
+            ? {
+                short: "Hangs over the fire",
+                long: "Hangs on a hook over the fire in the taproom. Set it there from the fireplace's Manage tab.",
+            }
+            : {
+                short: "On a stove, or over the fire",
+                long: "Sits on a small spot at the back of a stove, or hangs on a hook over the fire. Set it there from the stove's or the fireplace's Manage tab.",
+            };
     if (kind === "stove")
-        return { short: "On the hobs", long: "Nothing to place: every hob makes its stew, porridge and soup in your best pot." };
+        return {
+            short: "On the hobs",
+            long: "Nothing to place: every hob makes its stew, porridge and soup in your best pot.",
+        };
     if (kind === "griddle")
         return { short: "On the hobs", long: "Nothing to place: every hob fries in your best pan." };
     if (kind === "prep")
@@ -398,18 +607,53 @@ export function openShop(g) {
     const st = { focus: 0 };
     restockTinker(g);
     const all = [
-        ...EQUIPMENT.map((e) => ({ id: e.id, icon: e.icon, name: e.name, blurb: e.blurb, goods: !!e.hearth, group: e.group, fuel: e.fuel, line: e.line, tier: e.tier })),
-        ...CARRIED.map((x) => ({ id: x.id, icon: x.icon, name: x.name, blurb: x.text?.shopCard ?? "", goods: true, group: x.shopTab, fuel: undefined, line: x.line, tier: x.tier })),
+        ...EQUIPMENT.map((e) => ({
+            id: e.id,
+            icon: e.icon,
+            name: e.name,
+            blurb: e.blurb,
+            goods: !!e.hearth,
+            group: e.group,
+            fuel: e.fuel,
+            line: e.line,
+            tier: e.tier,
+        })),
+        ...CARRIED.map((x) => ({
+            id: x.id,
+            icon: x.icon,
+            name: x.name,
+            blurb: x.text?.shopCard ?? "",
+            goods: true,
+            group: x.shopTab,
+            fuel: undefined,
+            line: x.line,
+            tier: x.tier,
+        })),
     ];
-    const isBest = (id) => { const p = pieceById(id); return !!p?.line && (p.hearth ? hearthPiece(g)?.type === id : bestInLine(g.upgrades, p.line)?.id === id); };
-    const ownedOf = (it) => (it.goods ? (hasOrBetter(g, it.id) ? 1 : 0) : g.layout.filter((p) => p.type === it.id).length + toPlaceCount(g, it.id));
+    const isBest = (id) => {
+        const p = pieceById(id);
+        return !!p?.line && (p.hearth ? hearthPiece(g)?.type === id : bestInLine(g.upgrades, p.line)?.id === id);
+    };
+    const ownedOf = (it) => it.goods
+        ? hasOrBetter(g, it.id)
+            ? 1
+            : 0
+        : g.layout.filter((p) => p.type === it.id).length + toPlaceCount(g, it.id);
     const tabs = () => ({
-        list: [...EQUIP_GROUPS.map((t) => {
+        list: [
+            ...EQUIP_GROUPS.map((t) => {
                 const n = all.filter((it) => it.group === t.id).reduce((a, it) => a + (it.goods ? 0 : ownedOf(it)), 0);
                 return { id: t.id, label: `${t.icon} ${t.name}${n ? ` <small>${n}</small>` : ""}` };
-            }), { id: "used", label: `🛠️ Tinker's cart${g.tinkerStock.length ? ` <small>${g.tinkerStock.length}</small>` : ""}` }],
+            }),
+            { id: "used", label: `🛠️ Tinker's cart${g.tinkerStock.length ? ` <small>${g.tinkerStock.length}</small>` : ""}` },
+        ],
         current: shopTab,
-        pick: (id) => { g.bus.emit({ type: "MenuSound", sound: "pageTurn" }); shopTab = id; st.focus = 0; replaceMenu(build()); },
+        pick: (id) => {
+            g.bus.emit({ type: "MenuSound", sound: "pageTurn" });
+            shopTab = id;
+            st.focus = 0;
+            replaceMenu(build());
+        },
     });
     const cart = () => {
         const stock = g.tinkerStock;
@@ -428,12 +672,18 @@ export function openShop(g) {
                 subtitle: `${fmtMoney(it.price)} · new, ${fmtMoney(p.price)} · you have ${fmtMoney(g.purse)}`,
                 holdsClock: true,
                 items: [
-                    { label: "🛠️ Buy it off the cart", sub: "he leaves it with you now; place it from the desk", action: () => { if (buyUsed(g, it.id)) {
-                            g.bus.emit({ type: "MenuSound", sound: "coins" });
-                            back();
-                            st.focus = 0;
-                            replaceMenu(build());
-                        } } },
+                    {
+                        label: "🛠️ Buy it off the cart",
+                        sub: "he leaves it with you now; place it from the desk",
+                        action: () => {
+                            if (buyUsed(g, it.id)) {
+                                g.bus.emit({ type: "MenuSound", sound: "coins" });
+                                back();
+                                st.focus = 0;
+                                replaceMenu(build());
+                            }
+                        },
+                    },
                     { label: "Not now", button: "secondary", cancel: true, action: () => back() },
                 ],
             });
@@ -443,10 +693,16 @@ export function openShop(g) {
             const traits = it.state.traits.map(traitById).filter((t) => !!t);
             const short = it.price - g.purse;
             return {
-                pick: String(i), icon: p.icon, name: `Used ${p.name.toLowerCase()}`, focus: i === st.focus,
+                pick: String(i),
+                icon: p.icon,
+                name: `Used ${p.name.toLowerCase()}`,
+                focus: i === st.focus,
                 fact: moneyHtml(it.price),
-                status: short > 0 ? `short ${moneyHtml(short)}` : `level ${seasonLevel(it.state.made)} · health ${it.state.health} of ${mostHealth(it.type)}`,
-                tone: short > 0 ? "warn" : undefined, off: short > 0,
+                status: short > 0
+                    ? `short ${moneyHtml(short)}`
+                    : `level ${seasonLevel(it.state.made)} · health ${it.state.health} of ${mostHealth(it.type)}`,
+                tone: short > 0 ? "warn" : undefined,
+                off: short > 0,
                 body: `<div class="desc">📍 ${whereItGoes(it.type).short}</div>${traits.length ? traits.map((t) => `<div class="desc"><b>${t.name}</b>: ${t.text}</div>`).join("") : `<div class="desc">Nothing it's picked up yet.</div>`}`,
                 detail: `${p.text?.shopCard ?? ""} ${whereItGoes(it.type).long} Made ${it.state.made} servings before it came to the cart. New, it's ${fmtMoney(p.price)}. Worn things break down more often.`,
                 does: short > 0 ? `You need ${fmtMoney(short)} more` : "Buy it off the cart",
@@ -459,14 +715,24 @@ export function openShop(g) {
             tabs: tabs(),
             cards: cards.length ? grid(cards) : `<p class="empty">The cart's empty until ${EQUIPMENT_DATA.used.weekday}.</p>`,
             onPick: (v) => buyUsedAt(Number(v)),
-            nav: { count: () => stock.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: buyUsedAt },
+            nav: {
+                count: () => stock.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: buyUsedAt,
+            },
         };
     };
     const build = () => {
         if (shopTab === "used")
             return cart();
         // In lines, each from its first tier up.
-        const items = all.filter((it) => it.group === shopTab).sort((a, b) => (a.line ?? a.id).localeCompare(b.line ?? b.id) || (a.tier ?? 0) - (b.tier ?? 0));
+        const items = all
+            .filter((it) => it.group === shopTab)
+            .sort((a, b) => (a.line ?? a.id).localeCompare(b.line ?? b.id) || (a.tier ?? 0) - (b.tier ?? 0));
         const buy = (i) => {
             const it = items[i];
             if (!it)
@@ -486,13 +752,22 @@ export function openShop(g) {
                 subtitle: `${fmtMoney(price)} · you have ${fmtMoney(g.purse)}`,
                 holdsClock: true,
                 items: [
-                    { label: "🛻 Order it", sub: "the carter brings it tomorrow morning",
-                        action: () => { if (orderThing(g, it.id)) {
-                            g.bus.emit({ type: "MenuSound", sound: "coins" });
-                            back();
-                            replaceMenu(build());
-                        } } },
-                    { label: "🚶 Fetch it yourself, now", sub: canFetch(g) ? `you're out about ${away}${it.goods ? "" : "; place it when you're back"}` : "not while the inn is open or anyone's inside",
+                    {
+                        label: "🛻 Order it",
+                        sub: "the carter brings it tomorrow morning",
+                        action: () => {
+                            if (orderThing(g, it.id)) {
+                                g.bus.emit({ type: "MenuSound", sound: "coins" });
+                                back();
+                                replaceMenu(build());
+                            }
+                        },
+                    },
+                    {
+                        label: "🚶 Fetch it yourself, now",
+                        sub: canFetch(g)
+                            ? `you're out about ${away}${it.goods ? "" : "; place it when you're back"}`
+                            : "not while the inn is open or anyone's inside",
                         disabled: !canFetch(g),
                         action: () => {
                             if (!fetchThing(g, it.id))
@@ -505,7 +780,8 @@ export function openShop(g) {
                             }
                             closeAll();
                             startArranging(g, it.id); // straight to placing it
-                        } },
+                        },
+                    },
                     { label: "Not now", button: "secondary", cancel: true, action: () => back() },
                 ],
             });
@@ -517,17 +793,50 @@ export function openShop(g) {
             const coming = onOrderCount(g, it.id);
             const short = price - g.purse;
             const done = it.goods && (owned > 0 || coming > 0); // an upgrade is bought once
-            const status = done ? (owned ? (isBest(it.id) ? "Yours" : "You have better") : "🛻 coming tomorrow")
-                : coming ? `🛻 ${coming} coming tomorrow` : short > 0 ? `short ${moneyHtml(short)}` : owned ? "buy another" : "";
+            const status = done
+                ? owned
+                    ? isBest(it.id)
+                        ? "Yours"
+                        : "You have better"
+                    : "🛻 coming tomorrow"
+                : coming
+                    ? `🛻 ${coming} coming tomorrow`
+                    : short > 0
+                        ? `short ${moneyHtml(short)}`
+                        : owned
+                            ? "buy another"
+                            : "";
             return {
-                pick: String(i), icon: it.icon, name: it.name, focus: i === st.focus,
+                pick: String(i),
+                icon: it.icon,
+                name: it.name,
+                focus: i === st.focus,
                 fact: done ? "" : moneyHtml(price),
-                status, tone: done || coming ? "good" : short > 0 ? "warn" : undefined,
-                have: it.goods ? 0 : owned, on: done, off: !done && short > 0,
-                tags: [...(it.tier && all.some((x) => x.line === it.line && x.id !== it.id) ? [`tier ${ROMAN[it.tier]}`] : []), ...(fuel ? [`${fuel.icon} ${fuel.name}`] : [])],
-                body: [heatWords(it.id), whereItGoes(it.id).short ? `📍 ${whereItGoes(it.id).short}` : ""].filter(Boolean).map((t) => `<div class="desc">${t}</div>`).join("") || undefined,
+                status,
+                tone: done || coming ? "good" : short > 0 ? "warn" : undefined,
+                have: it.goods ? 0 : owned,
+                on: done,
+                off: !done && short > 0,
+                tags: [
+                    ...(it.tier && all.some((x) => x.line === it.line && x.id !== it.id) ? [`tier ${ROMAN[it.tier]}`] : []),
+                    ...(fuel ? [`${fuel.icon} ${fuel.name}`] : []),
+                ],
+                body: [heatWords(it.id), whereItGoes(it.id).short ? `📍 ${whereItGoes(it.id).short}` : ""]
+                    .filter(Boolean)
+                    .map((t) => `<div class="desc">${t}</div>`)
+                    .join("") || undefined,
                 detail: `${it.blurb} ${whereItGoes(it.id).long}`,
-                does: done ? (owned ? (isBest(it.id) ? "You have this" : "You have a better one") : "It's on the carter's cart") : short > 0 ? `You need ${fmtMoney(short)} more` : owned ? "Buy another: order it or fetch it" : "Buy it: order it or fetch it",
+                does: done
+                    ? owned
+                        ? isBest(it.id)
+                            ? "You have this"
+                            : "You have a better one"
+                        : "It's on the carter's cart"
+                    : short > 0
+                        ? `You need ${fmtMoney(short)} more`
+                        : owned
+                            ? "Buy another: order it or fetch it"
+                            : "Buy it: order it or fetch it",
             };
         });
         return {
@@ -537,7 +846,15 @@ export function openShop(g) {
             tabs: tabs(),
             cards: grid(cards),
             onPick: (v) => buy(Number(v)),
-            nav: { count: () => items.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: buy },
+            nav: {
+                count: () => items.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: buy,
+            },
         };
     };
     openMenu(build());

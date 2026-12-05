@@ -22,7 +22,10 @@ function showBanner(level) {
     setTimeout(() => el.remove(), BANNER_MS + 700);
 }
 /** Seeded so each spark keeps its path from frame to frame. */
-const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const rnd = (i) => {
+    const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+};
 export function drawLevelUp(ctx, g, v) {
     const t = (performance.now() - waveAt) / 1000;
     if (t < 0 || t > WAVE_SECONDS + 0.6)

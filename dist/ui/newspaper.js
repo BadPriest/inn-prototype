@@ -1,23 +1,44 @@
 // The morning paper: a landscape broadsheet read at the desk, and on the first morning before the day starts. The
 // front carries the news (on day one, the inn's opening); the back the day's weather and the standing columns.
 import { longDate } from "../calendar.js";
-import { INNS, NEWS_STORIES, PAPER_PIECES, WEATHER, lineText } from "../data.js";
+import { INNS, NEWS_STORIES, PAPER_PIECES, WEATHER, lineText, } from "../data.js";
 import { paperWeather, printPieces } from "../newspaper.js";
 import { openFrontPage } from "./deal.js";
 /** The paper's name, after the place: The Town Courier, The Dockside Courier. */
 const paperTitle = (g) => `The ${g.loc.name === "Town centre" ? "Town" : g.loc.name} Courier`;
 const DISCLAIMER = "The day's weather, as best we can tell. Forecasts may be wrong.";
-const SKY_WORD = { clear: "Fine", fair: "Fair", grey: "Grey", rain: "Rain", snow: "Snow", storm: "Storms", blizzard: "Blizzard" };
-const PART_NAME = { morning: "Morning", midday: "Midday", afternoon: "Afternoon", evening: "Evening" };
+const SKY_WORD = {
+    clear: "Fine",
+    fair: "Fair",
+    grey: "Grey",
+    rain: "Rain",
+    snow: "Snow",
+    storm: "Storms",
+    blizzard: "Blizzard",
+};
+const PART_NAME = {
+    morning: "Morning",
+    midday: "Midday",
+    afternoon: "Afternoon",
+    evening: "Evening",
+};
 const SKY_WEIGHT = ["clear", "fair", "grey", "rain", "snow", "storm", "blizzard"];
 const CLOUD = `<path d="M9 28a6 6 0 0 1 1.5-11.8 8.5 8.5 0 0 1 16-2.2 6.5 6.5 0 0 1 4.5 14z" fill="#efe4c6"/>`;
 const CLOUD_HIGH = `<path d="M9 22a6 6 0 0 1 1.5-11.8 8.5 8.5 0 0 1 16-2.2 6.5 6.5 0 0 1 4.5 14z" fill="#efe4c6"/>`;
-const SUN = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+const SUN = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>${[0, 45, 90, 135, 180, 225, 270, 315]
+    .map((a) => {
     const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180);
     return `<line x1="${(x + c * (r + 2.5)).toFixed(1)}" y1="${(y + s * (r + 2.5)).toFixed(1)}" x2="${(x + c * (r + 6)).toFixed(1)}" y2="${(y + s * (r + 6)).toFixed(1)}"/>`;
-}).join("")}`;
+})
+    .join("")}`;
 const DROPS = `<line x1="13" y1="27" x2="10" y2="34"/><line x1="20" y1="27" x2="17" y2="34"/><line x1="27" y1="27" x2="24" y2="34"/>`;
-const FLAKES = [[12, 30], [20, 33], [28, 30]].map(([x, y]) => `<path d="M${x - 2.5} ${y}h5M${x} ${y - 2.5}v5M${x - 1.8} ${y - 1.8}l3.6 3.6M${x + 1.8} ${y - 1.8}l-3.6 3.6"/>`).join("");
+const FLAKES = [
+    [12, 30],
+    [20, 33],
+    [28, 30],
+]
+    .map(([x, y]) => `<path d="M${x - 2.5} ${y}h5M${x} ${y - 2.5}v5M${x - 1.8} ${y - 1.8}l3.6 3.6M${x + 1.8} ${y - 1.8}l-3.6 3.6"/>`)
+    .join("");
 const BOLT = `<path d="M21 23l-4 6h4l-3 6 7-8h-4l3-4z" fill="#2b2117"/>`;
 const SKY_ART = {
     clear: SUN(20, 20, 7),
@@ -54,7 +75,7 @@ const fill = (html) => `<div class="fp-fill">${html}</div>`;
 const col = (html, span = 1) => `<div class="fp-col${span > 1 ? ` span${span}` : ""}">${html}</div>`;
 /** The sky most worth a glance today: the wettest or wildest part of the day. */
 function daySky(outlook) {
-    return outlook.reduce((a, o) => SKY_WEIGHT.indexOf(o.sky) > SKY_WEIGHT.indexOf(a) ? o.sky : a, "clear");
+    return outlook.reduce((a, o) => (SKY_WEIGHT.indexOf(o.sky) > SKY_WEIGHT.indexOf(a) ? o.sky : a), "clear");
 }
 const firstSentence = (s) => s.replace(/^(.*?[.!?])\s.*$/, "$1");
 /** The masthead's left ear: today's weather in a line, always in the same place. */
@@ -65,7 +86,9 @@ function weatherEar(g) {
 /** The back's almanac band: each part of the day with its woodcut, sky and warmth, then the forecast in words. */
 function weatherBand(g) {
     const p = g.paper;
-    const parts = (p.outlook ?? []).map((o) => `<div class="fp-part"><span class="pn">${PART_NAME[o.part] ?? o.part}</span>${skyGlyph(o.sky)}<span class="sk">${SKY_WORD[o.sky]}</span><span class="tp">${WEATHER.temperature.steps[o.temp]?.name ?? ""}</span></div>`).join("");
+    const parts = (p.outlook ?? [])
+        .map((o) => `<div class="fp-part"><span class="pn">${PART_NAME[o.part] ?? o.part}</span>${skyGlyph(o.sky)}<span class="sk">${SKY_WORD[o.sky]}</span><span class="tp">${WEATHER.temperature.steps[o.temp]?.name ?? ""}</span></div>`)
+        .join("");
     return `<section class="fp-weather"><div class="fp-wtext">${section("The Day's Weather")}<p>${p.forecast}</p><p class="fp-disc">${DISCLAIMER}</p></div>${parts ? `<div class="fp-parts">${parts}</div>` : ""}</section>`;
 }
 function front(g, body) {
@@ -81,16 +104,30 @@ function back(g, rest) {
     const [trade] = pieces(g, PAPER_PIECES.trade, 1);
     const [almanac] = lines(g, PAPER_PIECES.almanac[g.date.season], g.date.dayOfSeason, 1);
     const [, notice] = lines(g, PAPER_PIECES.notices, g.day, 2);
-    const first = (rest.length ? section("Around Town") + rest.map((s) => story(s, 3)).join("") : "")
-        + (notice ? fill((rest.length ? ORNAMENT : "") + section("Town Notices") + `<ul class="fp-briefs"><li>${notice}</li></ul>`) : "");
+    const first = (rest.length ? section("Around Town") + rest.map((s) => story(s, 3)).join("") : "") +
+        (notice
+            ? fill((rest.length ? ORNAMENT : "") + section("Town Notices") + `<ul class="fp-briefs"><li>${notice}</li></ul>`)
+            : "");
     return `<header class="fp-run"><span>${paperTitle(g)}</span><span>${longDate(g.date)}</span><span>Page 2</span></header>
     ${weatherBand(g)}
     <div class="fp-grid">
       ${col(first + fill(ORNAMENT + section("The Almanac") + `<p class="fp-alm">${almanac}</p>`))}
-      ${col(section("The Hearth & Table") + article({ head: hearth.head, body: hearth.body, level: 2, cut: woodcut("A cook at the hearth", "small"), cap: true })
-        + section("Trade & Commerce") + article({ head: trade.head, body: trade.body, level: 3 }))}
-      ${col(section("Letters to the Editor") + letters.map((l, i) => (i ? fill : (h) => h)(`<blockquote class="fp-letter">${l.body}<cite>${l.from}</cite></blockquote>`)).join("")
-        + section("The Classifieds") + `<div class="fp-ads">${ads.map((a, i) => i < 3 ? `<p>${a}</p>` : fill(`<p>${a}</p>`)).join("")}</div>`)}
+      ${col(section("The Hearth & Table") +
+        article({
+            head: hearth.head,
+            body: hearth.body,
+            level: 2,
+            cut: woodcut("A cook at the hearth", "small"),
+            cap: true,
+        }) +
+        section("Trade & Commerce") +
+        article({ head: trade.head, body: trade.body, level: 3 }))}
+      ${col(section("Letters to the Editor") +
+        letters
+            .map((l, i) => (i ? fill : (h) => h)(`<blockquote class="fp-letter">${l.body}<cite>${l.from}</cite></blockquote>`))
+            .join("") +
+        section("The Classifieds") +
+        `<div class="fp-ads">${ads.map((a, i) => (i < 3 ? `<p>${a}</p>` : fill(`<p>${a}</p>`))).join("")}</div>`)}
     </div>`;
 }
 function frontNotice(g) {
@@ -103,16 +140,29 @@ function openingEdition(g, guided) {
     const ss = stories(g);
     const told = ss.filter((s) => s.body);
     const lead = article({
-        kicker: "Local affairs", head: `A new tavern opens ${g.loc.at}`, level: 1, cap: true,
+        kicker: "Local affairs",
+        head: `A new tavern opens ${g.loc.at}`,
+        level: 1,
+        cap: true,
         deck: "The doors open this morning under a new keeper; the fire is laid and the ale is tapped.",
         cut: woodcut("The tavern, its door open", "wide"),
-        body: [inn.blurb, "The house has been shut some while. Neighbours report the shutters down, the floor swept and a pot already on the hob.",
-            "Those who remember the place in its better days speak of a warm room, an honest measure and a cook who would not be hurried. We wish the new keeper well, and expect to be served before long."],
+        body: [
+            inn.blurb,
+            "The house has been shut some while. Neighbours report the shutters down, the floor swept and a pot already on the hob.",
+            "Those who remember the place in its better days speak of a warm room, an honest measure and a cook who would not be hurried. We wish the new keeper well, and expect to be served before long.",
+        ],
     });
-    const notice = guided ? `<div class="fp-notice"><b>Notice to the new keeper</b><p>Today's work is pinned up on the left, under <b>Today</b>. Take it one step at a time; each step done puts a little coin in the purse.</p></div>` : "";
+    const notice = guided
+        ? `<div class="fp-notice"><b>Notice to the new keeper</b><p>Today's work is pinned up on the left, under <b>Today</b>. Take it one step at a time; each step done puts a little coin in the purse.</p></div>`
+        : "";
     const side = told.slice(0, 2);
     const [town] = pieces(g, PAPER_PIECES.town, 3);
-    const frontPage = front(g, col(lead + notice, 2) + col(section("Around Town") + side.map((s) => story(s, 3)).join("") + briefs(ss.filter((s) => !s.body)) + frontNotice(g) + (town ? fill(article({ ...town, level: 3 })) : "")));
+    const frontPage = front(g, col(lead + notice, 2) +
+        col(section("Around Town") +
+            side.map((s) => story(s, 3)).join("") +
+            briefs(ss.filter((s) => !s.body)) +
+            frontNotice(g) +
+            (town ? fill(article({ ...town, level: 3 })) : "")));
     return [frontPage, back(g, told.slice(2))];
 }
 /** An ordinary day: the town's news in modest headlines of the same weight, nothing shouted; standing town pieces fill a thin day. */
@@ -120,11 +170,13 @@ function quietEdition(g) {
     const ss = stories(g);
     const told = ss.filter((s) => s.body);
     const [a, b, c, ...rest] = told;
-    const [firstTown = "", secondTown = "", thirdTown = ""] = pieces(g, PAPER_PIECES.town, 3)
-        .map((piece) => article({ ...piece, level: 3 }));
-    const body = col(section("Around Town") + (a ? story(a, 2, true) : "") + woodcut("The square on a quiet morning", "small") + firstTown)
-        + col((b ? story(b, 2) : "") + frontNotice(g) + secondTown)
-        + col((c ? story(c, 2) : "") + briefs(ss.filter((s) => !s.body)) + ORNAMENT + thirdTown);
+    const [firstTown = "", secondTown = "", thirdTown = ""] = pieces(g, PAPER_PIECES.town, 3).map((piece) => article({ ...piece, level: 3 }));
+    const body = col(section("Around Town") +
+        (a ? story(a, 2, true) : "") +
+        woodcut("The square on a quiet morning", "small") +
+        firstTown) +
+        col((b ? story(b, 2) : "") + frontNotice(g) + secondTown) +
+        col((c ? story(c, 2) : "") + briefs(ss.filter((s) => !s.body)) + ORNAMENT + thirdTown);
     return [front(g, body), back(g, rest)];
 }
 /**
@@ -141,5 +193,12 @@ export function openNewspaper(g, s = {}) {
     const editions = [quietEdition(g), openingEdition(g, !!s.guided)];
     if (g.day === 1)
         editions.reverse();
-    openFrontPage({ editions, foldTo: s.foldTo ?? "go back to the desk", onDone: () => { g.modal = held; (s.onDone ?? (() => { }))(); } });
+    openFrontPage({
+        editions,
+        foldTo: s.foldTo ?? "go back to the desk",
+        onDone: () => {
+            g.modal = held;
+            (s.onDone ?? (() => { }))();
+        },
+    });
 }

@@ -15,29 +15,29 @@ Costs, prices, spoilage and as much of the economy as possible are kept in JSON 
 
 ## Files
 
-| File | Holds | Status |
-| --- | --- | --- |
-| [economy.json](../../data/economy.json) | price formula knobs (markup, margin, prep per minute, per serving), house levels, tips, purse, sell-back | draft |
-| [spoilage.json](../../data/spoilage.json) | stage effects (fresh, on the turn, stale, spoiled) and named profiles (daily, bread, meat, cooked pot…) | draft |
-| [ingredients.json](../../data/ingredients.json) | each ingredient: unit, worth, tags, roles, spoilage, seasons | draft, about 35 of them |
-| [dishes.json](../../data/dishes.json) | each dish, drink and table snack | draft: 9 dishes and drinks, 10 table snacks |
-| [equipment.json](../../data/equipment.json) | crafting pieces, storage, gear, utensils, trays | draft: 5 crafting, 5 storage, 4 gear, 6 utensils, 3 trays |
-| [suppliers.json](../../data/suppliers.json) | who sells what in what packs, price factor, delivery days and cut-off, fetching it yourself | draft, 9 suppliers |
-| [locations.json](../../data/locations.json) | starting locations: calendar, weather, traffic, visitors, and their suppliers with overrides | draft, all 5 |
-| supplies.json | fuel, candles and lamp oil, sundries: things used up that aren't food | with #60 |
+| File                                            | Holds                                                                                                    | Status                                                    |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [economy.json](../../data/economy.json)         | price formula knobs (markup, margin, prep per minute, per serving), house levels, tips, purse, sell-back | draft                                                     |
+| [spoilage.json](../../data/spoilage.json)       | stage effects (fresh, on the turn, stale, spoiled) and named profiles (daily, bread, meat, cooked pot…)  | draft                                                     |
+| [ingredients.json](../../data/ingredients.json) | each ingredient: unit, worth, tags, roles, spoilage, seasons                                             | draft, about 35 of them                                   |
+| [dishes.json](../../data/dishes.json)           | each dish, drink and table snack                                                                         | draft: 9 dishes and drinks, 10 table snacks               |
+| [equipment.json](../../data/equipment.json)     | crafting pieces, storage, gear, utensils, trays                                                          | draft: 5 crafting, 5 storage, 4 gear, 6 utensils, 3 trays |
+| [suppliers.json](../../data/suppliers.json)     | who sells what in what packs, price factor, delivery days and cut-off, fetching it yourself              | draft, 9 suppliers                                        |
+| [locations.json](../../data/locations.json)     | starting locations: calendar, weather, traffic, visitors, and their suppliers with overrides             | draft, all 5                                              |
+| supplies.json                                   | fuel, candles and lamp oil, sundries: things used up that aren't food                                    | with #60                                                  |
 
 ## Decisions (Bruno, Nov 19)
 
 - **Three kinds of ingredient in a dish.** All three use up stock.
-  - **Fundamental:** without it the dish can't be made. Either a *role* (a liquid: water, stock or cooking ale; a cooking fat) or one exact ingredient (oats for porridge).
-  - **Base:** what the dish is built around: a *beef* stew.
+  - **Fundamental:** without it the dish can't be made. Either a _role_ (a liquid: water, stock or cooking ale; a cooking fat) or one exact ingredient (oats for porridge).
+  - **Base:** what the dish is built around: a _beef_ stew.
   - **Optional:** what makes it better.
-- **Spoilage stages** each add or remove tags and set a price factor and a taste penalty. Stale bread does *not* turn into bread pudding. Instead the pudding takes bread that is on the turn or stale: an ingredient can name the spoilage stages it accepts.
+- **Spoilage stages** each add or remove tags and set a price factor and a taste penalty. Stale bread does _not_ turn into bread pudding. Instead the pudding takes bread that is on the turn or stale: an ingredient can name the spoilage stages it accepts.
 - **Everything spoils**, ingredients and dishes alike. Each item names a profile and can override any stage on its own line. Change one profile and everything that uses it follows.
-- **Two seasons:** when a dish is *craved* (it's on the dish), and when its ingredients *can be had* (on each ingredient, so the dish's availability follows from them).
+- **Two seasons:** when a dish is _craved_ (it's on the dish), and when its ingredients _can be had_ (on each ingredient, so the dish's availability follows from them).
 - **Price is worked out, with an optional fixed price that overrides it.** Setting prices per dish is a question for later.
   `price = (ingredient cost + prep + per serving) × (1 + margin, plus perks) × (1 + markup) × house level × staleness factor`
-- **Pack size belongs to the supplier**, not the ingredient. An ingredient's *worth* is what dish prices are worked out from, so a price doesn't change with the shop you used. A supplier charges its own factor on that worth.
+- **Pack size belongs to the supplier**, not the ingredient. An ingredient's _worth_ is what dish prices are worked out from, so a price doesn't change with the shop you used. A supplier charges its own factor on that worth.
 - **Markup is 0.07** (+7%), on top of a base margin of 1.0. It is the one knob that moves every price at once. Suppliers get the same kind of knob, plus a part that changes in play (relationship, perks).
 - **The keeper has a recipe book**, saved with the game: the dish ids they know. The start (inn, location, starter bundle) gives the first book, and perks, cards, regulars and cookbooks each say which dishes they add. Dishes carry no unlock field. Until those givers exist, the book holds every dish.
 - **A dish's availability comes from its ingredients' seasons.** There is no separate field for it on the dish.
@@ -86,16 +86,16 @@ Costs, prices, spoilage and as much of the economy as possible are kept in JSON 
 
 These come from [data/](../../data/) at Fair. Each dish shows its cheapest and dearest choice of ingredients.
 
-| Dish | Cheapest | Dearest | Today |
-| --- | --- | --- | --- |
-| Stew | 3.5d (roots, onion, herbs) | 6.2d (beef, roots, mushroom) | 6d |
-| Porridge | 3.9d | 4.1d | 3d |
-| Pie | 4.5d (apple) | 6.1d (beef) | 6d |
-| Fried fish | 9.6d | 10.5d | 7d |
-| Bread | 2.3d | 2.5d | 2d |
-| Bread pudding | 5.7d | 6.2d | new |
-| Tea | 3.5d | 4.2d | 3d |
-| Ale | 4.5d | 4.5d | 4d |
+| Dish          | Cheapest                   | Dearest                      | Today |
+| ------------- | -------------------------- | ---------------------------- | ----- |
+| Stew          | 3.5d (roots, onion, herbs) | 6.2d (beef, roots, mushroom) | 6d    |
+| Porridge      | 3.9d                       | 4.1d                         | 3d    |
+| Pie           | 4.5d (apple)               | 6.1d (beef)                  | 6d    |
+| Fried fish    | 9.6d                       | 10.5d                        | 7d    |
+| Bread         | 2.3d                       | 2.5d                         | 2d    |
+| Bread pudding | 5.7d                       | 6.2d                         | new   |
+| Tea           | 3.5d                       | 4.2d                         | 3d    |
+| Ale           | 4.5d                       | 4.5d                         | 4d    |
 
 Working prices out means a vegetable stew sells for about half the price of a beef one. That is the honest result of the formula.
 

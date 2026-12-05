@@ -19,8 +19,9 @@ function container() {
 function makeCard(o) {
     const el = document.createElement("div");
     el.className = "ticket pop";
-    el.innerHTML = `<span class="tk-ic">${iconFor(o.recipeId, o.wantGarnish)}</span><span class="tk-label"></span>`
-        + `<div class="tk-ring"><div class="tk-plaque"><span>${o.no}</span></div></div>`;
+    el.innerHTML =
+        `<span class="tk-ic">${iconFor(o.recipeId, o.wantGarnish)}</span><span class="tk-label"></span>` +
+            `<div class="tk-ring"><div class="tk-plaque"><span>${o.no}</span></div></div>`;
     el.querySelector(".tk-label").textContent = o.label;
     el.title = o.label;
     return { el, ring: el.querySelector(".tk-ring"), born: performance.now() };
@@ -64,7 +65,9 @@ export function updateTickets(g) {
     // Start just right of the status card (or the left edge when it's hidden).
     const st = document.getElementById("status"), stage = box.parentElement;
     if (st && stage) {
-        const startPx = st.offsetParent ? (st.getBoundingClientRect().right - stage.getBoundingClientRect().left) / ui + 8 : 10;
+        const startPx = st.offsetParent
+            ? (st.getBoundingClientRect().right - stage.getBoundingClientRect().left) / ui + 8
+            : 10;
         const ls = `${Math.round(startPx)}px`;
         if (box.style.left !== ls)
             box.style.left = ls;
@@ -105,7 +108,7 @@ export function updateTickets(g) {
             c.z = zs;
         }
         const p = g.patron(o.patronId);
-        const f = p ? walkoutProgress(g, p) ?? 0 : 0;
+        const f = p ? (walkoutProgress(g, p) ?? 0) : 0;
         c.ring.style.background = `conic-gradient(${ringColor(f)} ${(f * 360).toFixed(1)}deg, ${RING_TRACK} 0)`;
     });
     // How many more are hidden under the top of the stack.

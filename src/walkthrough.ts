@@ -47,9 +47,14 @@ function thingOf(g: Game, w: WalkthroughState) {
 /** Where the dish is cooked: a slot already busy with it, else a free one that can make it. */
 function slotFor(g: Game, recipeId: string | undefined): Slot | undefined {
   if (!recipeId) return undefined;
-  const slots = g.world.furniture.flatMap((f) => f.slots ?? []).filter((s) => !s.gear && recipesFor(g, s).some((r) => r.id === recipeId));
-  return slots.find((s) => g.pots.get(s.id)?.item.recipeId === recipeId || g.jobs.get(s.id)?.recipeId === recipeId)
-    ?? slots.find((s) => !g.pots.has(s.id) && !g.jobs.has(s.id)) ?? slots[0];
+  const slots = g.world.furniture
+    .flatMap((f) => f.slots ?? [])
+    .filter((s) => !s.gear && recipesFor(g, s).some((r) => r.id === recipeId));
+  return (
+    slots.find((s) => g.pots.get(s.id)?.item.recipeId === recipeId || g.jobs.get(s.id)?.recipeId === recipeId) ??
+    slots.find((s) => !g.pots.has(s.id) && !g.jobs.has(s.id)) ??
+    slots[0]
+  );
 }
 
 const guestOf = (g: Game, w: WalkthroughState): Patron | undefined =>
@@ -62,7 +67,8 @@ export function currentStep(g: Game) {
 
 /** The step's sentence, with the dish, station, guest and thing filled in. */
 export function stepText(g: Game): string {
-  const w = g.walkthrough, s = currentStep(g);
+  const w = g.walkthrough,
+    s = currentStep(g);
   if (!w || !s) return "";
   const dish = dishOf(g, w);
   const guest = guestOf(g, w);
@@ -76,21 +82,37 @@ export function stepText(g: Game): string {
 function isDone(g: Game, w: WalkthroughState, id: WalkthroughStepId): boolean {
   const dish = dishOf(g, w)?.id;
   switch (id) {
-    case "desk": return !!w.sat;
+    case "desk":
+      return !!w.sat;
     case "bill": {
       const onBill = [...g.billAllDay()].find((r) => bigDish(g, r));
-      if (g.menuChosen && onBill) { w.dish = onBill; return true; }
+      if (g.menuChosen && onBill) {
+        w.dish = onBill;
+        return true;
+      }
       return false;
     }
-    case "cook": return !!dish && (stockOf(g, dish) > 0 || [...g.jobs.values()].some((j) => j.recipeId === dish));
-    case "open": return g.open;
-    case "greet": return !!guestOf(g, w)?.greeted;
-    case "make": return w.served || g.keeper.trays.some((t) => t.items.some((i) => i.recipeId === dish));
-    case "carry": return !!w.served;
-    case "eat": { const p = g.patrons.find((x) => x.id === w.guestId); return !!w.served && (!p || p.state !== "consuming"); }
+    case "cook":
+      return !!dish && (stockOf(g, dish) > 0 || [...g.jobs.values()].some((j) => j.recipeId === dish));
+    case "open":
+      return g.open;
+    case "greet":
+      return !!guestOf(g, w)?.greeted;
+    case "make":
+      return w.served || g.keeper.trays.some((t) => t.items.some((i) => i.recipeId === dish));
+    case "carry":
+      return !!w.served;
+    case "eat": {
+      const p = g.patrons.find((x) => x.id === w.guestId);
+      return !!w.served && (!p || p.state !== "consuming");
+    }
     case "buy": {
       const id = thingOf(g, w).id;
-      return g.onOrder.includes(id) || g.toPlace.includes(id) || g.layout.filter((p) => p.type === id).length > (w.thingHad ?? 0);
+      return (
+        g.onOrder.includes(id) ||
+        g.toPlace.includes(id) ||
+        g.layout.filter((p) => p.type === id).length > (w.thingHad ?? 0)
+      );
     }
   }
 }
@@ -121,7 +143,8 @@ export function updateWalkthrough(g: Game): void {
     if (w.guestAt === undefined) w.guestAt = g.minute + 2;
     else if (g.minute >= w.guestAt) bringFirstGuest(g, w);
   }
-  if (s.id === "buy" && w.thingHad === undefined) w.thingHad = g.layout.filter((p) => p.type === thingOf(g, w).id).length;
+  if (s.id === "buy" && w.thingHad === undefined)
+    w.thingHad = g.layout.filter((p) => p.type === thingOf(g, w).id).length;
   if (!isDone(g, w, s.id)) return;
   g.purse += s.reward;
   g.bus.emit({ type: "Reward", pence: s.reward });
@@ -146,7 +169,12 @@ function bringFirstGuest(g: Game, w: WalkthroughState): void {
 // ---------------------------------------------------------------------------
 // The guide: what to point at
 
-export interface WorldGuide { at: Vec; z: number; size: number; label?: string }
+export interface WorldGuide {
+  at: Vec;
+  z: number;
+  size: number;
+  label?: string;
+}
 
 /** Where in the room the guide points now, if anywhere. Without the walkthrough: the desk until the bill is set; then, a morning's deliveries in order: the desk (new equipment to place, new skills), the crates, then new gear at the stove. */
 export function worldGuide(g: Game): WorldGuide | null {
@@ -156,24 +184,53 @@ export function worldGuide(g: Game): WorldGuide | null {
   const s = currentStep(g);
   if (!w || !s) {
     if (!g.menuChosen) return deskGuide;
-    if (deskGuide && g.toPlace.some((id) => pieceById(id)?.type !== "gear")) return { ...deskGuide, label: "🛠 Place new equipment" };
+    if (deskGuide && g.toPlace.some((id) => pieceById(id)?.type !== "gear"))
+      return { ...deskGuide, label: "🛠 Place new equipment" };
     if (deskGuide && g.newSkills) return { ...deskGuide, label: "✦ New skills available" };
     const crate = g.crates[0];
-    if (crate) return { at: { x: crate.x + 0.5, y: crate.y + 0.5 }, z: 0.9, size: 0.8, label: g.crates.length > 1 ? `📦 Unpack supplies (${g.crates.length})` : "📦 Unpack supplies" };
+    if (crate)
+      return {
+        at: { x: crate.x + 0.5, y: crate.y + 0.5 },
+        z: 0.9,
+        size: 0.8,
+        label: g.crates.length > 1 ? `📦 Unpack supplies (${g.crates.length})` : "📦 Unpack supplies",
+      };
     const gear = g.newGear.find((id) => g.toPlace.includes(id));
-    const stove = gear ? g.world.furniture.find((f) => (f.equip?.hotSlots ?? 0) > 0 && !!f.equip?.hearth === !!pieceById(gear)?.hearthOnly) : undefined;
-    if (gear && stove) return { at: stove.center, z: 1.1, size: Math.max(1, stove.tiles.length * 0.6), label: `🔧 Set out the ${lowerName(pieceById(gear)!.name)}` };
+    const stove = gear
+      ? g.world.furniture.find(
+          (f) => (f.equip?.hotSlots ?? 0) > 0 && !!f.equip?.hearth === !!pieceById(gear)?.hearthOnly,
+        )
+      : undefined;
+    if (gear && stove)
+      return {
+        at: stove.center,
+        z: 1.1,
+        size: Math.max(1, stove.tiles.length * 0.6),
+        label: `🔧 Set out the ${lowerName(pieceById(gear)!.name)}`,
+      };
     return null;
   }
   const dish = dishOf(g, w);
   const guest = guestOf(g, w);
-  const station = () => { const sl = slotFor(g, dish?.id); return sl ? { at: sl.f.center, z: 1.1, size: Math.max(1, sl.f.tiles.length * 0.6) } : null; };
+  const station = () => {
+    const sl = slotFor(g, dish?.id);
+    return sl ? { at: sl.f.center, z: 1.1, size: Math.max(1, sl.f.tiles.length * 0.6) } : null;
+  };
   switch (s.id) {
-    case "desk": case "bill": case "buy": return deskGuide;
-    case "cook": case "make": return station();
-    case "open": return { at: { x: g.world.frontDoor.x + 0.5, y: g.world.frontDoor.y + 0.5 }, z: 1.4, size: 1 };
-    case "greet": case "carry": return guest && guest.state !== "entering" ? { at: guest.pos, z: 1.3, size: 0.8 } : null;
-    case "eat": return null;
+    case "desk":
+    case "bill":
+    case "buy":
+      return deskGuide;
+    case "cook":
+    case "make":
+      return station();
+    case "open":
+      return { at: { x: g.world.frontDoor.x + 0.5, y: g.world.frontDoor.y + 0.5 }, z: 1.4, size: 1 };
+    case "greet":
+    case "carry":
+      return guest && guest.state !== "entering" ? { at: guest.pos, z: 1.3, size: 0.8 } : null;
+    case "eat":
+      return null;
   }
 }
 
@@ -181,13 +238,22 @@ export function worldGuide(g: Game): WorldGuide | null {
 export type MenuGuide = { sel: string; name?: string; has?: string[] } | Element;
 
 export function menuGuide(g: Game, title: string, root: HTMLElement): MenuGuide[] {
-  const w = g.walkthrough, s = currentStep(g);
+  const w = g.walkthrough,
+    s = currentStep(g);
   if (!w || !s) {
     const gear = g.newGear.find((id) => g.toPlace.includes(id));
-    const stove = gear ? g.world.furniture.find((f) => (f.equip?.hotSlots ?? 0) > 0 && !!f.equip?.hearth === !!pieceById(gear)?.hearthOnly) : undefined;
-    if (gear && stove && title.startsWith(stove.name)) return [{ sel: `[data-pick="spare:${gear}"]` }, { sel: '[data-pick="tab:manage"]' }];
+    const stove = gear
+      ? g.world.furniture.find(
+          (f) => (f.equip?.hotSlots ?? 0) > 0 && !!f.equip?.hearth === !!pieceById(gear)?.hearthOnly,
+        )
+      : undefined;
+    if (gear && stove && title.startsWith(stove.name))
+      return [{ sel: `[data-pick="spare:${gear}"]` }, { sel: '[data-pick="tab:manage"]' }];
     if (title !== "🕯️ Desk") return [];
-    return [...(g.toPlace.length ? [{ sel: '[data-pick="arrange"]' }] : []), ...(g.newSkills ? [{ sel: '[data-pick="skills"]' }] : [])];
+    return [
+      ...(g.toPlace.length ? [{ sel: '[data-pick="arrange"]' }] : []),
+      ...(g.newSkills ? [{ sel: '[data-pick="skills"]' }] : []),
+    ];
   }
   const dish = dishOf(g, w);
   const slot = slotFor(g, dish?.id);
@@ -197,7 +263,9 @@ export function menuGuide(g: Game, title: string, root: HTMLElement): MenuGuide[
       if (title === "🕯️ Desk") return [{ sel: '[data-pick="fare"]' }];
       if (title === "📜 Bill of fare" && dish) {
         const on = [...root.querySelectorAll(".icard.on .nm")].some((el) => el.textContent === dish.name);
-        return on ? [{ sel: ".menu-btn.primary" }] : [{ sel: '[data-pick="tab:all"]:not(.on)' }, { sel: ".icard", name: dish.name }];
+        return on
+          ? [{ sel: ".menu-btn.primary" }]
+          : [{ sel: '[data-pick="tab:all"]:not(.on)' }, { sel: ".icard", name: dish.name }];
       }
       return [];
     case "cook":
@@ -207,18 +275,26 @@ export function menuGuide(g: Game, title: string, root: HTMLElement): MenuGuide[
         const base = root.querySelector(".menu-view .cards")?.querySelector(".icard:not(.off):not(.on)");
         return base ? [base] : [{ sel: ".icard:not(.off):not(.on)" }];
       }
-      if (title.startsWith(slot.f.name)) return [{ sel: ".icard", name: dish.name }, { sel: '[data-pick="tab:dishes"]' }, { sel: ".icard", has: ["Cook something", slot.name] }];
+      if (title.startsWith(slot.f.name))
+        return [
+          { sel: ".icard", name: dish.name },
+          { sel: '[data-pick="tab:dishes"]' },
+          { sel: ".icard", has: ["Cook something", slot.name] },
+        ];
       return [];
     case "make":
-      if (dish && slot && title.startsWith(slot.f.name)) return [{ sel: ".icard", has: ["Take a serving", dish.name.toLowerCase()] }];
+      if (dish && slot && title.startsWith(slot.f.name))
+        return [{ sel: ".icard", has: ["Take a serving", dish.name.toLowerCase()] }];
       return [];
     case "buy": {
       const thing = thingOf(g, w);
       if (title === "🕯️ Desk") return [{ sel: '[data-pick="shop"]' }];
-      if (title === "🛒 Equipment") return [{ sel: ".icard", name: thing.name }, { sel: `[data-pick="tab:${thing.group}"]` }];
+      if (title === "🛒 Equipment")
+        return [{ sel: ".icard", name: thing.name }, { sel: `[data-pick="tab:${thing.group}"]` }];
       if (title === `${thing.icon} ${thing.name}`) return [{ sel: ".menu-item", has: ["Order it"] }];
       return [];
     }
-    default: return [];
+    default:
+      return [];
   }
 }

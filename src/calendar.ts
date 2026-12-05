@@ -28,11 +28,18 @@ export function dateOf(day: number, startSeason: number, lengths?: number[]): Ga
   const offset = len.slice(0, startSeason).reduce((a, n) => a + n, 0) + Math.max(0, day - 1);
   let inYear = offset % year;
   let i = 0;
-  while (inYear >= len[i]) { inYear -= len[i]; i++; }
+  while (inYear >= len[i]) {
+    inYear -= len[i];
+    i++;
+  }
   const s = CALENDAR.seasons[i];
   return {
-    year: Math.floor(offset / year) + 1, season: s.id, seasonName: s.name, dayOfSeason: inYear + 1,
-    weekday: CALENDAR.weekdays[offset % CALENDAR.weekdays.length], offset,
+    year: Math.floor(offset / year) + 1,
+    season: s.id,
+    seasonName: s.name,
+    dayOfSeason: inYear + 1,
+    weekday: CALENDAR.weekdays[offset % CALENDAR.weekdays.length],
+    offset,
   };
 }
 

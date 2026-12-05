@@ -99,16 +99,20 @@ export function gramophoneSound(g, realDt) {
             ending = true;
             const secs = Math.max(0.5, gr.spring);
             // Where the needle will stop: the speed falls steadily to toRate, then 0.3 s more at that speed.
-            gr.resumeAt = position(song) + secs * (1 + GRAMOPHONE.sag.toRate) / 2 + 0.3 * GRAMOPHONE.sag.toRate;
+            gr.resumeAt = position(song) + (secs * (1 + GRAMOPHONE.sag.toRate)) / 2 + 0.3 * GRAMOPHONE.sag.toRate;
             rampRate(song, GRAMOPHONE.sag.toRate, secs);
             setLevel(song, GRAMOPHONE.sag.toLevel, secs);
             play("gramoWindDown", at);
             const last = song;
-            setTimeout(() => { stop(last, 300); if (song === last)
-                song = null; if (crackle) {
-                stop(crackle, 600);
-                crackle = null;
-            } }, secs * 1000);
+            setTimeout(() => {
+                stop(last, 300);
+                if (song === last)
+                    song = null;
+                if (crackle) {
+                    stop(crackle, 600);
+                    crackle = null;
+                }
+            }, secs * 1000);
             stopAfter(g, secs * 1000 + 300);
             return;
         }
@@ -131,7 +135,12 @@ export function gramophoneSound(g, realDt) {
         if (gr.resumeAt !== null) {
             // The needle never left the record: it comes back up to speed from where it stopped.
             const { spinUpSeconds } = GRAMOPHONE.resume;
-            song = play(rec.sound, at, { offset: gr.resumeAt, fadeInMs: 200, spinUpFrom: GRAMOPHONE.sag.toRate, spinUpSeconds });
+            song = play(rec.sound, at, {
+                offset: gr.resumeAt,
+                fadeInMs: 200,
+                spinUpFrom: GRAMOPHONE.sag.toRate,
+                spinUpSeconds,
+            });
             gr.resumeAt = null;
         }
         else {
@@ -172,5 +181,9 @@ export function springLeft(g) {
     const s = g.gramophone.spring;
     if (ending || s <= GRAMOPHONE.sag.seconds)
         return "winding down";
-    return s > GRAMOPHONE.springSeconds * 0.6 ? "freshly wound" : s > GRAMOPHONE.springSeconds * 0.25 ? "running a while yet" : "nearly spent";
+    return s > GRAMOPHONE.springSeconds * 0.6
+        ? "freshly wound"
+        : s > GRAMOPHONE.springSeconds * 0.25
+            ? "running a while yet"
+            : "nearly spent";
 }

@@ -4,7 +4,36 @@ import { ECONOMY_DATA } from "./gamedata.gen.js";
 import { opennessOf, patienceOf, showFlip } from "./snacks.js";
 import { orderable } from "./readymade.js";
 import { chance, organic, pick, uid, weightedPick } from "./core.js";
-import { WEATHER, ARCHETYPES, CHATTER, NAMES, INGREDIENTS, RECIPES, REGULARS, SNACKS, TALK_TUNING, TUNING, WEATHER_NAMES, NEEDS, SOAKING, SHELTER, SEASONAL_TASTES, TOO_HOT, ROOM, MARKET, SPECIFIC_ORDERS, VISITOR_TASTES, RARE_LOVE_CHANCE, type NeedId, type Archetype, type TasteSet, type ItemKind, type Regular, garnishesFor, garnishById } from "./data.js";
+import {
+  WEATHER,
+  ARCHETYPES,
+  CHATTER,
+  NAMES,
+  INGREDIENTS,
+  RECIPES,
+  REGULARS,
+  SNACKS,
+  TALK_TUNING,
+  TUNING,
+  WEATHER_NAMES,
+  NEEDS,
+  SOAKING,
+  SHELTER,
+  SEASONAL_TASTES,
+  TOO_HOT,
+  ROOM,
+  MARKET,
+  SPECIFIC_ORDERS,
+  VISITOR_TASTES,
+  RARE_LOVE_CHANCE,
+  type NeedId,
+  type Archetype,
+  type TasteSet,
+  type ItemKind,
+  type Regular,
+  garnishesFor,
+  garnishById,
+} from "./data.js";
 import type { Game, Group, Order, Patron, RegularState } from "./game.js";
 import { emptyTastes } from "./game.js";
 import { appeal, prepareVisit, sample, tagScore } from "./tastes.js";
@@ -15,7 +44,6 @@ import { marketDay } from "./newspaper.js";
 import { favouredTags, worldLine } from "./worldtags.js";
 import { cutTipsForWalkout, payTips, priceLevel } from "./money.js";
 import { dist, type Seat, type Table, type Vec } from "./world.js";
-
 
 function clamp01(n: number): number {
   return Math.max(0, Math.min(1, n));
@@ -41,7 +69,8 @@ export function wants(needs: Record<NeedId, number>, foodBias: number, kind: Ite
 
 /** Would they sooner eat than drink, going by how they feel? (Chooses a chair or a stool.) */
 function hungrier(needs: Record<NeedId, number>, foodBias: number): boolean {
-  const f = wants(needs, foodBias, "food") + 0.05, d = wants(needs, foodBias, "drink") + 0.05;
+  const f = wants(needs, foodBias, "food") + 0.05,
+    d = wants(needs, foodBias, "drink") + 0.05;
   return chance(f / (f + d));
 }
 
@@ -79,7 +108,8 @@ function soakedNow(g: Game): number {
 
 /** Coming in wet or snowy: how wet they are, and how wet they'll be once the snow on them melts. */
 function arrivingWet(g: Game): { soaked: number; snowy: number; soon: number } {
-  const soaked = soakedNow(g), snowy = snowyNow(g);
+  const soaked = soakedNow(g),
+    snowy = snowyNow(g);
   return { soaked, snowy, soon: clamp01(soaked + snowy * WEATHER.snow.meltWets) };
 }
 
@@ -89,10 +119,15 @@ function pickSeat(g: Game, seats: Seat[], who: Seeker): Seat {
 }
 
 /** Who's choosing a seat, from how cold and wet they come in and what they feel right at. */
-const seeker = (warmth: number, soaked: number, comfort: number): Seeker => ({ cold: Math.max(warmth, soaked), comfort });
+const seeker = (warmth: number, soaked: number, comfort: number): Seeker => ({
+  cold: Math.max(warmth, soaked),
+  comfort,
+});
 
 function chooseSeat(g: Game, wantsFood: boolean, fussiness: number, who: Seeker): Seat | undefined {
-  const free = g.world.seats.filter((s) => s.occupant === null && s.kind !== "bench" && !(s.table && g.reservations.has(tableKey(s.table))));
+  const free = g.world.seats.filter(
+    (s) => s.occupant === null && s.kind !== "bench" && !(s.table && g.reservations.has(tableKey(s.table))),
+  );
   const stools = free.filter((s) => s.kind === "stool");
   // Dirty tables are skipped while a clean one is free; the fussy mind more.
   const chairsAll = free.filter((s) => s.kind === "chair");
@@ -104,13 +139,41 @@ function chooseSeat(g: Game, wantsFood: boolean, fussiness: number, who: Seeker)
   return undefined;
 }
 
-function basePatron(g: Game, seat: Seat): Pick<Patron, "id" | "pos" | "path" | "state" | "seatId" | "arrivedAt" | "orderId" | "waitedSince" | "remindedOnce" | "consumeUntil" | "nextThinkAt" | "ordersPlaced" | "leftEarly"> {
+function basePatron(
+  g: Game,
+  seat: Seat,
+): Pick<
+  Patron,
+  | "id"
+  | "pos"
+  | "path"
+  | "state"
+  | "seatId"
+  | "arrivedAt"
+  | "orderId"
+  | "waitedSince"
+  | "remindedOnce"
+  | "consumeUntil"
+  | "nextThinkAt"
+  | "ordersPlaced"
+  | "leftEarly"
+> {
   const door = g.world.frontDoor;
   const start: Vec = { x: door.x + 0.5, y: door.y + 0.5 };
   return {
-    id: uid(), pos: { ...start }, path: g.world.path(start, seat.tile, "patron") ?? [],
-    state: "entering", seatId: seat.id, arrivedAt: g.minute, orderId: null, waitedSince: 0,
-    remindedOnce: false, consumeUntil: 0, nextThinkAt: 0, ordersPlaced: 0, leftEarly: false,
+    id: uid(),
+    pos: { ...start },
+    path: g.world.path(start, seat.tile, "patron") ?? [],
+    state: "entering",
+    seatId: seat.id,
+    arrivedAt: g.minute,
+    orderId: null,
+    waitedSince: 0,
+    remindedOnce: false,
+    consumeUntil: 0,
+    nextThinkAt: 0,
+    ordersPlaced: 0,
+    leftEarly: false,
   };
 }
 
@@ -163,12 +226,24 @@ export function spawnPatron(g: Game, archetype?: Archetype, forced?: { seat: Sea
   const needs = arrivalNeeds(a.needs, arrivalChill(g, comfort));
   const { soaked, snowy, soon } = arrivingWet(g);
   needs.warmth = clamp01(needs.warmth + soon * SOAKING.warmthOnArrival);
-  const seat = forced?.seat ?? chooseSeat(g, hungrier(needs, a.foodBias), fussiness, seeker(needs.warmth, soon, comfort));
+  const seat =
+    forced?.seat ?? chooseSeat(g, hungrier(needs, a.foodBias), fussiness, seeker(needs.warmth, soon, comfort));
   if (!seat) return null;
   const draw = (): TasteSet => {
-    const love = a.rareLoves.length && chance(RARE_LOVE_CHANCE) ? [pick(a.rareLoves)] : sample(a.tastes.love, VISITOR_TASTES.love);
-    const like = sample([...new Set([...a.tastes.like, ...a.extraLikes])].filter((x) => !love.includes(x)), VISITOR_TASTES.like);
-    return { love, like, dislike: sample(a.tastes.dislike.filter((x) => !love.includes(x) && !like.includes(x)), VISITOR_TASTES.dislike) };
+    const love =
+      a.rareLoves.length && chance(RARE_LOVE_CHANCE) ? [pick(a.rareLoves)] : sample(a.tastes.love, VISITOR_TASTES.love);
+    const like = sample(
+      [...new Set([...a.tastes.like, ...a.extraLikes])].filter((x) => !love.includes(x)),
+      VISITOR_TASTES.like,
+    );
+    return {
+      love,
+      like,
+      dislike: sample(
+        a.tastes.dislike.filter((x) => !love.includes(x) && !like.includes(x)),
+        VISITOR_TASTES.dislike,
+      ),
+    };
   };
   const p: Patron = {
     ...basePatron(g, seat),
@@ -210,7 +285,9 @@ function rollGroupSize(g: Game): number {
 }
 
 function emptyTableFor(g: Game, size: number, who: Seeker): Table | undefined {
-  const fits = g.world.tables.filter((t) => t.chairs.length >= size && !g.reservations.has(t.key) && t.chairs.every((c) => c.occupant === null));
+  const fits = g.world.tables.filter(
+    (t) => t.chairs.length >= size && !g.reservations.has(t.key) && t.chairs.every((c) => c.occupant === null),
+  );
   // Clean tables first; then the warmest a cold party can find, and not one that would roast them; else the
   // smallest table that fits.
   const appeal = (t: Table) => Math.round(warmthAppeal(g, { x: t.tile.x + 0.5, y: t.tile.y + 0.5 }, who) * 4) / 4;
@@ -229,7 +306,10 @@ export function spawnVisitors(g: Game, archetype?: Archetype): boolean {
   const size = rollGroupSize(g);
   if (size === 1 && spawnPatron(g, a)) return true;
   const group: Group = { id: uid(), members: [], waiting: false };
-  const table = size > 1 ? emptyTableFor(g, size, seeker(a.needs.warmth[0] + arrivalChill(g, a.comfort[0]), soakedNow(g), a.comfort[0])) : undefined;
+  const table =
+    size > 1
+      ? emptyTableFor(g, size, seeker(a.needs.warmth[0] + arrivalChill(g, a.comfort[0]), soakedNow(g), a.comfort[0]))
+      : undefined;
   let seats: Seat[];
   if (table) {
     seats = table.chairs.slice(0, size);
@@ -244,7 +324,8 @@ export function spawnVisitors(g: Game, archetype?: Archetype): boolean {
     const p = spawnPatron(g, a, { seat, groupId: group.id });
     if (p) group.members.push(p.id);
   }
-  if (size > 1) g.say(`A party of ${size} ${a.name.toLowerCase()}s${group.waiting ? " waits by the door for a table" : ""}.`);
+  if (size > 1)
+    g.say(`A party of ${size} ${a.name.toLowerCase()}s${group.waiting ? " waits by the door for a table" : ""}.`);
   else if (group.waiting) g.say("They wait by the door for a seat.");
   return true;
 }
@@ -258,7 +339,10 @@ function processQueue(g: Game): void {
     if (!group.tableKey) {
       const candidates = g.world.tables
         .filter((t) => t.chairs.length >= members.length && !g.reservations.has(t.key))
-        .sort((a, b) => b.chairs.filter((c) => c.occupant === null).length - a.chairs.filter((c) => c.occupant === null).length);
+        .sort(
+          (a, b) =>
+            b.chairs.filter((c) => c.occupant === null).length - a.chairs.filter((c) => c.occupant === null).length,
+        );
       const t = candidates[0];
       if (!t) continue;
       group.tableKey = t.key;
@@ -347,7 +431,13 @@ export function unlockRegulars(g: Game): string[] {
   for (const def of REGULARS) {
     if (def.joinsOnDay <= g.day && !g.regulars.has(def.id)) {
       g.regulars.set(def.id, {
-        id: def.id, familiarity: 0, visits: 0, locks: emptyTastes(), resolved: false, openedUp: false, journal: [],
+        id: def.id,
+        familiarity: 0,
+        visits: 0,
+        locks: emptyTastes(),
+        resolved: false,
+        openedUp: false,
+        journal: [],
       });
       joined.push(def.role ? `${/^[aeiou]/i.test(def.role) ? "an" : "a"} ${def.role.toLowerCase()}` : def.name);
     }
@@ -372,13 +462,27 @@ function placeOrder(g: Game, p: Patron): void {
   p.graceDrink = false;
   const wf = stool || grace ? 0 : wants(p.needs, p.foodBias, "food");
   const wd = grace ? 1 : wants(p.needs, p.foodBias, "drink");
-  let kind: ItemKind = wf + wd <= 0 ? (stool || p.needs.thirst >= p.needs.hunger ? "drink" : "food") : chance(wf / (wf + wd)) ? "food" : "drink";
+  let kind: ItemKind =
+    wf + wd <= 0
+      ? stool || p.needs.thirst >= p.needs.hunger
+        ? "drink"
+        : "food"
+      : chance(wf / (wf + wd))
+        ? "food"
+        : "drink";
   if (!offered(kind).length) kind = kind === "food" ? "drink" : stool ? "drink" : "food";
   // Someone nearby was delighted by something: they might want the same, unless they're full of it.
   const insp = p.inspiredBy;
   p.inspiredBy = undefined;
-  const inspired = insp ? RECIPES.find((r) => r.id === insp.recipeId && can.has(r.id) && (!stool || r.kind === "drink")
-    && (wants(p.needs, p.foodBias, r.kind) > 0 || (grace && r.kind === "drink"))) : undefined;
+  const inspired = insp
+    ? RECIPES.find(
+        (r) =>
+          r.id === insp.recipeId &&
+          can.has(r.id) &&
+          (!stool || r.kind === "drink") &&
+          (wants(p.needs, p.foodBias, r.kind) > 0 || (grace && r.kind === "drink")),
+      )
+    : undefined;
   if (inspired) {
     kind = inspired.kind;
   }
@@ -395,29 +499,50 @@ function placeOrder(g: Game, p: Patron): void {
   const t = p.tastes[kind];
   // Mostly what sounds good to them, sometimes a risky order. A craving pulls hard.
   const favoured = favouredTags(g);
-  const recipe = wanted ?? inspired ?? weightedPick(menu, (r) => {
-    let w = Math.exp(0.7 * appeal(r.baseTags, t)) + 0.25;
-    if (p.craving && (r.baseTags.includes(p.craving.tag) || r.options.some((o) => INGREDIENTS.find((i) => i.id === o)?.tags.includes(p.craving!.tag)))) w *= 2;
-    // Cold (or wet through): something warm appeals more.
-    if (r.baseTags.includes("warm")) w *= 1 + SOAKING.warmOrderPull * p.needs.warmth;
-    // What's in season, or right for the weather, sounds good.
-    w *= 1 + SEASONAL_TASTES.orderPull * r.baseTags.filter((tag) => favoured.includes(tag)).length;
-    return w;
-  })!;
+  const recipe =
+    wanted ??
+    inspired ??
+    weightedPick(menu, (r) => {
+      let w = Math.exp(0.7 * appeal(r.baseTags, t)) + 0.25;
+      if (
+        p.craving &&
+        (r.baseTags.includes(p.craving.tag) ||
+          r.options.some((o) => INGREDIENTS.find((i) => i.id === o)?.tags.includes(p.craving!.tag)))
+      )
+        w *= 2;
+      // Cold (or wet through): something warm appeals more.
+      if (r.baseTags.includes("warm")) w *= 1 + SOAKING.warmOrderPull * p.needs.warmth;
+      // What's in season, or right for the weather, sounds good.
+      w *= 1 + SEASONAL_TASTES.orderPull * r.baseTags.filter((tag) => favoured.includes(tag)).length;
+      return w;
+    })!;
   let wantGarnish: string | undefined;
   const suits = garnishesFor(recipe.id);
   if (suits.length && chance(p.garnishAsk)) {
-    const gar = weightedPick(suits, (x) => Math.max(0, tagScore(x.tags, t).score) + 0.2 + (p.craving && x.tags.includes(p.craving.tag) ? 2 : 0));
+    const gar = weightedPick(
+      suits,
+      (x) => Math.max(0, tagScore(x.tags, t).score) + 0.2 + (p.craving && x.tags.includes(p.craving.tag) ? 2 : 0),
+    );
     wantGarnish = gar?.id;
   }
   const wantOption = namedOption(g, p, recipe);
   const opt = INGREDIENTS.find((x) => x.id === wantOption);
   const garName = garnishById(wantGarnish)?.name.toLowerCase();
-  const named = opt ? (recipe.id === "tea" ? `${opt.name} tea` : `${recipe.name}, ${opt.name.toLowerCase()}`) : recipe.name;
+  const named = opt
+    ? recipe.id === "tea"
+      ? `${opt.name} tea`
+      : `${recipe.name}, ${opt.name.toLowerCase()}`
+    : recipe.name;
   const o: Order = {
-    id: uid(), patronId: p.id, recipeId: recipe.id, wantGarnish, wantOption,
+    id: uid(),
+    patronId: p.id,
+    recipeId: recipe.id,
+    wantGarnish,
+    wantOption,
     label: garName ? `${named} with ${garName}` : named,
-    placedAt: g.minute, open: true, no: g.stats.orders = (g.stats.orders ?? 0) + 1,
+    placedAt: g.minute,
+    open: true,
+    no: (g.stats.orders = (g.stats.orders ?? 0) + 1),
   };
   g.orders.push(o);
   p.orderId = o.id;
@@ -441,7 +566,11 @@ function placeOrder(g: Game, p: Patron): void {
   }
   // A craving hint, the first time they order this visit (the reserved keep it to themselves).
   if (p.craving && p.ordersPlaced === 1 && p.schema !== "reserved") {
-    const hint = g.pickLine([`Something ${p.craving.tag} would be nice.`, `I could do with something ${p.craving.tag}.`, `Feel like something ${p.craving.tag} {now}.`]);
+    const hint = g.pickLine([
+      `Something ${p.craving.tag} would be nice.`,
+      `I could do with something ${p.craving.tag}.`,
+      `Feel like something ${p.craving.tag} {now}.`,
+    ]);
     g.speak(p, hint, 1.3);
     g.journal(p, `said: “${hint}”`, "said");
   }
@@ -454,10 +583,17 @@ function placeOrder(g: Game, p: Patron): void {
 function namedOption(g: Game, p: Patron, recipe: (typeof RECIPES)[number]): string | undefined {
   if (recipe.kind !== "drink" || recipe.base.pick[0] !== 1 || recipe.base.pick[1] !== 1) return undefined;
   const st = g.regular(p.regularId);
-  const knowsOwnMind = st ? (p.schema === "open" || st.openedUp || st.resolved) : false;
-  const asks = chance(knowsOwnMind ? SPECIFIC_ORDERS.regular : p.fussiness >= SPECIFIC_ORDERS.fussyAt ? SPECIFIC_ORDERS.fussy : SPECIFIC_ORDERS.anyone);
+  const knowsOwnMind = st ? p.schema === "open" || st.openedUp || st.resolved : false;
+  const asks = chance(
+    knowsOwnMind
+      ? SPECIFIC_ORDERS.regular
+      : p.fussiness >= SPECIFIC_ORDERS.fussyAt
+        ? SPECIFIC_ORDERS.fussy
+        : SPECIFIC_ORDERS.anyone,
+  );
   if (!asks) return undefined;
-  const best = recipe.base.options.map((o) => o.id)
+  const best = recipe.base.options
+    .map((o) => o.id)
     .map((id) => ({ id, s: tagScore(INGREDIENTS.find((x) => x.id === id)?.tags ?? [], p.tastes[recipe.kind]).score }))
     .sort((a, b) => b.s - a.s)[0];
   return best && best.s > 0 ? best.id : undefined;
@@ -477,7 +613,12 @@ export function inspireOthers(g: Game, p: Patron, item: { recipeId: string; kind
     if (wants(q.needs, q.foodBias, item.kind) <= 0) continue; // full of that sort of thing
     if (dist(q.pos, p.pos) > TALK_TUNING.inspireRange) continue;
     const sounds = tagScore(item.tags, q.tastes[item.kind]).score;
-    let pull = 0.2 + 0.12 * sounds - 0.25 * q.fussiness + (q.schema === "unformed" ? 0.15 : 0) - (q.schema === "reserved" ? 0.15 : 0);
+    let pull =
+      0.2 +
+      0.12 * sounds -
+      0.25 * q.fussiness +
+      (q.schema === "unformed" ? 0.15 : 0) -
+      (q.schema === "reserved" ? 0.15 : 0);
     pull *= Math.pow(0.55, times);
     if (q.hadRecipes?.includes(item.recipeId)) pull *= 0.6;
     if (chance(Math.max(0, Math.min(0.85, pull)))) q.inspiredBy = { recipeId: item.recipeId, from: p.name };
@@ -529,10 +670,18 @@ function move(p: Patron, simDt: number): boolean {
   let step = p.speed * simDt * TUNING.realSecondsPerGameMinute;
   while (step > 0 && p.path.length) {
     const t = p.path[0];
-    const dx = t.x - p.pos.x, dy = t.y - p.pos.y;
+    const dx = t.x - p.pos.x,
+      dy = t.y - p.pos.y;
     const d = Math.hypot(dx, dy);
-    if (d <= step) { p.pos = { ...t }; p.path.shift(); step -= d; }
-    else { p.pos.x += (dx / d) * step; p.pos.y += (dy / d) * step; step = 0; }
+    if (d <= step) {
+      p.pos = { ...t };
+      p.path.shift();
+      step -= d;
+    } else {
+      p.pos.x += (dx / d) * step;
+      p.pos.y += (dy / d) * step;
+      step = 0;
+    }
   }
   return p.path.length === 0;
 }
@@ -548,7 +697,10 @@ function wantsMore(g: Game, p: Patron): boolean {
   const strongest = Math.min(1, Math.max(f, d));
   if (strongest > 0) return chance(strongest);
   const graceReady = g.minute - (p.lastGraceAt ?? -Infinity) >= NEEDS.graceEvery;
-  if (graceReady && chance(NEEDS.graceChance * (1 - TOO_HOT.grace * tooHot(g, p)))) { p.graceDrink = true; return true; }
+  if (graceReady && chance(NEEDS.graceChance * (1 - TOO_HOT.grace * tooHot(g, p)))) {
+    p.graceDrink = true;
+    return true;
+  }
   return false;
 }
 
@@ -557,9 +709,19 @@ function wantsMore(g: Game, p: Patron): boolean {
  * look out now and then, may order again as they get thirsty, and won't wait forever.
  */
 function waitOutRain(g: Game, p: Patron): void {
-  const done = () => { p.waitingOut = undefined; };
-  if (!g.open || g.lastCall) { done(); startLeaving(g, p); return; }
-  if (g.weather.sky !== "rain") { done(); startLeaving(g, p); return; } // (the decision came when it stopped)
+  const done = () => {
+    p.waitingOut = undefined;
+  };
+  if (!g.open || g.lastCall) {
+    done();
+    startLeaving(g, p);
+    return;
+  }
+  if (g.weather.sky !== "rain") {
+    done();
+    startLeaving(g, p);
+    return;
+  } // (the decision came when it stopped)
   if (g.minute < p.nextThinkAt) return;
   p.nextThinkAt = g.minute + organic(SHELTER.checkEvery);
   if (g.minute - p.stayUntil > organic(SHELTER.waitOut)) {
@@ -568,7 +730,10 @@ function waitOutRain(g: Game, p: Patron): void {
     startLeaving(g, p);
     return;
   }
-  if (wantsMore(g, p)) { done(); placeOrder(g, p); }
+  if (wantsMore(g, p)) {
+    done();
+    placeOrder(g, p);
+  }
 }
 
 function groupOf(g: Game, p: Patron): Group | undefined {
@@ -587,7 +752,10 @@ function lingerOrLeave(g: Game, p: Patron): void {
   const allDone = others.every((q) => q.lingering);
   const tooLong = g.minute - (p.lingerSince ?? g.minute) > 90;
   if (!others.length || allDone || tooLong || !g.open) {
-    for (const q of [p, ...others.filter((x) => x.lingering)]) { q.lingering = false; startLeaving(g, q); }
+    for (const q of [p, ...others.filter((x) => x.lingering)]) {
+      q.lingering = false;
+      startLeaving(g, q);
+    }
     if (others.length) g.say(`The party of ${others.length + 1} gets up to leave together.`);
   }
 }
@@ -599,13 +767,19 @@ function tablemates(g: Game, p: Patron): Patron[] {
   const seat = seatOf(g, p);
   if (!seat?.table) return [];
   const t = g.world.tables.find((x) => x.key === tableKey(seat.table!));
-  return (t?.chairs ?? []).map((c) => g.patron(c.occupant)).filter((q): q is Patron => !!q && q !== p && q.state !== "leaving" && q.state !== "entering");
+  return (t?.chairs ?? [])
+    .map((c) => g.patron(c.occupant))
+    .filter((q): q is Patron => !!q && q !== p && q.state !== "leaving" && q.state !== "entering");
 }
 
 function tasteLine(p: Patron): string | null {
   const kind: ItemKind = chance(0.6) ? "food" : "drink";
   const t = p.tastes[kind];
-  const options: [keyof typeof CHATTER, string[]][] = [["love", t.love], ["like", t.like], ["dislike", t.dislike]];
+  const options: [keyof typeof CHATTER, string[]][] = [
+    ["love", t.love],
+    ["like", t.like],
+    ["dislike", t.dislike],
+  ];
   const pool = options.filter(([, tags]) => tags.length);
   if (!pool.length) return null;
   const [kindOfLine, tags] = pool[Math.floor(Math.random() * pool.length)];
@@ -615,7 +789,10 @@ function tasteLine(p: Patron): string | null {
 
 function chatter(g: Game, p: Patron): void {
   if (p.state === "entering" || p.state === "leaving") return;
-  if (p.nextChatAt === undefined) { p.nextChatAt = g.minute + organic(TALK_TUNING.chatEvery); return; }
+  if (p.nextChatAt === undefined) {
+    p.nextChatAt = g.minute + organic(TALK_TUNING.chatEvery);
+    return;
+  }
   if (g.minute < p.nextChatAt) return;
   p.nextChatAt = g.minute + organic(TALK_TUNING.chatEvery);
   const mates = tablemates(g, p);
@@ -626,7 +803,8 @@ function chatter(g: Game, p: Patron): void {
   const world = hint ? null : worldLine(g, p);
   const weather = !hint && !world && chance(CHATTER.weatherChance) ? weatherLine(g, p) : null;
   const text = hint ?? world ?? weather?.text ?? g.pickLine(CHATTER.small);
-  if (weather?.taste && dist(g.keeper.pos, p.pos) <= TALK_TUNING.overhearRange) g.journal(p, `overheard: “${weather.text}”`, "said");
+  if (weather?.taste && dist(g.keeper.pos, p.pos) <= TALK_TUNING.overhearRange)
+    g.journal(p, `overheard: “${weather.text}”`, "said");
   g.speak(p, text);
   if (mates.length && chance(0.7)) {
     const m = pick(mates);
@@ -648,7 +826,9 @@ function weatherLine(g: Game, p: Patron): { text: string; taste: boolean } | nul
     const love = loved.length && (!hated.length || chance(0.5));
     const tag = pick(love ? loved : hated);
     const name = WEATHER_NAMES[tag][love ? "love" : "dislike"];
-    const text = pick(love ? CHATTER.weatherLove : CHATTER.weatherDislike).replace("{w}", name).replace("{W}", name[0].toUpperCase() + name.slice(1));
+    const text = pick(love ? CHATTER.weatherLove : CHATTER.weatherDislike)
+      .replace("{w}", name)
+      .replace("{W}", name[0].toUpperCase() + name.slice(1));
     return { text, taste: true };
   }
   const about = tags.filter((t) => CHATTER.weather[t]);
@@ -663,7 +843,10 @@ function leaveChance(g: Game, p: Patron): number {
   if (p.waitingOut !== undefined) c += SHELTER.idleLeave;
   if (g.minute > p.stayUntil) c += SHELTER.overstayLeave;
   const seat = seatOf(g, p);
-  const still = Math.max(seat?.kind === "stool" ? 0 : wants(p.needs, p.foodBias, "food"), wants(p.needs, p.foodBias, "drink"));
+  const still = Math.max(
+    seat?.kind === "stool" ? 0 : wants(p.needs, p.foodBias, "food"),
+    wants(p.needs, p.foodBias, "drink"),
+  );
   c -= SHELTER.stillWants * Math.min(1, still);
   return clamp01(c);
 }
@@ -690,14 +873,22 @@ function rainStopped(g: Game): void {
     const chanceToGo = party.reduce((a, q) => a + leaveChance(g, q), 0) / party.length;
     const go = chance(chanceToGo);
     const speaker = party.find((q) => q.schema !== "reserved");
-    if (speaker && chance(0.6)) setTimeoutGame(g, speaker, pick(go ? SHELTER.goLines : SHELTER.stayLines), 0.5 + Math.random() * 3);
-    if (!go) { party.forEach((q) => { q.waitingOut = undefined; }); continue; }
+    if (speaker && chance(0.6))
+      setTimeoutGame(g, speaker, pick(go ? SHELTER.goLines : SHELTER.stayLines), 0.5 + Math.random() * 3);
+    if (!go) {
+      party.forEach((q) => {
+        q.waitingOut = undefined;
+      });
+      continue;
+    }
     if (group && party.length > 1) {
       group.leaving = true;
       for (const q of party) {
         q.waitingOut = undefined;
-        if (q.state === "seated" && !q.orderId) { q.lingering = true; q.lingerSince = g.minute; }
-        else q.leaveAfter = true;
+        if (q.state === "seated" && !q.orderId) {
+          q.lingering = true;
+          q.lingerSince = g.minute;
+        } else q.leaveAfter = true;
       }
     } else goWhenDone(g, p);
   }
@@ -708,14 +899,17 @@ export function initTalk(g: Game): void {
   g.bus.on((e) => {
     if (e.type === "WeatherChanged" && e.from === "rain") rainStopped(g);
     let lines: string[] | undefined;
-    const T = CHATTER.weatherTurns, snow = g.weather.snow;
+    const T = CHATTER.weatherTurns,
+      snow = g.weather.snow;
     if (e.type === "WeatherChanged") {
       if (e.to === "rain") lines = snow ? T.snowStarts : T.rainStarts;
       else if (e.from === "rain") lines = snow ? T.snowStops : T.rainStops;
       else if (e.to === "clear") lines = T.clears;
     } else if (e.type === "RainBandChanged" && e.to === "storm") lines = snow ? T.blizzard : T.stormBreaks;
     if (!lines) return;
-    const seated = g.patrons.filter((p) => (p.state === "seated" || p.state === "waiting" || p.state === "consuming") && p.schema !== "reserved");
+    const seated = g.patrons.filter(
+      (p) => (p.state === "seated" || p.state === "waiting" || p.state === "consuming") && p.schema !== "reserved",
+    );
     const who = seated.sort(() => Math.random() - 0.5).slice(0, chance(0.5) ? 2 : 1);
     who.forEach((p, i) => setTimeoutGame(g, p, pick(lines!), 0.5 + i * 1.5));
   });
@@ -736,7 +930,9 @@ function greetings(g: Game): void {
     g.keeperLine = { text: CHATTER.greet[g.timeOfDay], until: g.minute + g.readTime(CHATTER.greet[g.timeOfDay]).full };
     const st = g.regular(p.regularId);
     const fam = st?.familiarity ?? 0;
-    let answer = g.pickLine(fam >= 8 ? CHATTER.answer.friend : fam >= 3 ? CHATTER.answer.known : CHATTER.answer.stranger);
+    let answer = g.pickLine(
+      fam >= 8 ? CHATTER.answer.friend : fam >= 3 ? CHATTER.answer.known : CHATTER.answer.stranger,
+    );
     if (p.schema === "reserved" && !st?.openedUp) answer = g.pickLine(CHATTER.answer.reserved);
     else if (p.craving && fam >= 3 && chance(0.5)) answer += g.words(` Fancy something ${p.craving.tag} {now}.`);
     setTimeoutGame(g, p, answer, 1);
@@ -748,7 +944,13 @@ function greetings(g: Game): void {
 /** A puddle on the floor next to them. False if there's nowhere to put it. */
 function spillNear(g: Game, p: Patron): boolean {
   const near: Vec[] = [];
-  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+  for (const [dx, dy] of [
+    [0, 0],
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]) {
     const t = g.world.tile(Math.floor(p.pos.x) + dx, Math.floor(p.pos.y) + dy);
     if (t && t.def.kind === "floor") near.push({ x: t.x, y: t.y });
   }
@@ -762,7 +964,7 @@ function spillNear(g: Game, p: Patron): boolean {
 /** Wet guests drip as they come in and while they dry. */
 function drip(g: Game, p: Patron, simDt: number): void {
   if (p.soaked <= 0.05 || p.state === "leaving") return;
-  if (chance((SOAKING.dripPerHour * p.soaked / 60) * simDt)) spillNear(g, p);
+  if (chance(((SOAKING.dripPerHour * p.soaked) / 60) * simDt)) spillNear(g, p);
 }
 
 function makeMess(g: Game, p: Patron, simDt: number): void {
@@ -770,7 +972,12 @@ function makeMess(g: Game, p: Patron, simDt: number): void {
   const perMinute = (TUNING.spillChancePerHour * p.messiness) / 60;
   if (chance(perMinute * simDt)) {
     const near: Vec[] = [];
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
       const t = g.world.tile(Math.floor(p.pos.x) + dx, Math.floor(p.pos.y) + dy);
       if (t && t.def.kind === "floor") near.push({ x: t.x, y: t.y });
     }
@@ -795,15 +1002,20 @@ function nibble(g: Game, p: Patron, simDt: number): void {
   if (score >= 0) bowl.left = Math.max(0, bowl.left - (TUNING.bowlEatenPerHour / 60) * simDt * (hitLove ? 1.8 : 1));
   // The first taste of a bowl that changes how things taste: shown over their head.
   const flip = score >= 0 ? snack.effects.find((e) => e.flipTag)?.flipTag : undefined;
-  if (flip && !p.flipShown) { p.flipShown = true; showFlip(g, p, flip.from, flip.to); }
-  if (!p.snackNoted && (hitLove || score < 0) && chance(TUNING.bowlCommentChance * simDt / 20)) {
+  if (flip && !p.flipShown) {
+    p.flipShown = true;
+    showFlip(g, p, flip.from, flip.to);
+  }
+  if (!p.snackNoted && (hitLove || score < 0) && chance((TUNING.bowlCommentChance * simDt) / 20)) {
     p.snackNoted = true;
     const name = snack.name.toLowerCase();
     if (p.schema === "reserved") {
       g.journal(p, hitLove ? `kept reaching for the ${name}.` : `didn't touch the ${name}.`, "note");
       return;
     }
-    const line = hitLove ? pick(snack.praise.length ? snack.praise : [`Oh, ${name}. You spoil us.`]) : pick(snack.complaints.length ? snack.complaints : [`Not one for ${name}, me.`]);
+    const line = hitLove
+      ? pick(snack.praise.length ? snack.praise : [`Oh, ${name}. You spoil us.`])
+      : pick(snack.complaints.length ? snack.complaints : [`Not one for ${name}, me.`]);
     g.speak(p, line);
     g.journal(p, `about the ${name}: “${line}”`, "said");
   }
@@ -831,7 +1043,15 @@ export function updatePatrons(g: Game, simDt: number): void {
   // Visitors arrive at the flow rate.
   if (g.open && !g.lastCall && g.minute >= g.nextArrivalAt) {
     const market = marketDay(g) && g.hour >= MARKET.from && g.hour < MARKET.to ? MARKET.flow : 1;
-    const rate = TUNING.flowByHour[g.hour] * g.loc.traffic * shelterFactor(g) * warmthDraw(g) * market * g.flowMultiplier * priceLevel(g).flow * (g.dark ? ECONOMY_DATA.upkeep.lampOil.darkFlow : 1); // per hour
+    const rate =
+      TUNING.flowByHour[g.hour] *
+      g.loc.traffic *
+      shelterFactor(g) *
+      warmthDraw(g) *
+      market *
+      g.flowMultiplier *
+      priceLevel(g).flow *
+      (g.dark ? ECONOMY_DATA.upkeep.lampOil.darkFlow : 1); // per hour
     if (rate > 0.01) {
       spawnVisitors(g);
       g.nextArrivalAt = g.minute + Math.max(3, organic([60 / rate, 30 / rate]));
@@ -859,12 +1079,20 @@ export function updatePatrons(g: Game, simDt: number): void {
       case "entering":
         if (move(p, simDt)) {
           // On the bench they just wait: no orders, no patience running out.
-          if (seatOf(g, p)?.kind === "bench") { p.state = "queued"; break; }
+          if (seatOf(g, p)?.kind === "bench") {
+            p.state = "queued";
+            break;
+          }
           p.state = "seated";
           p.nextThinkAt = g.minute + organic([2, 1.5]);
           // In from the rain: they might say so.
           const c = p.cameIn;
-          const from = c?.snow === "after" ? CHATTER.cameIn["snow:after"] : c?.band ? CHATTER.cameIn[c.snow ? `snow:${c.band}` : c.band] : undefined;
+          const from =
+            c?.snow === "after"
+              ? CHATTER.cameIn["snow:after"]
+              : c?.band
+                ? CHATTER.cameIn[c.snow ? `snow:${c.band}` : c.band]
+                : undefined;
           if (from && p.schema !== "reserved" && chance(0.5)) g.speak(p, pick(from));
         }
         break;
@@ -872,8 +1100,14 @@ export function updatePatrons(g: Game, simDt: number): void {
         if (!g.open || g.lastCall) startLeaving(g, p);
         break;
       case "seated":
-        if (p.lingering) { lingerOrLeave(g, p); break; }
-        if (p.waitingOut !== undefined) { waitOutRain(g, p); break; }
+        if (p.lingering) {
+          lingerOrLeave(g, p);
+          break;
+        }
+        if (p.waitingOut !== undefined) {
+          waitOutRain(g, p);
+          break;
+        }
         if (g.minute >= p.nextThinkAt) {
           if (!g.open || g.lastCall) startLeaving(g, p);
           else placeOrder(g, p);

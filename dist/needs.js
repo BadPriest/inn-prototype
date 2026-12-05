@@ -58,7 +58,7 @@ function circumstances(g, p, need) {
     return out;
 }
 function typeOf(p) {
-    return p.regularId ? `regular:${p.regularId}` : p.archetype?.id ?? "?";
+    return p.regularId ? `regular:${p.regularId}` : (p.archetype?.id ?? "?");
 }
 function closeStretch(g, p, need, ended) {
     const s = p.unmet[need];
@@ -69,8 +69,14 @@ function closeStretch(g, p, need, ended) {
     if (log.length >= NEEDS.logCap)
         return;
     log.push({
-        who: p.name, type: typeOf(p), need, from: g.clockText(s.since),
-        minutes: Math.round(g.minute - s.since), peak: Math.round(s.peak * 100) / 100, ended, while: [...s.while],
+        who: p.name,
+        type: typeOf(p),
+        need,
+        from: g.clockText(s.since),
+        minutes: Math.round(g.minute - s.since),
+        peak: Math.round(s.peak * 100) / 100,
+        ended,
+        while: [...s.while],
     });
 }
 /** They're going (or the day is ending): whatever was still unmet is logged as it stands. */

@@ -103,10 +103,14 @@ export function arrangeClick(g, p) {
         return;
     }
     if (!allowed(g, h.type, at, h.isNew ? null : h.uid)) {
-        g.say(seat === "stool" ? "A stool goes against the bar, with room for guests to get to it."
-            : seat === "bench" ? "It won't go there: a bench needs taproom or entry floor, and room for everyone to get past."
-                : seat ? "It won't go there: it needs taproom floor, and room for guests to reach every seat."
-                    : eqOf(h.type).kind === "heater" ? "It won't go there: a heater needs taproom or entry floor, and room for everyone to get past."
+        g.say(seat === "stool"
+            ? "A stool goes against the bar, with room for guests to get to it."
+            : seat === "bench"
+                ? "It won't go there: a bench needs taproom or entry floor, and room for everyone to get past."
+                : seat
+                    ? "It won't go there: it needs taproom floor, and room for guests to reach every seat."
+                    : eqOf(h.type).kind === "heater"
+                        ? "It won't go there: a heater needs taproom or entry floor, and room for everyone to get past."
                         : "It won't go there: it needs kitchen floor, and room to get at everything.");
         return;
     }
@@ -149,13 +153,33 @@ function pickUp(g, placed, at) {
 function chooseStoveOrGear(g, stove, gear, at) {
     openMenu({
         title: `${eqOf(stove.type).icon} ${eqOf(stove.type).name}`,
-        subtitle: eqOf(stove.type).hearth ? "what hangs over the fire" : `${wearWords(stove.type, g.seasoning[stove.uid]).short} · and what's on its spots`,
+        subtitle: eqOf(stove.type).hearth
+            ? "what hangs over the fire"
+            : `${wearWords(stove.type, g.seasoning[stove.uid]).short} · and what's on its spots`,
         holdsClock: true,
         items: [
-            ...(eqOf(stove.type).hearth ? [] : [{ label: `Move the ${eqOf(stove.type).name.toLowerCase()}`, sub: gear.length > 1 ? "what's on it goes with it" : `the ${eqOf(gear[0].type).name.toLowerCase()} goes with it`,
-                    action: () => { closeAll(); pickUp(g, stove, at); } }]),
-            ...gear.map((q, i) => ({ label: `${eqOf(q.type).icon} Take the ${eqOf(q.type).name.toLowerCase()} off (${eqOf(stove.type).hearth ? "hook" : "spot"} ${i + 1})`, sub: `${wearWords(q.type, g.seasoning[q.uid]).short} · to set it elsewhere, or sell it`,
-                action: () => { closeAll(); pickUp(g, q, { x: 0, y: 0 }); } })),
+            ...(eqOf(stove.type).hearth
+                ? []
+                : [
+                    {
+                        label: `Move the ${eqOf(stove.type).name.toLowerCase()}`,
+                        sub: gear.length > 1
+                            ? "what's on it goes with it"
+                            : `the ${eqOf(gear[0].type).name.toLowerCase()} goes with it`,
+                        action: () => {
+                            closeAll();
+                            pickUp(g, stove, at);
+                        },
+                    },
+                ]),
+            ...gear.map((q, i) => ({
+                label: `${eqOf(q.type).icon} Take the ${eqOf(q.type).name.toLowerCase()} off (${eqOf(stove.type).hearth ? "hook" : "spot"} ${i + 1})`,
+                sub: `${wearWords(q.type, g.seasoning[q.uid]).short} · to set it elsewhere, or sell it`,
+                action: () => {
+                    closeAll();
+                    pickUp(g, q, { x: 0, y: 0 });
+                },
+            })),
             { label: "Not now", button: "secondary", cancel: true, action: () => closeAll() },
         ],
     });
@@ -166,7 +190,9 @@ function setGearDown(g, tx, ty) {
     const stove = g.world.stoveWithRoom(tx, ty, h.isNew ? null : h.uid, g.layout, h.type);
     const name = eqOf(h.type).name.toLowerCase();
     if (!stove) {
-        g.say(eqOf(h.type).hearthOnly ? `The ${name} hangs on a free hook over the fire.` : `The ${name} goes on a stove with a free spot at the back, or a hook over the fire.`);
+        g.say(eqOf(h.type).hearthOnly
+            ? `The ${name} hangs on a free hook over the fire.`
+            : `The ${name} goes on a stove with a free spot at the back, or a hook over the fire.`);
         return;
     }
     const stoveName = eqOf(stove.type).name.toLowerCase();
@@ -271,7 +297,14 @@ export function arrangeAnother(g) {
         items: [
             ...kinds.map((type) => {
                 const n = g.toPlace.filter((x) => x === type).length;
-                return { label: `${eqOf(type).icon} ${eqOf(type).name}${n > 1 ? ` (${n})` : ""}`, sub: whereWords(type), action: () => { closeAll(); startArranging(g, type); } };
+                return {
+                    label: `${eqOf(type).icon} ${eqOf(type).name}${n > 1 ? ` (${n})` : ""}`,
+                    sub: whereWords(type),
+                    action: () => {
+                        closeAll();
+                        startArranging(g, type);
+                    },
+                };
             }),
             { label: "Not now", button: "secondary", cancel: true, action: () => closeAll() },
         ],
@@ -279,7 +312,13 @@ export function arrangeAnother(g) {
 }
 const whereWords = (type) => {
     const eq = eqOf(type);
-    return eq.gear ? "on a stove or over the fire" : eq.seat === "stool" ? "against the bar" : eq.seat || eq.kind === "heater" ? "in the taproom" : "in the kitchen or behind the bar";
+    return eq.gear
+        ? "on a stove or over the fire"
+        : eq.seat === "stool"
+            ? "against the bar"
+            : eq.seat || eq.kind === "heater"
+                ? "in the taproom"
+                : "in the kitchen or behind the bar";
 };
 /** The place key (G): start arranging; with things waiting, choose which to carry first. */
 export function startPlacing(g) {
@@ -299,17 +338,28 @@ function bar(g) {
         document.getElementById("stage")?.appendChild(el);
     }
     const h = g.arranging?.holding;
-    const wear = h ? wearWords(h.type, h.isNew ? g.usedWaiting.find((x) => x.type === h.type)?.state : g.seasoning[h.uid]) : undefined;
+    const wear = h
+        ? wearWords(h.type, h.isNew ? g.usedWaiting.find((x) => x.type === h.type)?.state : g.seasoning[h.uid])
+        : undefined;
     const what = h ? `${eqOf(h.type).name.toLowerCase()} (${wear.short})` : "";
     const pad = padActive(); // a controller: name its buttons
-    const k = pad ? { esc: padText("○"), del: padText("L2"), buy: padText("□"), another: padText("△"), click: padText("✕") + " on" } : { esc: "Esc", del: "Delete", buy: "B", another: "A", click: "click" };
+    const k = pad
+        ? { esc: padText("○"), del: padText("L2"), buy: padText("□"), another: padText("△"), click: padText("✕") + " on" }
+        : { esc: "Esc", del: "Delete", buy: "B", another: "A", click: "click" };
     const waiting = g.toPlace.length;
     el.innerHTML = `<span>🛠 <b>Arranging the inn</b> · the clock's stopped · ${h
         ? `${k.click === "click" ? "click" : padText("✕")} where the ${what} should go · ${k.esc} ${h.isNew ? "sets it aside for now" : "puts it back"} · ${k.del} sells it for ${moneyHtml(sellBackPrice(h.type, g.seasoning[h.uid]?.paid))}`
         : `${k.click} a stove, oven, barrel, pie safe, table, seat or heater to move it; a stove's kettle comes off from there · ${pad ? "right stick" : "wheel"} zooms · the view pans at the edges`}</span>${!h && waiting
-        ? `<button class="ghost" data-act="another">📦 Place what's waiting (${waiting}) <small>${k.another}</small></button>` : ""}<button class="ghost" data-act="buy">🛒 Buy <small>${k.buy}</small></button><button data-act="done">Done${pad ? " <small>○</small>" : ""}</button>`;
-    const act = { done: () => stopArranging(g), buy: () => arrangeBuy(g), another: () => arrangeAnother(g) };
-    el.querySelectorAll("button[data-act]").forEach((b) => { b.onclick = () => act[b.dataset.act](); });
+        ? `<button class="ghost" data-act="another">📦 Place what's waiting (${waiting}) <small>${k.another}</small></button>`
+        : ""}<button class="ghost" data-act="buy">🛒 Buy <small>${k.buy}</small></button><button data-act="done">Done${pad ? " <small>○</small>" : ""}</button>`;
+    const act = {
+        done: () => stopArranging(g),
+        buy: () => arrangeBuy(g),
+        another: () => arrangeAnother(g),
+    };
+    el.querySelectorAll("button[data-act]").forEach((b) => {
+        b.onclick = () => act[b.dataset.act]();
+    });
 }
 /** Over the map: where things can go, the piece in hand (green where it fits, red where it doesn't). */
 export function drawArrange(ctx, g, view) {
@@ -351,7 +401,9 @@ export function drawArrange(ctx, g, view) {
         // A kettle or coffee pot in hand: the stove under the pointer lights up if there's room on it.
         const eq = eqOf(a.holding.type);
         const stove = g.world.stoveWithRoom(at.x, at.y, a.holding.isNew ? null : a.holding.uid, g.layout, a.holding.type);
-        const box = stove ? { x: stove.x, y: stove.y, w: eqOf(stove.type).w, h: eqOf(stove.type).h } : { x: at.x, y: at.y, w: 1, h: 1 };
+        const box = stove
+            ? { x: stove.x, y: stove.y, w: eqOf(stove.type).w, h: eqOf(stove.type).h }
+            : { x: at.x, y: at.y, w: 1, h: 1 };
         ctx.fillStyle = stove ? "rgba(110,190,110,0.55)" : "rgba(210,90,80,0.5)";
         ctx.strokeStyle = stove ? "#9be27a" : "#e07060";
         ctx.lineWidth = 2;

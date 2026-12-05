@@ -14,7 +14,7 @@ export function chip(tag, highlight = false) {
 /** A section of a card screen: its name, and a line on what to do there. Cards (grid()) follow it. */
 export const heading = (title, note) => `<div class="sec-h"><h4>${title}</h4><small>${note}</small></div>`;
 /** A stage's colour, by what it does to a dish: costs it (taste or price), fresh, or past fresh but harmless. */
-export const stageTone = (index, e) => (e.tastePenalty < 0 || e.priceFactor < 1 ? "cost" : index === 0 ? "fresh" : "past");
+export const stageTone = (index, e) => e.tastePenalty < 0 || e.priceFactor < 1 ? "cost" : index === 0 ? "fresh" : "past";
 function bandHtml(b) {
     return `<div class="band b-${b.tone}">${b.shuffle ? `<button class="shuffle" data-pick="${b.shuffle}" title="Shuffle: the next stage on top">⇄</button>` : ""}<span class="bl">${b.label}</span>${b.at ? `<span class="at">${b.at}</span>` : ""}</div>`;
 }
@@ -22,7 +22,10 @@ function countHtml(c) {
     return `<div class="count"><button class="cminus" data-pick="${c.minus}"${c.n ? "" : " disabled"} title="Take one off">−</button><span class="cn">${c.n}</span><button class="cplus" data-pick="${c.plus}"${c.plusOff ? " disabled" : ""} title="Add one">+</button></div>`;
 }
 /** The cards stacked under one: each peeks out behind it, its stage's band showing. */
-const underCards = (u) => u.map((t, k) => `<i class="uc b-${t}" style="--k:${k + 1}"></i>`).reverse().join("");
+const underCards = (u) => u
+    .map((t, k) => `<i class="uc b-${t}" style="--k:${k + 1}"></i>`)
+    .reverse()
+    .join("");
 // ---------------------------------------------------------------------------
 // The feel of a card in the hand: it tilts towards the pointer with a sheen across it, and the one
 // picked up turns over to its back (F, right-click, R3 on a controller); the right stick tilts it.
@@ -87,7 +90,9 @@ let turned = null;
 /** The mouse picks cards up only once it has moved since the last key: a still pointer doesn't steal the keys' card when the screen redraws under it. */
 let pointerLive = false;
 let lastX = -1, lastY = -1;
-window.addEventListener("keydown", () => { pointerLive = false; }, true);
+window.addEventListener("keydown", () => {
+    pointerLive = false;
+}, true);
 window.addEventListener("pointermove", (e) => {
     if (!e.isTrusted || (Math.abs(e.clientX - lastX) < 2 && Math.abs(e.clientY - lastY) < 2))
         return;
@@ -101,7 +106,7 @@ export function flipCard() {
     if (!el?.querySelector(".side.back"))
         return false;
     el.classList.toggle("flipped");
-    turned = el.classList.contains("flipped") ? el.dataset.pick ?? null : null;
+    turned = el.classList.contains("flipped") ? (el.dataset.pick ?? null) : null;
     fitters.get(el)?.();
     return true;
 }
@@ -123,7 +128,22 @@ export function card(c) {
     const extra = `${c.detail ? `<div class="detail">${c.detail}</div>` : ""}${c.flavour ? `<div class="flavour">${c.flavour}</div>` : ""}${c.does ? `<div class="does">${c.does}</div>` : ""}`;
     // Open cards (a few big choices) show it all on the face; the rest keep it for the drawer.
     const drawer = !open && (c.detail || c.does || c.flavour) ? `<div class="more">${extra}</div>` : "";
-    const cls = ["icard", c.on && "on", c.off && "off", c.focus && "focus", have && "has", c.warn && "warn", drawer && "drawer", open && "isopen", c.sub && "subbed", c.band && "banded", c.under?.length && "deck", c.count && "counted"].filter(Boolean).join(" ");
+    const cls = [
+        "icard",
+        c.on && "on",
+        c.off && "off",
+        c.focus && "focus",
+        have && "has",
+        c.warn && "warn",
+        drawer && "drawer",
+        open && "isopen",
+        c.sub && "subbed",
+        c.band && "banded",
+        c.under?.length && "deck",
+        c.count && "counted",
+    ]
+        .filter(Boolean)
+        .join(" ");
     return `<div class="${cls}" data-pick="${c.pick}"${c.title ? ` title="${c.title}"` : ""}>
       ${underCards(c.under ?? [])}${c.on && !c.count ? `<i class="seal">✓</i>` : ""}
       ${c.band ? bandHtml(c.band) : ""}
@@ -157,13 +177,18 @@ export function grid(cards, opts = {}) {
  * in. The mouse grows the card it's over (none over a gap); the keys grow the card they choose.
  */
 export function settleCards(root) {
-    root.querySelectorAll(".icard .face > .body").forEach((b) => b.classList.toggle("clipped", b.scrollHeight > b.clientHeight + 1));
+    root
+        .querySelectorAll(".icard .face > .body")
+        .forEach((b) => b.classList.toggle("clipped", b.scrollHeight > b.clientHeight + 1));
     let zoom = null;
     let shown = null;
     const focused = () => root.querySelector(".icard.focus");
     const show = (c, animate = true) => {
         const more = c?.querySelector(".more");
-        root.querySelectorAll(".cards .icard").forEach((x) => { x.style.removeProperty("--shift"); x.classList.remove("held"); });
+        root.querySelectorAll(".cards .icard").forEach((x) => {
+            x.style.removeProperty("--shift");
+            x.classList.remove("held");
+        });
         if (!c) {
             zoom?.remove();
             zoom = null;
@@ -195,7 +220,10 @@ export function settleCards(root) {
             el.classList.add("flipped");
         else
             turned = null;
-        el.querySelector(".flip-tab")?.addEventListener("click", (e) => { e.stopPropagation(); flipCard(); });
+        el.querySelector(".flip-tab")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            flipCard();
+        });
         root.appendChild(el);
         zoom = el;
         // Where it ends up: wider, as tall as its text needs, centred on the card and kept on screen.
@@ -211,7 +239,12 @@ export function settleCards(root) {
         // Kept inside the menu, below its tabs: centred on the card where there's room.
         const m = root.querySelector(".menu")?.getBoundingClientRect() ?? box;
         const v = root.querySelector(".menu-view")?.getBoundingClientRect() ?? m;
-        const area = { left: m.left - box.left + 6, top: v.top - box.top + 2, right: m.right - box.left - 6, bottom: m.bottom - box.top - 6 };
+        const area = {
+            left: m.left - box.left + 6,
+            top: v.top - box.top + 2,
+            right: m.right - box.left - 6,
+            bottom: m.bottom - box.top - 6,
+        };
         const frontH = Math.max(el.getBoundingClientRect().height, r.height * 1.12);
         const backEl = el.querySelector(".side.back");
         const backH = backEl ? Math.min(backEl.scrollHeight * z, area.bottom - area.top) : 0;
@@ -235,7 +268,10 @@ export function settleCards(root) {
             el.classList.add("grown");
             place(left, topFor(heightNow()), w, heightNow()); // ...to its grown size
         }
-        el.addEventListener("contextmenu", (e) => { e.preventDefault(); flipCard(); });
+        el.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            flipCard();
+        });
         followPointer(el);
         el.addEventListener("click", (e) => {
             const inner = e.target.closest("[data-pick]");
@@ -250,17 +286,23 @@ export function settleCards(root) {
         });
     };
     root.querySelectorAll(".cards .icard").forEach((c) => {
-        c.addEventListener("mouseenter", () => { if (pointerLive)
-            show(c); });
-        c.addEventListener("pointermove", () => { if (pointerLive && shown !== c)
-            show(c); });
+        c.addEventListener("mouseenter", () => {
+            if (pointerLive)
+                show(c);
+        });
+        c.addEventListener("pointermove", () => {
+            if (pointerLive && shown !== c)
+                show(c);
+        });
         followPointer(c);
     });
     const view = root.querySelector(".menu-view");
     // Scrolled: with the mouse in use, the card now under the pointer is the one picked up (or none, over a gap).
     const inside = (r) => lastX >= r.left && lastX <= r.right && lastY >= r.top && lastY <= r.bottom;
-    const underPointer = () => (view && inside(view.getBoundingClientRect())
-        ? [...view.querySelectorAll(".cards .icard")].find((c) => inside(c.getBoundingClientRect())) ?? null : null);
+    const underPointer = () => view && inside(view.getBoundingClientRect())
+        ? ([...view.querySelectorAll(".cards .icard")].find((c) => inside(c.getBoundingClientRect())) ??
+            null)
+        : null;
     if (view)
         view.onscroll = () => {
             const c = shown;
@@ -281,7 +323,9 @@ export function columns() {
     return Math.max(1, cards.filter((c) => c.offsetTop === top).length);
 }
 /** The cards on the open screen, in order (not the grown copy). */
-const screenCards = () => [...document.querySelectorAll(".menu-view .cards .icard:not(.zoomed)")];
+const screenCards = () => [
+    ...document.querySelectorAll(".menu-view .cards .icard:not(.zoomed)"),
+];
 /**
  * The card to go to from card `from`, moving by sight: the nearest card whose middle lies that way,
  * across rows and sections (screens with several grids, rows that don't line up). -1 if there's none.
@@ -332,7 +376,10 @@ export function gridKeys(count, focus, setFocus, use) {
         const n = count();
         if (!n)
             return false;
-        const to = (i) => { setFocus((i + n) % n); return true; };
+        const to = (i) => {
+            setFocus((i + n) % n);
+            return true;
+        };
         const vertical = (dy) => {
             const i = nearest(focus(), 0, dy);
             return i >= 0 && i < n ? to(i) : dy < 0;
@@ -340,16 +387,20 @@ export function gridKeys(count, focus, setFocus, use) {
         switch (e.key) {
             case "ArrowLeft":
             case "a":
-            case "A": return to(focus() - 1);
+            case "A":
+                return to(focus() - 1);
             case "ArrowRight":
             case "d":
-            case "D": return to(focus() + 1);
+            case "D":
+                return to(focus() + 1);
             case "ArrowUp":
             case "w":
-            case "W": return vertical(-1);
+            case "W":
+                return vertical(-1);
             case "ArrowDown":
             case "s":
-            case "S": return vertical(1);
+            case "S":
+                return vertical(1);
             case " ":
                 use(focus());
                 return true;

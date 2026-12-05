@@ -24,9 +24,15 @@ export function bowlEffects(g, p) {
 }
 const sum = (effects, k) => effects.reduce((a, e) => a + (e[k] ?? 0), 0);
 /** How long they'll wait, with the bowl's patience. */
-export const patienceOf = (g, p) => p.patience * (1 + sum(bowlEffects(g, p), "patience")) * (g.dark ? ECONOMY_DATA.upkeep.lampOil.darkPatience : 1) * (1 - TOO_HOT.patience * tooHot(g, p));
+export const patienceOf = (g, p) => p.patience *
+    (1 + sum(bowlEffects(g, p), "patience")) *
+    (g.dark ? ECONOMY_DATA.upkeep.lampOil.darkPatience : 1) *
+    (1 - TOO_HOT.patience * tooHot(g, p));
 /** Hunger and thirst the bowl adds, per game hour. */
-export const bowlNeeds = (g, p) => { const e = bowlEffects(g, p); return { hunger: sum(e, "hunger"), thirst: sum(e, "thirst") }; };
+export const bowlNeeds = (g, p) => {
+    const e = bowlEffects(g, p);
+    return { hunger: sum(e, "hunger"), thirst: sum(e, "thirst") };
+};
 /** Their openness: their own, the bowl's, and what they've drunk this visit. */
 export const opennessOf = (g, p, base) => Math.min(1, base + sum(bowlEffects(g, p), "openness") + (p.opennessBonus ?? 0));
 /** A dish or drink they've been served: its own effects on them (ale loosens tongues). */
@@ -36,7 +42,9 @@ export function servedEffects(p, recipeId) {
 }
 /** Tags as this guest tastes them, with the bowl's flips; and the flips that happened. */
 export function flipTags(g, p, tags) {
-    const flips = bowlEffects(g, p).map((e) => e.flipTag).filter((f) => !!f && tags.includes(f.from));
+    const flips = bowlEffects(g, p)
+        .map((e) => e.flipTag)
+        .filter((f) => !!f && tags.includes(f.from));
     if (!flips.length)
         return { tags, flips };
     return { tags: [...new Set(tags.map((t) => flips.find((f) => f.from === t)?.to ?? t))], flips };

@@ -27,9 +27,12 @@ function thingOf(g, w) {
 function slotFor(g, recipeId) {
     if (!recipeId)
         return undefined;
-    const slots = g.world.furniture.flatMap((f) => f.slots ?? []).filter((s) => !s.gear && recipesFor(g, s).some((r) => r.id === recipeId));
-    return slots.find((s) => g.pots.get(s.id)?.item.recipeId === recipeId || g.jobs.get(s.id)?.recipeId === recipeId)
-        ?? slots.find((s) => !g.pots.has(s.id) && !g.jobs.has(s.id)) ?? slots[0];
+    const slots = g.world.furniture
+        .flatMap((f) => f.slots ?? [])
+        .filter((s) => !s.gear && recipesFor(g, s).some((r) => r.id === recipeId));
+    return (slots.find((s) => g.pots.get(s.id)?.item.recipeId === recipeId || g.jobs.get(s.id)?.recipeId === recipeId) ??
+        slots.find((s) => !g.pots.has(s.id) && !g.jobs.has(s.id)) ??
+        slots[0]);
 }
 const guestOf = (g, w) => w.guestId === undefined ? undefined : g.patrons.find((p) => p.id === w.guestId && p.state !== "leaving");
 export function currentStep(g) {
@@ -52,7 +55,8 @@ export function stepText(g) {
 function isDone(g, w, id) {
     const dish = dishOf(g, w)?.id;
     switch (id) {
-        case "desk": return !!w.sat;
+        case "desk":
+            return !!w.sat;
         case "bill": {
             const onBill = [...g.billAllDay()].find((r) => bigDish(g, r));
             if (g.menuChosen && onBill) {
@@ -61,18 +65,25 @@ function isDone(g, w, id) {
             }
             return false;
         }
-        case "cook": return !!dish && (stockOf(g, dish) > 0 || [...g.jobs.values()].some((j) => j.recipeId === dish));
-        case "open": return g.open;
-        case "greet": return !!guestOf(g, w)?.greeted;
-        case "make": return w.served || g.keeper.trays.some((t) => t.items.some((i) => i.recipeId === dish));
-        case "carry": return !!w.served;
+        case "cook":
+            return !!dish && (stockOf(g, dish) > 0 || [...g.jobs.values()].some((j) => j.recipeId === dish));
+        case "open":
+            return g.open;
+        case "greet":
+            return !!guestOf(g, w)?.greeted;
+        case "make":
+            return w.served || g.keeper.trays.some((t) => t.items.some((i) => i.recipeId === dish));
+        case "carry":
+            return !!w.served;
         case "eat": {
             const p = g.patrons.find((x) => x.id === w.guestId);
             return !!w.served && (!p || p.state !== "consuming");
         }
         case "buy": {
             const id = thingOf(g, w).id;
-            return g.onOrder.includes(id) || g.toPlace.includes(id) || g.layout.filter((p) => p.type === id).length > (w.thingHad ?? 0);
+            return (g.onOrder.includes(id) ||
+                g.toPlace.includes(id) ||
+                g.layout.filter((p) => p.type === id).length > (w.thingHad ?? 0));
         }
     }
 }
@@ -146,38 +157,63 @@ export function worldGuide(g) {
             return { ...deskGuide, label: "✦ New skills available" };
         const crate = g.crates[0];
         if (crate)
-            return { at: { x: crate.x + 0.5, y: crate.y + 0.5 }, z: 0.9, size: 0.8, label: g.crates.length > 1 ? `📦 Unpack supplies (${g.crates.length})` : "📦 Unpack supplies" };
+            return {
+                at: { x: crate.x + 0.5, y: crate.y + 0.5 },
+                z: 0.9,
+                size: 0.8,
+                label: g.crates.length > 1 ? `📦 Unpack supplies (${g.crates.length})` : "📦 Unpack supplies",
+            };
         const gear = g.newGear.find((id) => g.toPlace.includes(id));
-        const stove = gear ? g.world.furniture.find((f) => (f.equip?.hotSlots ?? 0) > 0 && !!f.equip?.hearth === !!pieceById(gear)?.hearthOnly) : undefined;
+        const stove = gear
+            ? g.world.furniture.find((f) => (f.equip?.hotSlots ?? 0) > 0 && !!f.equip?.hearth === !!pieceById(gear)?.hearthOnly)
+            : undefined;
         if (gear && stove)
-            return { at: stove.center, z: 1.1, size: Math.max(1, stove.tiles.length * 0.6), label: `🔧 Set out the ${lowerName(pieceById(gear).name)}` };
+            return {
+                at: stove.center,
+                z: 1.1,
+                size: Math.max(1, stove.tiles.length * 0.6),
+                label: `🔧 Set out the ${lowerName(pieceById(gear).name)}`,
+            };
         return null;
     }
     const dish = dishOf(g, w);
     const guest = guestOf(g, w);
-    const station = () => { const sl = slotFor(g, dish?.id); return sl ? { at: sl.f.center, z: 1.1, size: Math.max(1, sl.f.tiles.length * 0.6) } : null; };
+    const station = () => {
+        const sl = slotFor(g, dish?.id);
+        return sl ? { at: sl.f.center, z: 1.1, size: Math.max(1, sl.f.tiles.length * 0.6) } : null;
+    };
     switch (s.id) {
         case "desk":
         case "bill":
-        case "buy": return deskGuide;
+        case "buy":
+            return deskGuide;
         case "cook":
-        case "make": return station();
-        case "open": return { at: { x: g.world.frontDoor.x + 0.5, y: g.world.frontDoor.y + 0.5 }, z: 1.4, size: 1 };
+        case "make":
+            return station();
+        case "open":
+            return { at: { x: g.world.frontDoor.x + 0.5, y: g.world.frontDoor.y + 0.5 }, z: 1.4, size: 1 };
         case "greet":
-        case "carry": return guest && guest.state !== "entering" ? { at: guest.pos, z: 1.3, size: 0.8 } : null;
-        case "eat": return null;
+        case "carry":
+            return guest && guest.state !== "entering" ? { at: guest.pos, z: 1.3, size: 0.8 } : null;
+        case "eat":
+            return null;
     }
 }
 export function menuGuide(g, title, root) {
     const w = g.walkthrough, s = currentStep(g);
     if (!w || !s) {
         const gear = g.newGear.find((id) => g.toPlace.includes(id));
-        const stove = gear ? g.world.furniture.find((f) => (f.equip?.hotSlots ?? 0) > 0 && !!f.equip?.hearth === !!pieceById(gear)?.hearthOnly) : undefined;
+        const stove = gear
+            ? g.world.furniture.find((f) => (f.equip?.hotSlots ?? 0) > 0 && !!f.equip?.hearth === !!pieceById(gear)?.hearthOnly)
+            : undefined;
         if (gear && stove && title.startsWith(stove.name))
             return [{ sel: `[data-pick="spare:${gear}"]` }, { sel: '[data-pick="tab:manage"]' }];
         if (title !== "🕯️ Desk")
             return [];
-        return [...(g.toPlace.length ? [{ sel: '[data-pick="arrange"]' }] : []), ...(g.newSkills ? [{ sel: '[data-pick="skills"]' }] : [])];
+        return [
+            ...(g.toPlace.length ? [{ sel: '[data-pick="arrange"]' }] : []),
+            ...(g.newSkills ? [{ sel: '[data-pick="skills"]' }] : []),
+        ];
     }
     const dish = dishOf(g, w);
     const slot = slotFor(g, dish?.id);
@@ -188,7 +224,9 @@ export function menuGuide(g, title, root) {
                 return [{ sel: '[data-pick="fare"]' }];
             if (title === "📜 Bill of fare" && dish) {
                 const on = [...root.querySelectorAll(".icard.on .nm")].some((el) => el.textContent === dish.name);
-                return on ? [{ sel: ".menu-btn.primary" }] : [{ sel: '[data-pick="tab:all"]:not(.on)' }, { sel: ".icard", name: dish.name }];
+                return on
+                    ? [{ sel: ".menu-btn.primary" }]
+                    : [{ sel: '[data-pick="tab:all"]:not(.on)' }, { sel: ".icard", name: dish.name }];
             }
             return [];
         case "cook":
@@ -201,7 +239,11 @@ export function menuGuide(g, title, root) {
                 return base ? [base] : [{ sel: ".icard:not(.off):not(.on)" }];
             }
             if (title.startsWith(slot.f.name))
-                return [{ sel: ".icard", name: dish.name }, { sel: '[data-pick="tab:dishes"]' }, { sel: ".icard", has: ["Cook something", slot.name] }];
+                return [
+                    { sel: ".icard", name: dish.name },
+                    { sel: '[data-pick="tab:dishes"]' },
+                    { sel: ".icard", has: ["Cook something", slot.name] },
+                ];
             return [];
         case "make":
             if (dish && slot && title.startsWith(slot.f.name))
@@ -217,6 +259,7 @@ export function menuGuide(g, title, root) {
                 return [{ sel: ".menu-item", has: ["Order it"] }];
             return [];
         }
-        default: return [];
+        default:
+            return [];
     }
 }

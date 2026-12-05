@@ -1,7 +1,7 @@
 // The sound engine: loads the files, evens out their loudness, cuts footstep files into single steps,
 // and plays sounds from places (distance, pan, muffled through walls). It knows nothing about the game
 // beyond where the keeper stands and which tile is in which room. What plays when: sound.ts and sound/*.
-import { BGM, GRAMOPHONE_TONE as GT, ROOM_OF_TILE, SETUP_SOUNDS, SOUNDS, SOUND_TUNING as T } from "../data.js";
+import { BGM, GRAMOPHONE_TONE as GT, ROOM_OF_TILE, SETUP_SOUNDS, SOUNDS, SOUND_TUNING as T, } from "../data.js";
 import { dist } from "../world.js";
 let ac = null;
 let master = null;
@@ -101,7 +101,11 @@ function trimStart(buf) {
     const from = Math.floor((Math.max(0, first * ms - 5) * buf.sampleRate) / 1000);
     if (first <= 1)
         return buf;
-    const out = new AudioBuffer({ numberOfChannels: buf.numberOfChannels, length: buf.length - from, sampleRate: buf.sampleRate });
+    const out = new AudioBuffer({
+        numberOfChannels: buf.numberOfChannels,
+        length: buf.length - from,
+        sampleRate: buf.sampleRate,
+    });
     for (let c = 0; c < buf.numberOfChannels; c++)
         out.getChannelData(c).set(buf.getChannelData(c).subarray(from));
     return out;
@@ -135,7 +139,9 @@ const bytes = new Map();
 function fetchFile(path) {
     let p = bytes.get(path);
     if (!p) {
-        p = fetch(urlFor(path)).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+        p = fetch(urlFor(path))
+            .then((r) => (r.ok ? r.arrayBuffer() : null))
+            .catch(() => null);
         bytes.set(path, p);
     }
     return p;
@@ -163,7 +169,11 @@ async function loadAll() {
                 if (trimmed.has(path))
                     buf = trimStart(buf);
                 if (sliced.has(path)) {
-                    const keys = slice(buf).map((b, i) => { const k = `${path}#${i}`; store(k, b); return k; });
+                    const keys = slice(buf).map((b, i) => {
+                        const k = `${path}#${i}`;
+                        store(k, b);
+                        return k;
+                    });
                     slices.set(path, keys);
                 }
                 else
@@ -176,7 +186,7 @@ async function loadAll() {
 }
 /** The buffers a sound can pick from. */
 function choices(def) {
-    return def.files.flatMap((f) => (def.slice ? slices.get(f) ?? [] : buffers.has(f) ? [f] : []));
+    return def.files.flatMap((f) => (def.slice ? (slices.get(f) ?? []) : buffers.has(f) ? [f] : []));
 }
 // ---------------------------------------------------------------------------
 // Switching on, muting
@@ -304,7 +314,12 @@ export function buildRooms(g) {
         if (r || x >= W || y >= H)
             return r;
         const count = new Map();
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+        ]) {
             const n = base[y + dy]?.[x + dx];
             if (n)
                 count.set(n, (count.get(n) ?? 0) + 1);
@@ -332,7 +347,7 @@ export function roomAt(p) {
     return roomGrid[Math.floor(p.y)]?.[Math.floor(p.x)] ?? null;
 }
 function throughWalls(a, b) {
-    const steps = a && b ? roomSteps.get(`${a}|${b}`) ?? 9 : 0;
+    const steps = a && b ? (roomSteps.get(`${a}|${b}`) ?? 9) : 0;
     return steps === 0 ? 1 : steps === 1 ? T.nextRoom : 0;
 }
 /** How loud a sound is where the keeper stands, and how far left or right. */
@@ -388,17 +403,31 @@ function startSource(v, when, from, fadeIn) {
             osc.start(when);
             return osc;
         });
-        src.addEventListener("ended", () => wobble?.forEach((o) => { try {
-            o.stop();
-        }
-        catch { /* done */ } }));
+        src.addEventListener("ended", () => wobble?.forEach((o) => {
+            try {
+                o.stop();
+            }
+            catch {
+                /* done */
+            }
+        }));
     }
     const offset = from === "random" ? Math.random() * buf.duration * 0.9 : Math.max(0, Math.min(from, buf.duration - 0.05));
     src.start(when, offset);
     const rate = src.playbackRate.value;
-    const s = { src, gain, endsAt: when + (buf.duration - offset) / rate, rings: (ringsFor.get(keyPick) ?? buf.duration) / rate, wobble, startedAt: when, offset };
-    src.onended = () => { if (!src.loop && (v.stopped || !v.turns) && v.current === s)
-        voices.delete(v); };
+    const s = {
+        src,
+        gain,
+        endsAt: when + (buf.duration - offset) / rate,
+        rings: (ringsFor.get(keyPick) ?? buf.duration) / rate,
+        wobble,
+        startedAt: when,
+        offset,
+    };
+    src.onended = () => {
+        if (!src.loop && (v.stopped || !v.turns) && v.current === s)
+            voices.delete(v);
+    };
     return s;
 }
 /** Play a sound from a place (null: from nowhere in particular). Null if it isn't loaded. */
@@ -434,9 +463,20 @@ export function play(key, at, opts = {}) {
         spatial.connect(panner).connect(out);
     else
         spatial.connect(out);
-    const v = { key, def, at, rate: opts.rate ?? 1, level, input: def.tone === "gramophone" ? gramophoneChain(level) : level, spatial, panner, current: null,
-        turns: def.loop === true && choices(def).length > 1, stopped: false };
-    v.current = startSource(v, t, def.loop === true ? "random" : opts.offset ?? 0, 0);
+    const v = {
+        key,
+        def,
+        at,
+        rate: opts.rate ?? 1,
+        level,
+        input: def.tone === "gramophone" ? gramophoneChain(level) : level,
+        spatial,
+        panner,
+        current: null,
+        turns: def.loop === true && choices(def).length > 1,
+        stopped: false,
+    };
+    v.current = startSource(v, t, def.loop === true ? "random" : (opts.offset ?? 0), 0);
     if (v.current && opts.spinUpFrom !== undefined && opts.spinUpSeconds) {
         const pr = v.current.src.playbackRate, full = pr.value;
         pr.setValueAtTime(full * opts.spinUpFrom, t);
@@ -485,11 +525,17 @@ export function stop(v, fadeMs = 70) {
     try {
         v.current?.src.stop(t + fadeMs / 1000 + 0.02);
     }
-    catch { /* already stopped */ }
-    v.current?.wobble?.forEach((o) => { try {
-        o.stop(t + fadeMs / 1000 + 0.02);
+    catch {
+        /* already stopped */
     }
-    catch { /* done */ } });
+    v.current?.wobble?.forEach((o) => {
+        try {
+            o.stop(t + fadeMs / 1000 + 0.02);
+        }
+        catch {
+            /* done */
+        }
+    });
     setTimeout(() => voices.delete(v), fadeMs + 100);
 }
 /** Glide a voice's level toward `value` over about `seconds` (for sounds mixed continuously, like rain). */
@@ -512,7 +558,9 @@ export function ringsOut(v) {
 }
 /** What's sounding right now, and how loud where the keeper stands (0..1): for the debug view. */
 export function voicesNow() {
-    return [...voices].filter((v) => !v.stopped).map((v) => ({ key: v.key, gain: v.spatial.gain.value * v.level.gain.value }));
+    return [...voices]
+        .filter((v) => !v.stopped)
+        .map((v) => ({ key: v.key, gain: v.spatial.gain.value * v.level.gain.value }));
 }
 /** Set a volume group (0..1), now or once sound starts. */
 export function setBusVolume(bus, value) {

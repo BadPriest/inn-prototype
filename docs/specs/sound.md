@@ -9,7 +9,7 @@ Markers: **Decided**, **Suggestion** (Claude, not decided), **Q** (open), **Late
 The prototype tests whether the loop is fun. Sound earns its place in two ways:
 
 1. **Cues: the game telling you something.** An order came in, how a serve landed, a guest gave up. These carry information the circles can't, so they belong in slice 1 without question.
-2. **Atmosphere: the inn as a place.** Fire, crowd, rain, music. These answer one of the slice's questions directly: *does it stay cozy?* (prototype spec §15, question 3). The vision says sound, light and small gestures carry the mood, so a cozy test without them is only half a test.
+2. **Atmosphere: the inn as a place.** Fire, crowd, rain, music. These answer one of the slice's questions directly: _does it stay cozy?_ (prototype spec §15, question 3). The vision says sound, light and small gestures carry the mood, so a cozy test without them is only half a test.
 
 Everything else waits for the real game.
 
@@ -38,25 +38,25 @@ A second check: **would a playtester notice it on a top-down map of circles?** I
 
 ## What's in (build 69)
 
-| Layer | What it does | Where |
-| --- | --- | --- |
-| Door and bell | Opens and closes with whoever is in the doorway; the bell rings as it swings. Quicker for one person | `sound.ts`, `DOOR_TUNING` |
-| Orders | Two or three taps, heard anywhere, panned toward who ordered | `sound.ts` |
-| Serve outcomes | Delight, positive, neutral, negative chords. A whole table plays one after another, like chords being played | `sound.ts`, `OUTCOME_SOUND` |
-| Coins (build 101) | A guest paying us, a moment after their reaction: an order by its biggest coin (a few pennies, a handful, silver, crowns); the tip, paid on the way out, is the Delight coins if anything that visit delighted them, else the coin purse for 3d or more and the small tip sound below that. A table pays one clink after another | `sound.ts` `coinSound`, `assets/sounds/cues` |
-| Paper and confirm | Checklist ticks, journal notes; a piano note on confirming a decision | `sound.ts` |
-| Pouring | Taps and the tea urn; stops when the pour stops | `sound.ts` |
-| Cooking | Kettle while brewing; stew cooking, then simmering while the pot has servings; a pan frying while anything made at a griddle cooks (`frying`, level with the stew boil, quiet when a wood stove has no firewood) | `sound/loops.ts` |
-| Footsteps | One step per stride for the keeper and guests, at most 3 guest steps at once | `sound/footsteps.ts` |
-| Crowd | Taproom murmur in four levels by headcount (1, 6, 15, 27), crossfading once the count holds | `sound/crowd.ts`, `CROWD` |
-| Fire | Catches small, roars, settles; dies to embers when put out | `sound/fire.ts`, `FIRE` |
-| Weather | Rain indoors, through the open door, and at the windows, mixed by intensity; wind; thunder; street noise. Indoors the storm rain and strong wind come up slowly (8 s and 6 s, `WEATHER_SOUND.stormRiseSeconds`) under the steady rain, so a storm breaking eases in (**Decided** Dec 1, 2026) | `sound/weather.ts` |
-| Gramophone | Records through a horn and turntable effect; the spring runs a few minutes and sags the record when it gives out; wound again, it carries on where it stopped | `sound/gramophone.ts` (#9, in review) |
-| Menu sounds | The desk, its papers and books, ticks and page turns in the in-world menus, the pause latch (see Menu sounds) | `sound.ts` `menuSound` |
-| Turning in | *The Last Candle*, a short jingle as the keeper goes to bed; the atmosphere and music fade out fast first, and the room stays quiet until morning | `sound.ts` (`TurnedIn`), `hushAtmosphere` in `sound/engine.ts` |
-| First light | A cue each morning as the keeper wakes (`firstLight`, 6 s, `cues/`): the room is hushed while it plays (`SOUND_TUNING.firstLightSeconds`, 5 s), then fades back in over `wakeSeconds`. Mixed quieter than the service cues, which have to cut through a crowd, and a little above *The Last Candle*, its bookend (**Decided** Nov 20, 2026) | `sound.ts` (`DayStarted`), `dawn` in `sound/engine.ts` |
-| Level up | A cue with the golden wave (`levelUp`, 3 s, `cues/`), as loud as the Delight chord | `sound.ts` (`LevelUp`) |
-| Background music | A clean track as a game opens, then after 90 s without music; the gramophone fades it out. Nothing else fades in at the start: effects play at their own level, and only the weather and street loops come up gently (**Decided** Nov 27, 2026). On Continue the atmosphere fades in over 3 s (`SOUND_TUNING.enterSeconds`), and a new game's first light does the same for the setup (**Decided** Dec 1, 2026) | `sound/bgm.ts` |
+| Layer             | What it does                                                                                                                                                                                                                                                                                                                                                                                                    | Where                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Door and bell     | Opens and closes with whoever is in the doorway; the bell rings as it swings. Quicker for one person                                                                                                                                                                                                                                                                                                            | `sound.ts`, `DOOR_TUNING`                                      |
+| Orders            | Two or three taps, heard anywhere, panned toward who ordered                                                                                                                                                                                                                                                                                                                                                    | `sound.ts`                                                     |
+| Serve outcomes    | Delight, positive, neutral, negative chords. A whole table plays one after another, like chords being played                                                                                                                                                                                                                                                                                                    | `sound.ts`, `OUTCOME_SOUND`                                    |
+| Coins (build 101) | A guest paying us, a moment after their reaction: an order by its biggest coin (a few pennies, a handful, silver, crowns); the tip, paid on the way out, is the Delight coins if anything that visit delighted them, else the coin purse for 3d or more and the small tip sound below that. A table pays one clink after another                                                                                | `sound.ts` `coinSound`, `assets/sounds/cues`                   |
+| Paper and confirm | Checklist ticks, journal notes; a piano note on confirming a decision                                                                                                                                                                                                                                                                                                                                           | `sound.ts`                                                     |
+| Pouring           | Taps and the tea urn; stops when the pour stops                                                                                                                                                                                                                                                                                                                                                                 | `sound.ts`                                                     |
+| Cooking           | Kettle while brewing; stew cooking, then simmering while the pot has servings; a pan frying while anything made at a griddle cooks (`frying`, level with the stew boil, quiet when a wood stove has no firewood)                                                                                                                                                                                                | `sound/loops.ts`                                               |
+| Footsteps         | One step per stride for the keeper and guests, at most 3 guest steps at once                                                                                                                                                                                                                                                                                                                                    | `sound/footsteps.ts`                                           |
+| Crowd             | Taproom murmur in four levels by headcount (1, 6, 15, 27), crossfading once the count holds                                                                                                                                                                                                                                                                                                                     | `sound/crowd.ts`, `CROWD`                                      |
+| Fire              | Catches small, roars, settles; dies to embers when put out                                                                                                                                                                                                                                                                                                                                                      | `sound/fire.ts`, `FIRE`                                        |
+| Weather           | Rain indoors, through the open door, and at the windows, mixed by intensity; wind; thunder; street noise. Indoors the storm rain and strong wind come up slowly (8 s and 6 s, `WEATHER_SOUND.stormRiseSeconds`) under the steady rain, so a storm breaking eases in (**Decided** Dec 1, 2026)                                                                                                                   | `sound/weather.ts`                                             |
+| Gramophone        | Records through a horn and turntable effect; the spring runs a few minutes and sags the record when it gives out; wound again, it carries on where it stopped                                                                                                                                                                                                                                                   | `sound/gramophone.ts` (#9, in review)                          |
+| Menu sounds       | The desk, its papers and books, ticks and page turns in the in-world menus, the pause latch (see Menu sounds)                                                                                                                                                                                                                                                                                                   | `sound.ts` `menuSound`                                         |
+| Turning in        | _The Last Candle_, a short jingle as the keeper goes to bed; the atmosphere and music fade out fast first, and the room stays quiet until morning                                                                                                                                                                                                                                                               | `sound.ts` (`TurnedIn`), `hushAtmosphere` in `sound/engine.ts` |
+| First light       | A cue each morning as the keeper wakes (`firstLight`, 6 s, `cues/`): the room is hushed while it plays (`SOUND_TUNING.firstLightSeconds`, 5 s), then fades back in over `wakeSeconds`. Mixed quieter than the service cues, which have to cut through a crowd, and a little above _The Last Candle_, its bookend (**Decided** Nov 20, 2026)                                                                     | `sound.ts` (`DayStarted`), `dawn` in `sound/engine.ts`         |
+| Level up          | A cue with the golden wave (`levelUp`, 3 s, `cues/`), as loud as the Delight chord                                                                                                                                                                                                                                                                                                                              | `sound.ts` (`LevelUp`)                                         |
+| Background music  | A clean track as a game opens, then after 90 s without music; the gramophone fades it out. Nothing else fades in at the start: effects play at their own level, and only the weather and street loops come up gently (**Decided** Nov 27, 2026). On Continue the atmosphere fades in over 3 s (`SOUND_TUNING.enterSeconds`), and a new game's first light does the same for the setup (**Decided** Dec 1, 2026) | `sound/bgm.ts`                                                 |
 
 ## The gramophone
 
@@ -64,7 +64,7 @@ A second check: **would a playtester notice it on a top-down map of circles?** I
 
 - **Music comes from the gramophone (Decided, design journal).** It stands in the taproom and is heard from there, muffled through walls like anything else.
 - **Wound by hand (Decided).** The keeper winds it, staying by it while the crank turns (a progress bar shows it; walking away leaves it unwound). The spring then runs `GRAMOPHONE.springSeconds` of music (240, about two records: short for testing, so the run-down comes round; the real game would run longer), counted only while music plays and the game isn't paused. Winding is a small chore with a reward, and optional. **Suggestion (journal):** because it's wound, it plays on through a power cut, once outages exist.
-- **The sequence:** the crank turns, the needle drops, the record plays with surface crackle underneath. At the end of a record: the run-out groove, then the next. Changing the record lifts the needle and drops it on the next. The record's title shows as a line (♪ *Go, Little Boat*). The prompt tells how the spring is doing (freshly wound, running a while yet, nearly spent, winding down).
+- **The sequence:** the crank turns, the needle drops, the record plays with surface crackle underneath. At the end of a record: the run-out groove, then the next. Changing the record lifts the needle and drops it on the next. The record's title shows as a line (♪ _Go, Little Boat_). The prompt tells how the spring is doing (freshly wound, running a while yet, nearly spent, winding down).
 - **Running down (Decided).** If the spring gives out mid-record, the record sags over its last seconds (`GRAMOPHONE.sag`: speed to 0.45 and level to 0.35, so the pitch drags down) with the winding-down sound layered over it, as you'd hear the mechanism labour. If it's spent as a record ends, the run-out plays, then the winding-down sound. Either way it then goes **silent** until wound again: no run-out hiss, nothing that nags.
 - **Wound again (Decided, Nov 18).** After giving out mid-record, the record carries on from where it stopped, coming up from the sag's speed to full over `GRAMOPHONE.resume.spinUpSeconds` (0.8), with no needle drop. After being spent at a record's end, the next record plays.
 - **Five records**, the in-house songs. The originals are in `assets/sounds/music/in-game-tracks/`; the copies the game plays are in `assets/sounds/gramophone/`.
@@ -73,42 +73,42 @@ A second check: **would a playtester notice it on a top-down map of circles?** I
 
 Applied live to each record, set in `GRAMOPHONE_TONE`:
 
-| Stage | Setting | What it does |
-| --- | --- | --- |
-| High-pass | 320 Hz | Removes the bass the horn can't make |
-| Low-pass | 3400 Hz | Dulls the top |
-| Horn resonance | +6 dB at 1400 Hz | The nasal, boxy middle |
-| Drive | 2.4 | Soft distortion on the louder parts |
-| Wow | 0.55 Hz, 0.6% | The slow wander of the turntable |
-| Flutter | 6.5 Hz, 0.18% | A faster shimmer |
-| Make-up gain | 1.6 | Brings the band-limited sound back to level |
+| Stage          | Setting          | What it does                                |
+| -------------- | ---------------- | ------------------------------------------- |
+| High-pass      | 320 Hz           | Removes the bass the horn can't make        |
+| Low-pass       | 3400 Hz          | Dulls the top                               |
+| Horn resonance | +6 dB at 1400 Hz | The nasal, boxy middle                      |
+| Drive          | 2.4              | Soft distortion on the louder parts         |
+| Wow            | 0.55 Hz, 0.6%    | The slow wander of the turntable            |
+| Flutter        | 6.5 Hz, 0.18%    | A faster shimmer                            |
+| Make-up gain   | 1.6              | Brings the band-limited sound back to level |
 
 Crackle is a separate looped file, so it doesn't pass through the effect and can be mixed on its own.
 
 ### Background music (Decided, Nov 18)
 
-When there's been no music for `BGM.quietSeconds` (90, real seconds, not counting pause), a background track plays: clean (no horn), heard the same everywhere, on the music bus, fading in over 6 s and fading away over its last 8 s (`BGM.fadeInMs`, `endFadeMs`). When it ends the quiet is counted again before the next, never the same track twice running. Winding the gramophone fades it out over 4 s. **Decided** Nov 30, 2026: on the title screen and through the new-game setup, the quiet is only 1.5 s (`BGM.menuQuietSeconds`), so a track starts straight away and another follows when it ends. When the day starts it fades out over 4 s (`BGM.dawnHushMs`) under first light. Continue goes straight into the inn without starting a new day, so the track carries on into play. Tracks: `BGM.tracks` and their `SOUNDS` entries (`bgmDawn` → `assets/sounds/bgm/dawn-in-the-vale.opus`: files named for the song, like the records; originals in `assets/sounds/music/bgm/`). Six so far, 2–3 min each: *Dawn in the Vale*, *A Day of Gentle Rain*, *A Rather Busy Morning*, *Beyond the Green Hills*, *The Long Road Ahead*, *Where the River Bends*. Code: `sound/bgm.ts`.
+When there's been no music for `BGM.quietSeconds` (90, real seconds, not counting pause), a background track plays: clean (no horn), heard the same everywhere, on the music bus, fading in over 6 s and fading away over its last 8 s (`BGM.fadeInMs`, `endFadeMs`). When it ends the quiet is counted again before the next, never the same track twice running. Winding the gramophone fades it out over 4 s. **Decided** Nov 30, 2026: on the title screen and through the new-game setup, the quiet is only 1.5 s (`BGM.menuQuietSeconds`), so a track starts straight away and another follows when it ends. When the day starts it fades out over 4 s (`BGM.dawnHushMs`) under first light. Continue goes straight into the inn without starting a new day, so the track carries on into play. Tracks: `BGM.tracks` and their `SOUNDS` entries (`bgmDawn` → `assets/sounds/bgm/dawn-in-the-vale.opus`: files named for the song, like the records; originals in `assets/sounds/music/bgm/`). Six so far, 2–3 min each: _Dawn in the Vale_, _A Day of Gentle Rain_, _A Rather Busy Morning_, _Beyond the Green Hills_, _The Long Road Ahead_, _Where the River Bends_. Code: `sound/bgm.ts`.
 
 ## Menu sounds (Decided, Nov 19)
 
 The desk and the in-world menus sound like paper, pens and wood. The pause screen's latch is the one sound outside the world. All are cues (the Sound effects slider), files in `assets/sounds/menus/`, `SOUNDS` keys `menu*`, played on `MenuSound` events (`sound.ts` `menuSound`).
 
-| File | Key | Plays when |
-| --- | --- | --- |
-| `sfx-sitting-down` | `menuSit` | Opening the Desk: you sit down… |
-| `sfx-paper-shuffling` | `menuShuffle` | …then shuffle its papers, `SOUND_TUNING.deskShuffleAfterMs` (1.1 s) later, as the chair settles |
-| `sfx-wooden-latch-open` | `menuPause` | Opening the pause screen. Atmosphere and music drop at once; the latch plays out, then all sound stops |
-| `sfx-journal-opening` | `menuJournal` | Opening the Journal |
-| `sfx-page-turn-1`, `-2` | `menuPageTurn` | A journal page (a regular's, or passing visitors) opening and closing; switching tabs on the bill of fare (all-day or meal times, and which meal) and in the Equipment shop |
-| `sfx-newspaper-opening` | `menuPaperOpen` | Opening the Newspaper, in full |
-| `sfx-newspaper-closing` | `menuPaperClose` | Folding it up or closing the menus; cuts the opening short if you're quick |
-| `sfx-calendar-flipbook` | `menuCalendar` | Opening the Calendar, however it's opened (desk, K, the status card) |
-| `sfx-pickup-paper` | `menuBillOfFare` | Opening the Bill of fare |
-| `sfx-house-prices` | `menuPrices` | Changing House prices (Cheap, Fair, Dear) |
-| `sfx-coins-clinking` | `menuCoins` | Buying equipment (order it or fetch it), and selling a piece back while arranging |
-| `sfx-pen-clicking` | `menuPenClick` | Picking a desk card that has no sound of its own (today: Equipment) |
-| `sfx-wooden-table-tap` | `menuTableTap` | Starting to arrange the kitchen, and setting each piece down |
-| `sfx-pen-checkbox-1`, `-2` | `menuTick` | Confirming in an in-world menu: putting up the bill of fare, cooking or boiling, a station's choices (put back, empty), setting out a snack bowl, the pie safe, garnishing, an unasked gift, the bin, the hatch, setting a tray down |
+| File                       | Key              | Plays when                                                                                                                                                                                                                           |
+| -------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sfx-sitting-down`         | `menuSit`        | Opening the Desk: you sit down…                                                                                                                                                                                                      |
+| `sfx-paper-shuffling`      | `menuShuffle`    | …then shuffle its papers, `SOUND_TUNING.deskShuffleAfterMs` (1.1 s) later, as the chair settles                                                                                                                                      |
+| `sfx-wooden-latch-open`    | `menuPause`      | Opening the pause screen. Atmosphere and music drop at once; the latch plays out, then all sound stops                                                                                                                               |
+| `sfx-journal-opening`      | `menuJournal`    | Opening the Journal                                                                                                                                                                                                                  |
+| `sfx-page-turn-1`, `-2`    | `menuPageTurn`   | A journal page (a regular's, or passing visitors) opening and closing; switching tabs on the bill of fare (all-day or meal times, and which meal) and in the Equipment shop                                                          |
+| `sfx-newspaper-opening`    | `menuPaperOpen`  | Opening the Newspaper, in full                                                                                                                                                                                                       |
+| `sfx-newspaper-closing`    | `menuPaperClose` | Folding it up or closing the menus; cuts the opening short if you're quick                                                                                                                                                           |
+| `sfx-calendar-flipbook`    | `menuCalendar`   | Opening the Calendar, however it's opened (desk, K, the status card)                                                                                                                                                                 |
+| `sfx-pickup-paper`         | `menuBillOfFare` | Opening the Bill of fare                                                                                                                                                                                                             |
+| `sfx-house-prices`         | `menuPrices`     | Changing House prices (Cheap, Fair, Dear)                                                                                                                                                                                            |
+| `sfx-coins-clinking`       | `menuCoins`      | Buying equipment (order it or fetch it), and selling a piece back while arranging                                                                                                                                                    |
+| `sfx-pen-clicking`         | `menuPenClick`   | Picking a desk card that has no sound of its own (today: Equipment)                                                                                                                                                                  |
+| `sfx-wooden-table-tap`     | `menuTableTap`   | Starting to arrange the kitchen, and setting each piece down                                                                                                                                                                         |
+| `sfx-pen-checkbox-1`, `-2` | `menuTick`       | Confirming in an in-world menu: putting up the bill of fare, cooking or boiling, a station's choices (put back, empty), setting out a snack bowl, the pie safe, garnishing, an unasked gift, the bin, the hatch, setting a tray down |
 
 **Rule (Decided, Nov 19):** the pen tick confirms in-world actions (paper, signing, the keeper's own doing); the piano (`confirm`) confirms what isn't in the world. Today the piano plays for where to start and which inn, and for **finishing arranging the kitchen**, a build mode. It used to play on every piece set down.
 
@@ -118,15 +118,15 @@ Not covered: the pause screen's own tabs. Sound stops while paused, so a page tu
 
 The dealt card screens (the new game's deal, what the game is about, the basics) have their own sounds, in `assets/sounds/cards/`, cues, played on `MenuSound` events from `ui/deal.ts`. Direction and the cues still to make: [design-sfx-generic-cards.md](../design-sfx-generic-cards.md) (inn#125).
 
-| File | Key | Plays when |
-| --- | --- | --- |
-| `sfx-single-card-drawn`, `-2`, `-3`, `-4` | `cardDealt` | Each card of a hand as it flies in (Dec 1, 2026: replaced `sfx-single-card-dealt`, which was too abrupt; treated with `--variants 4 --soft`; the variants are a little lower and darker, higher and thinner, and a touch lower with the mids dipped; the engine takes turns and varies pitch ±6%), one after another (`FLY.stagger`, 110 ms apart); its contact, about 0.3 s in, lands as the card settles. Each step of the new game, taking a card back (the hand is dealt again), a spread opening. Not while the default start plays itself through |
-| `cue-soft-plucking-question-1` | `cardsAsk` | The deal's hands only, once the hand is fully formed (`FLY.formed`, 0.3 s after the last card lands): the hand asks you to choose |
-| `cue-soft-plucking-question-2` | `cardChosen` | The answer to that question: as you play a card from a hand that asked. Not during the default start, which asks nothing |
-| `sfx-card-hover`, `-2`, `-3`, `-4` | `cardHover` | A card in a hand gets the focus, by pointer or arrow keys (the deal and the spreads); four variants (`--variants 4`), taken in turn. Cut from `sfx-single-card-drawn`, 0.10–0.23 s: its soft start |
-| `sfx-card-being-played-2` | `cardSetDown` | The played card sliding onto the table: it starts 310 ms before the card lands, so its contact lands with it (`SET_DOWN` in `src/ui/deal.ts`). Also during the default start |
-| `cue-card-applied-bell-2` | `cardLanded` | ...and as that card lands in its slot on the table, with the gold shine. Not during the default start |
-| `sfx-card-woosh-1` | `cardPlayed` | A card played from a hand (the deal, the spreads), as it flies up; pitch varies a little (±3%). The file is faded in over 160 ms and out from 0.45 s (original parked as `questionable/sfx-card-woosh-1-unfaded.opus`) |
+| File                                      | Key           | Plays when                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sfx-single-card-drawn`, `-2`, `-3`, `-4` | `cardDealt`   | Each card of a hand as it flies in (Dec 1, 2026: replaced `sfx-single-card-dealt`, which was too abrupt; treated with `--variants 4 --soft`; the variants are a little lower and darker, higher and thinner, and a touch lower with the mids dipped; the engine takes turns and varies pitch ±6%), one after another (`FLY.stagger`, 110 ms apart); its contact, about 0.3 s in, lands as the card settles. Each step of the new game, taking a card back (the hand is dealt again), a spread opening. Not while the default start plays itself through |
+| `cue-soft-plucking-question-1`            | `cardsAsk`    | The deal's hands only, once the hand is fully formed (`FLY.formed`, 0.3 s after the last card lands): the hand asks you to choose                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `cue-soft-plucking-question-2`            | `cardChosen`  | The answer to that question: as you play a card from a hand that asked. Not during the default start, which asks nothing                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `sfx-card-hover`, `-2`, `-3`, `-4`        | `cardHover`   | A card in a hand gets the focus, by pointer or arrow keys (the deal and the spreads); four variants (`--variants 4`), taken in turn. Cut from `sfx-single-card-drawn`, 0.10–0.23 s: its soft start                                                                                                                                                                                                                                                                                                                                                      |
+| `sfx-card-being-played-2`                 | `cardSetDown` | The played card sliding onto the table: it starts 310 ms before the card lands, so its contact lands with it (`SET_DOWN` in `src/ui/deal.ts`). Also during the default start                                                                                                                                                                                                                                                                                                                                                                            |
+| `cue-card-applied-bell-2`                 | `cardLanded`  | ...and as that card lands in its slot on the table, with the gold shine. Not during the default start                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `sfx-card-woosh-1`                        | `cardPlayed`  | A card played from a hand (the deal, the spreads), as it flies up; pitch varies a little (±3%). The file is faded in over 160 ms and out from 0.45 s (original parked as `questionable/sfx-card-woosh-1-unfaded.opus`)                                                                                                                                                                                                                                                                                                                                  |
 
 **Decided (Dec 1, 2026):** the pluck and the bowed note answer the question: they play wherever a hand asks one (today, only the deal's hands), never with a hand that doesn't.
 
@@ -144,7 +144,7 @@ Taking a card back off the table plays `cardRemoved` (`cards/sfx-card-removed-1`
 
 ### Turning in (Decided, Nov 19)
 
-*The Last Candle* (9.6 s, `turnIn`, `assets/sounds/jingles/`) plays as the keeper goes to bed and the screen fades, into the day's summary. Music bus, heard everywhere. A background track playing then fades out over 1.5 s (`BGM.hushMs`) and the quiet is counted afresh. The atmosphere and music buses fade out over about 0.4 s so the jingle has room (**Decided** Nov 20, 2026: no music or ambience under the sleep and wake cues); they come back with first light the next morning. Code: the `TurnedIn` event in `sound.ts`.
+_The Last Candle_ (9.6 s, `turnIn`, `assets/sounds/jingles/`) plays as the keeper goes to bed and the screen fades, into the day's summary. Music bus, heard everywhere. A background track playing then fades out over 1.5 s (`BGM.hushMs`) and the quiet is counted afresh. The atmosphere and music buses fade out over about 0.4 s so the jingle has room (**Decided** Nov 20, 2026: no music or ambience under the sleep and wake cues); they come back with first light the next morning. Code: the `TurnedIn` event in `sound.ts`.
 
 ### Next for the gramophone
 
@@ -153,51 +153,51 @@ Taking a card back off the table plays `cardRemoved` (`cards/sfx-card-removed-1`
 
 ## Next, in scope
 
-| Item | Why it fits the rule | Task |
-| --- | --- | --- |
-| A base loop per calendar season (spring birdsong, summer insects, autumn wind and leaves, winter hush), maybe by time of day | Reacts to the calendar, which exists | #19 |
-| Outdoor storm loop through the open door | Reacts to weather; today a storm uses the medium rain, louder | optional |
+| Item                                                                                                                         | Why it fits the rule                                          | Task     |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | -------- |
+| A base loop per calendar season (spring birdsong, summer insects, autumn wind and leaves, winter hush), maybe by time of day | Reacts to the calendar, which exists                          | #19      |
+| Outdoor storm loop through the open door                                                                                     | Reacts to weather; today a storm uses the medium rain, louder | optional |
 
 ## Wanted: moments that have no sound yet (Nov 20, 2026)
 
 Each reacts to something the game already does. What it should sound like is a suggestion: anything in the spirit works. Cues are short (under 2 s unless said), go in `cues/` or `menus/`, and play flat.
 
-| Moment | What to listen for | Length | Where it would play from |
-| --- | --- | --- | --- |
-| **The carter arrives** (each morning with a delivery) | Hooves on cobbles getting closer, a cart creaking to a stop, a "whoa", a crate set down with a wooden thump, two knocks at the kitchen door. Muffled, outside. Could be one file or a few (hooves, thump, knock) | 3–6 s | `deliveriesArrive` / `carterArrives` (a new event) |
-| **Fetching supplies yourself: setting off** | An empty cart rattling away: light, bouncy wheels, a horse trotting off, fading out | 2–3 s | `fetchSlip` / `fetchThing` |
-| **Fetching supplies: coming back** | The same cart returning heavy (slower, deeper rumble, things clinking in crates), with a little musical flourish over it: a few bright notes, a "got it all" | 3–4 s | after the fetch |
-| **Carrying the delivery in** (unpacking crates) | A crate lid prised up, then things going onto shelves: jars, a sack slumped down | 1–2 s | `unpackCrate` |
-| **Opening Skills** | A book opened: a heavy cover, pages settling. Warmer than the newspaper | under 1 s | `MenuSound` when Skills opens |
-| **Learning a recipe or a knack** | A pen's satisfied scratch and a small chime: something learned, written down | 1–1.5 s | `learn` / `buyKnack` |
-| **Setting gear on a stove** (Dutch oven, kettle, coffee pot) | Cast iron set down on iron: a heavy clunk with a short ring. A kettle lighter and tinnier | under 1 s | Manage stove: set on, swap |
-| **Taking gear off a stove** | A lift and a lighter set-down on a shelf | under 1 s | Manage stove: take off |
-| **Throwing food out** | A scrape into a bucket, a hen's cluck outside (it goes to the hens) | 1 s | pantry: throw out, clear out the spoiled |
-| **The licence paid** | A rubber stamp thud on paper and coins counted out | 1–1.5 s | `payLicence` |
-| **The fire going out** (no firewood) | Embers settling, a last hiss | 1–2 s | `updateUpkeep` (fire out) |
-| **The lamps sputtering out** (no oil) | A wick flickering and a soft pop | under 1 s | `updateUpkeep` (oil out) |
-| **A tag flip over a guest** (snack bowl) | Very soft: a card flipped, a tiny pluck. Cozy, never sharp: it happens often | under 0.5 s | `showFlip` |
-| **The wardrobe** | Fabric: a coat shrugged on | under 1 s | wardrobe pick |
-| **Wear and tear** (when it's built) | Comic and varied: a mug smashing, a fork snapping, a mop flopping over, a goat bleat | under 1 s each | wear events |
+| Moment                                                       | What to listen for                                                                                                                                                                                               | Length         | Where it would play from                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------- |
+| **The carter arrives** (each morning with a delivery)        | Hooves on cobbles getting closer, a cart creaking to a stop, a "whoa", a crate set down with a wooden thump, two knocks at the kitchen door. Muffled, outside. Could be one file or a few (hooves, thump, knock) | 3–6 s          | `deliveriesArrive` / `carterArrives` (a new event) |
+| **Fetching supplies yourself: setting off**                  | An empty cart rattling away: light, bouncy wheels, a horse trotting off, fading out                                                                                                                              | 2–3 s          | `fetchSlip` / `fetchThing`                         |
+| **Fetching supplies: coming back**                           | The same cart returning heavy (slower, deeper rumble, things clinking in crates), with a little musical flourish over it: a few bright notes, a "got it all"                                                     | 3–4 s          | after the fetch                                    |
+| **Carrying the delivery in** (unpacking crates)              | A crate lid prised up, then things going onto shelves: jars, a sack slumped down                                                                                                                                 | 1–2 s          | `unpackCrate`                                      |
+| **Opening Skills**                                           | A book opened: a heavy cover, pages settling. Warmer than the newspaper                                                                                                                                          | under 1 s      | `MenuSound` when Skills opens                      |
+| **Learning a recipe or a knack**                             | A pen's satisfied scratch and a small chime: something learned, written down                                                                                                                                     | 1–1.5 s        | `learn` / `buyKnack`                               |
+| **Setting gear on a stove** (Dutch oven, kettle, coffee pot) | Cast iron set down on iron: a heavy clunk with a short ring. A kettle lighter and tinnier                                                                                                                        | under 1 s      | Manage stove: set on, swap                         |
+| **Taking gear off a stove**                                  | A lift and a lighter set-down on a shelf                                                                                                                                                                         | under 1 s      | Manage stove: take off                             |
+| **Throwing food out**                                        | A scrape into a bucket, a hen's cluck outside (it goes to the hens)                                                                                                                                              | 1 s            | pantry: throw out, clear out the spoiled           |
+| **The licence paid**                                         | A rubber stamp thud on paper and coins counted out                                                                                                                                                               | 1–1.5 s        | `payLicence`                                       |
+| **The fire going out** (no firewood)                         | Embers settling, a last hiss                                                                                                                                                                                     | 1–2 s          | `updateUpkeep` (fire out)                          |
+| **The lamps sputtering out** (no oil)                        | A wick flickering and a soft pop                                                                                                                                                                                 | under 1 s      | `updateUpkeep` (oil out)                           |
+| **A tag flip over a guest** (snack bowl)                     | Very soft: a card flipped, a tiny pluck. Cozy, never sharp: it happens often                                                                                                                                     | under 0.5 s    | `showFlip`                                         |
+| **The wardrobe**                                             | Fabric: a coat shrugged on                                                                                                                                                                                       | under 1 s      | wardrobe pick                                      |
+| **Wear and tear** (when it's built)                          | Comic and varied: a mug smashing, a fork snapping, a mop flopping over, a goat bleat                                                                                                                             | under 1 s each | wear events                                        |
 
 ## Not now
 
-| Idea | Why it waits |
-| --- | --- |
+| Idea                                                                      | Why it waits                                     |
+| ------------------------------------------------------------------------- | ------------------------------------------------ |
 | Music that follows the game (tempo with how busy it is, chords with mood) | Mood isn't in the prototype; nothing to drive it |
-| Guest voices, murmurs or barks per guest | Authored content; belongs to Spec 5 |
-| Footsteps that change with the floor surface | Can't be noticed on circles; isometric game |
-| Full 3D positioning (beyond distance, pan and walls) | Same |
-| A tune heard in full during the quiet moment (Spec 7) | The quiet moment isn't in the prototype yet |
-| Radio | Parked until electricity is a system |
-| Sounds for cards (selected, played, spent) | Cards aren't in the prototype |
+| Guest voices, murmurs or barks per guest                                  | Authored content; belongs to Spec 5              |
+| Footsteps that change with the floor surface                              | Can't be noticed on circles; isometric game      |
+| Full 3D positioning (beyond distance, pan and walls)                      | Same                                             |
+| A tune heard in full during the quiet moment (Spec 7)                     | The quiet moment isn't in the prototype yet      |
+| Radio                                                                     | Parked until electricity is a system             |
+| Sounds for cards (selected, played, spent)                                | Cards aren't in the prototype                    |
 
 ## Watch for in playtests
 
 - **The music doing the work.** If notes praise the atmosphere but not the loop, test a session with music off.
 - **Cue fatigue.** Order taps and outcome chords repeat all day. Do they still feel good after an hour, or do players mute?
 - **Muddy mix on busy rainy days.** Crowd, rain, fire, cooking and music all at once. Can you still hear an order come in?
-- **The gramophone as a chore.** Does anyone feel they *have* to keep it wound?
+- **The gramophone as a chore.** Does anyone feel they _have_ to keep it wound?
 
 ## Q
 

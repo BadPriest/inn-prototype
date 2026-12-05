@@ -9,8 +9,16 @@ export type MealTime = "breakfast" | "lunch" | "dinner" | "between";
 export type Hours = [from: number, to: number];
 export type DeliveryDays = "daily" | Weekday[];
 
-export interface IngredientUse { id?: string; role?: string; units: number; stages?: string[] }
-export interface IngredientGroup { pick: [min: number, max: number]; options: IngredientUse[] }
+export interface IngredientUse {
+  id?: string;
+  role?: string;
+  units: number;
+  stages?: string[];
+}
+export interface IngredientGroup {
+  pick: [min: number, max: number];
+  options: IngredientUse[];
+}
 
 export interface DishEffect {
   openness?: number;
@@ -47,11 +55,26 @@ export interface DishData {
     mess?: number;
     onConsuming?: DishEffect[];
   };
-  text?: { craftingStation?: string; snackBowl?: string; journal?: string; patronOrders?: string[]; patronPraises?: string[]; patronComplaints?: string[] };
+  text?: {
+    craftingStation?: string;
+    snackBowl?: string;
+    journal?: string;
+    patronOrders?: string[];
+    patronPraises?: string[];
+    patronComplaints?: string[];
+  };
 }
-export interface DishesData { dishes: DishData[] }
+export interface DishesData {
+  dishes: DishData[];
+}
 
-export interface StageEffect { addTags: string[]; removeTags: string[]; priceFactor: number; tastePenalty: number; unservable?: boolean }
+export interface StageEffect {
+  addTags: string[];
+  removeTags: string[];
+  priceFactor: number;
+  tastePenalty: number;
+  unservable?: boolean;
+}
 
 export interface IngredientData {
   id: string;
@@ -68,15 +91,35 @@ export interface IngredientData {
   spoilageOverrides?: Record<string, Partial<StageEffect>>;
   seasons?: CalendarSeasonId[];
 }
-export interface IngredientsData { roles: Record<string, string>; ingredients: IngredientData[] }
+export interface IngredientsData {
+  roles: Record<string, string>;
+  ingredients: IngredientData[];
+}
 
-export interface SpoilageProfile { stages: Record<string, number>; stageEffects?: Record<string, Partial<StageEffect>> }
-export interface SpoilageData { stageEffects: Record<string, StageEffect>; profiles: Record<string, SpoilageProfile> }
+export interface SpoilageProfile {
+  stages: Record<string, number>;
+  stageEffects?: Record<string, Partial<StageEffect>>;
+}
+export interface SpoilageData {
+  stageEffects: Record<string, StageEffect>;
+  profiles: Record<string, SpoilageProfile>;
+}
 
 export interface EconomyData {
-  price: { markup: number; margin: number; readyMade: number; prepPerMinute: { tended: Pence; untended: Pence }; perTraySlot: Pence; roundShownTo: Pence };
+  price: {
+    markup: number;
+    margin: number;
+    readyMade: number;
+    prepPerMinute: { tended: Pence; untended: Pence };
+    perTraySlot: Pence;
+    roundShownTo: Pence;
+  };
   houseLevels: { id: "cheap" | "fair" | "dear"; factor: number; flow: number }[];
-  tips: { delight: { share: number; atLeast: Pence }; pleased: { share: number; atLeast: Pence }; walkoutShare: number };
+  tips: {
+    delight: { share: number; atLeast: Pence };
+    pleased: { share: number; atLeast: Pence };
+    walkoutShare: number;
+  };
   startingPurse: Pence;
   startingPantry: Record<string, number>;
   deliveryFee: Pence;
@@ -93,7 +136,12 @@ export interface EconomyData {
 }
 
 export type EquipmentType = "crafting" | "storage" | "gear" | "utensil" | "tray" | "furniture" | "heater";
-export interface Heat { room: number; local: number; reach: number; logsPerHour: number }
+export interface Heat {
+  room: number;
+  local: number;
+  reach: number;
+  logsPerHour: number;
+}
 export interface EquipmentPiece {
   id: string;
   name: string;
@@ -123,12 +171,50 @@ export interface EquipmentPiece {
   heat?: Heat;
   text?: { shopCard?: string };
 }
-export interface SeasoningTrait { id: string; name: string; text: string; weight: number; speed?: number; servings?: number; batchesOnly?: boolean; tag?: string; fits?: string[]; usedOnly?: boolean }
-export interface EquipmentHealth { base: number; perTier: number; lossPerServing: number; breakChanceAtZero: number; lookOver: { seconds: number; restores: number }; mendSeconds: number; tinker: { share: number; least: Pence; minutes: number } }
-export interface UsedHardware { stock: number; weekday: string; price: [number, number]; perLevel: number; perTaste: number; healthWeight: number; mostPrice: number; health: [number, number]; made: [number, number]; oddChance: number }
-export interface EquipmentData { health: EquipmentHealth; used: UsedHardware; seasoning: { levelsAt: number[]; tastesFromLevel: number; traits: SeasoningTrait[] }; equipment: EquipmentPiece[] }
+export interface SeasoningTrait {
+  id: string;
+  name: string;
+  text: string;
+  weight: number;
+  speed?: number;
+  servings?: number;
+  batchesOnly?: boolean;
+  tag?: string;
+  fits?: string[];
+  usedOnly?: boolean;
+}
+export interface EquipmentHealth {
+  base: number;
+  perTier: number;
+  lossPerServing: number;
+  breakChanceAtZero: number;
+  lookOver: { seconds: number; restores: number };
+  mendSeconds: number;
+  tinker: { share: number; least: Pence; minutes: number };
+}
+export interface UsedHardware {
+  stock: number;
+  weekday: string;
+  price: [number, number];
+  perLevel: number;
+  perTaste: number;
+  healthWeight: number;
+  mostPrice: number;
+  health: [number, number];
+  made: [number, number];
+  oddChance: number;
+}
+export interface EquipmentData {
+  health: EquipmentHealth;
+  used: UsedHardware;
+  seasoning: { levelsAt: number[]; tastesFromLevel: number; traits: SeasoningTrait[] };
+  equipment: EquipmentPiece[];
+}
 
-export interface InventoryLine { item: string; pack?: { units: number; name: string } }
+export interface InventoryLine {
+  item: string;
+  pack?: { units: number; name: string };
+}
 export interface SupplierFields {
   priceFactor?: number;
   deliveryDays?: DeliveryDays;
@@ -137,11 +223,24 @@ export interface SupplierFields {
   openHours?: Hours;
   inventory?: InventoryLine[];
 }
-export interface SupplierData extends SupplierFields { id: string; name: string; icon: string; people: string[]; inventory: InventoryLine[] }
-export interface SuppliersData { suppliers: SupplierData[] }
+export interface SupplierData extends SupplierFields {
+  id: string;
+  name: string;
+  icon: string;
+  people: string[];
+  inventory: InventoryLine[];
+}
+export interface SuppliersData {
+  suppliers: SupplierData[];
+}
 
 export type TemperatureId = "freezing" | "cold" | "cool" | "mild" | "warm" | "hot";
-export interface ClimateData { rain: number; storm: number; temperature: [coldest: TemperatureId, warmest: TemperatureId]; carterLate?: number }
+export interface ClimateData {
+  rain: number;
+  storm: number;
+  temperature: [coldest: TemperatureId, warmest: TemperatureId];
+  carterLate?: number;
+}
 
 export interface LocationData {
   id: string;
@@ -158,14 +257,28 @@ export interface LocationData {
   history?: { yearsAgo: number; lines: string[] }[];
   text: { at?: string; cardChips: string[]; card: string; back?: string };
 }
-export interface LocationsData { locations: LocationData[] }
+export interface LocationsData {
+  locations: LocationData[];
+}
 
 export type WalkthroughStepId = "desk" | "bill" | "cook" | "open" | "greet" | "make" | "carry" | "eat" | "buy";
-export interface WalkthroughData { steps: { id: WalkthroughStepId; text: string; reward: number }[] }
+export interface WalkthroughData {
+  steps: { id: WalkthroughStepId; text: string; reward: number }[];
+}
 
 export type KnackId = "quickHands" | "charm" | "keenEye" | "gentleHands" | "handy";
-export interface KnackTier { points: number; value: number; text: string }
-export interface Knack { id: KnackId; icon: string; name: string; text: string; tiers: KnackTier[] }
+export interface KnackTier {
+  points: number;
+  value: number;
+  text: string;
+}
+export interface Knack {
+  id: KnackId;
+  icon: string;
+  name: string;
+  text: string;
+  tiers: KnackTier[];
+}
 export interface SkillsData {
   startKnown: string[];
   xpPerServe: Partial<Record<"DELIGHT" | "PLEASED" | "FULFILLED" | "UNFINISHED" | "COMPLAINS", number>>;
@@ -174,5 +287,15 @@ export interface SkillsData {
   knacks: Knack[];
 }
 
-export interface BuildingUpgrade { id: string; name: string; icon: string; price: Pence; insulation: number; daysClosed: number; text: string }
-export interface BuildingData { upgrades: BuildingUpgrade[] }
+export interface BuildingUpgrade {
+  id: string;
+  name: string;
+  icon: string;
+  price: Pence;
+  insulation: number;
+  daysClosed: number;
+  text: string;
+}
+export interface BuildingData {
+  upgrades: BuildingUpgrade[];
+}

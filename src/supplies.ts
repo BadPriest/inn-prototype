@@ -14,9 +14,21 @@ import { canFetch } from "./shop.js";
 import { CALENDAR, TUNING } from "./data.js";
 
 export type Slip = Record<string, number>; // item id -> packs
-export interface Delivery { supplierId: string; day: number; slip: Slip }
+export interface Delivery {
+  supplierId: string;
+  day: number;
+  slip: Slip;
+}
 
-const WEEKDAY_IDS: Record<string, string> = { Monday: "mon", Tuesday: "tue", Wednesday: "wed", Thursday: "thu", Friday: "fri", Saturday: "sat", Sunday: "sun" };
+const WEEKDAY_IDS: Record<string, string> = {
+  Monday: "mon",
+  Tuesday: "tue",
+  Wednesday: "wed",
+  Thursday: "thu",
+  Friday: "fri",
+  Saturday: "sat",
+  Sunday: "sun",
+};
 
 /** The suppliers at this inn's location, with the location's own terms for them. Only those with something to put on a slip. */
 export function suppliersHere(g: Game): SupplierData[] {
@@ -24,13 +36,20 @@ export function suppliersHere(g: Game): SupplierData[] {
   return loc.suppliers
     .map((o) => {
       const base = SUPPLIERS_DATA.suppliers.find((s) => s.id === o.id);
-      return base ? { ...base, ...o, inventory: o.inventory ? [...base.inventory, ...o.inventory] : base.inventory } : undefined;
+      return base
+        ? { ...base, ...o, inventory: o.inventory ? [...base.inventory, ...o.inventory] : base.inventory }
+        : undefined;
     })
-    .filter((s): s is SupplierData => !!s && s.inventory.some((l) => !!l.pack && INGREDIENTS.some((i) => i.id === l.item)));
+    .filter(
+      (s): s is SupplierData => !!s && s.inventory.some((l) => !!l.pack && INGREDIENTS.some((i) => i.id === l.item)),
+    );
 }
 
 export const linesOf = (s: SupplierData): (InventoryLine & { pack: { units: number; name: string } })[] =>
-  s.inventory.filter((l): l is InventoryLine & { pack: { units: number; name: string } } => !!l.pack && INGREDIENTS.some((i) => i.id === l.item));
+  s.inventory.filter(
+    (l): l is InventoryLine & { pack: { units: number; name: string } } =>
+      !!l.pack && INGREDIENTS.some((i) => i.id === l.item),
+  );
 
 /** What one pack costs from this supplier. */
 export function packPrice(s: SupplierData, line: InventoryLine): number {
@@ -51,14 +70,17 @@ export function backIn(g: Game, id: string): string | undefined {
   if (!s?.length) return undefined;
   const order = CALENDAR.seasons.map((x) => x.id);
   const at = order.indexOf(g.date.season);
-  for (let k = 1; k <= order.length; k++) { const n = CALENDAR.seasons[(at + k) % order.length]; if (s.includes(n.id)) return n.name.toLowerCase(); }
+  for (let k = 1; k <= order.length; k++) {
+    const n = CALENDAR.seasons[(at + k) % order.length];
+    if (s.includes(n.id)) return n.name.toLowerCase();
+  }
   return undefined;
 }
 /** The calendar seasons an ingredient can be had: "summer", "autumn and winter". */
 export function seasonsText(id: string): string {
   const s = INGREDIENTS_DATA.ingredients.find((i) => i.id === id)?.seasons ?? [];
   const names = CALENDAR.seasons.filter((x) => s.includes(x.id)).map((x) => x.name.toLowerCase());
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "";
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "");
 }
 /** Off the slip: whatever's out of season. */
 function dropOutOfSeason(g: Game, slip: Slip): void {
@@ -89,7 +111,15 @@ export function whenText(g: Game, day: number): string {
 export function deliveryDaysText(s: SupplierData): string {
   if (!s.deliveryDays) return "doesn't deliver";
   if (s.deliveryDays === "daily") return "delivers every morning";
-  const names: Record<string, string> = { mon: "Mondays", tue: "Tuesdays", wed: "Wednesdays", thu: "Thursdays", fri: "Fridays", sat: "Saturdays", sun: "Sundays" };
+  const names: Record<string, string> = {
+    mon: "Mondays",
+    tue: "Tuesdays",
+    wed: "Wednesdays",
+    thu: "Thursdays",
+    fri: "Fridays",
+    sat: "Saturdays",
+    sun: "Sundays",
+  };
   return `delivers ${s.deliveryDays.map((d) => names[d]).join(" and ")}`;
 }
 
@@ -100,7 +130,10 @@ export function sendSlip(g: Game, s: SupplierData): boolean {
   const day = nextDeliveryDay(g, s);
   if (slipEmpty(slip) || day === undefined) return false;
   const total = slipTotal(s, slip);
-  if (!spend(g, total)) { g.say(`The slip comes to more than you have.`); return false; }
+  if (!spend(g, total)) {
+    g.say(`The slip comes to more than you have.`);
+    return false;
+  }
   g.deliveries.push({ supplierId: s.id, day, slip: { ...slip } });
   g.lastSlips[s.id] = { ...slip };
   g.slips[s.id] = {};
@@ -112,15 +145,26 @@ export function sendSlip(g: Game, s: SupplierData): boolean {
 export function supplierDays(s: SupplierData): string[] {
   return !s.deliveryDays ? [] : s.deliveryDays === "daily" ? Object.values(WEEKDAY_IDS) : [...s.deliveryDays];
 }
-const DAY_NAMES: Record<string, string> = { mon: "Mondays", tue: "Tuesdays", wed: "Wednesdays", thu: "Thursdays", fri: "Fridays", sat: "Saturdays", sun: "Sundays" };
+const DAY_NAMES: Record<string, string> = {
+  mon: "Mondays",
+  tue: "Tuesdays",
+  wed: "Wednesdays",
+  thu: "Thursdays",
+  fri: "Fridays",
+  sat: "Saturdays",
+  sun: "Sundays",
+};
 export const dayName = (id: string): string => DAY_NAMES[id]?.slice(0, -1) ?? id;
 /** When a standing order comes: "every morning", "on Mondays and Fridays". */
 export function standingWhen(o: StandingOrder): string {
   const s = SUPPLIERS_DATA.suppliers.find((x) => x.id === o.supplierId);
   const all = s ? supplierDays(s) : [];
   if (o.days.length === 7) return "every morning";
-  if (all.length && all.every((d) => o.days.includes(d)) && s?.deliveryDays !== "daily") return `on ${deliveryDaysText(s!).replace("delivers ", "")}`;
-  const names = Object.values(WEEKDAY_IDS).filter((d) => o.days.includes(d)).map((d) => DAY_NAMES[d]);
+  if (all.length && all.every((d) => o.days.includes(d)) && s?.deliveryDays !== "daily")
+    return `on ${deliveryDaysText(s!).replace("delivers ", "")}`;
+  const names = Object.values(WEEKDAY_IDS)
+    .filter((d) => o.days.includes(d))
+    .map((d) => DAY_NAMES[d]);
   return `on ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0]}`;
 }
 
@@ -128,7 +172,8 @@ export function standingWhen(o: StandingOrder): string {
 function nextStandingDay(g: Game, s: SupplierData, o: StandingOrder): number | undefined {
   const first = nextDeliveryDay(g, s);
   if (first === undefined) return undefined;
-  for (let d = first; d < first + 14; d++) if (deliversOn(s, g.dateOfDay(d).weekday) && o.days.includes(WEEKDAY_IDS[g.dateOfDay(d).weekday])) return d;
+  for (let d = first; d < first + 14; d++)
+    if (deliversOn(s, g.dateOfDay(d).weekday) && o.days.includes(WEEKDAY_IDS[g.dateOfDay(d).weekday])) return d;
   return undefined;
 }
 
@@ -139,7 +184,10 @@ export function sendStanding(g: Game, s: SupplierData): boolean {
   const o: StandingOrder = { id: uid(), supplierId: s.id, slip, days: supplierDays(s) };
   g.standing.push(o);
   const d = g.deliveries[g.deliveries.length - 1];
-  if (d?.supplierId === s.id) { d.standing = true; d.standingId = o.id; }
+  if (d?.supplierId === s.id) {
+    d.standing = true;
+    d.standingId = o.id;
+  }
   g.say(`📌 A standing order with ${s.name}: the same ${standingWhen(o)}, paid as it's placed.`);
   return true;
 }
@@ -148,13 +196,18 @@ export function sendStanding(g: Game, s: SupplierData): boolean {
 export function pauseStanding(g: Game, o: StandingOrder, paused: boolean): void {
   o.paused = paused || undefined;
   const name = SUPPLIERS_DATA.suppliers.find((x) => x.id === o.supplierId)?.name ?? o.supplierId;
-  g.say(paused ? `⏸ A standing order with ${name} is paused: nothing more is placed until you resume it. Anything already sent still comes.` : `📌 A standing order with ${name} is resumed: it's placed again from tomorrow morning.`);
+  g.say(
+    paused
+      ? `⏸ A standing order with ${name} is paused: nothing more is placed until you resume it. Anything already sent still comes.`
+      : `📌 A standing order with ${name} is resumed: it's placed again from tomorrow morning.`,
+  );
 }
 
 /** A standing order's days: one on or off (never none). */
 export function toggleStandingDay(o: StandingOrder, day: string): void {
-  if (o.days.includes(day)) { if (o.days.length > 1) o.days = o.days.filter((d) => d !== day); }
-  else o.days = Object.values(WEEKDAY_IDS).filter((d) => d === day || o.days.includes(d));
+  if (o.days.includes(day)) {
+    if (o.days.length > 1) o.days = o.days.filter((d) => d !== day);
+  } else o.days = Object.values(WEEKDAY_IDS).filter((d) => d === day || o.days.includes(d));
 }
 
 export function stopStanding(g: Game, o: StandingOrder): void {
@@ -179,8 +232,13 @@ export function cancelDelivery(g: Game, d: Game["deliveries"][number]): boolean 
   g.purse += back;
   g.stats.spent = (g.stats.spent ?? 0) - back;
   if (d.standing) g.standingSkips.push(`${d.standingId}@${d.day}`);
-  else { const slip = slipOf(g, s); for (const [id, n] of Object.entries(d.slip)) slip[id] = (slip[id] ?? 0) + n; }
-  g.say(`Order from ${s.name} for ${whenText(g, d.day)} cancelled: ${fmtMoney(back)} back in the purse.${d.standing ? " The standing order carries on after it." : " It's back on the slip."}`);
+  else {
+    const slip = slipOf(g, s);
+    for (const [id, n] of Object.entries(d.slip)) slip[id] = (slip[id] ?? 0) + n;
+  }
+  g.say(
+    `Order from ${s.name} for ${whenText(g, d.day)} cancelled: ${fmtMoney(back)} back in the purse.${d.standing ? " The standing order carries on after it." : " It's back on the slip."}`,
+  );
   return true;
 }
 
@@ -191,11 +249,22 @@ export function placeStanding(g: Game): void {
     if (o.paused) continue;
     const s = SUPPLIERS_DATA.suppliers.find((x) => x.id === o.supplierId);
     const day = s && nextStandingDay(g, s, o);
-    if (!s || day === undefined || g.deliveries.some((d) => d.standingId === o.id && d.day === day) || g.standingSkips.includes(`${o.id}@${day}`)) continue;
+    if (
+      !s ||
+      day === undefined ||
+      g.deliveries.some((d) => d.standingId === o.id && d.day === day) ||
+      g.standingSkips.includes(`${o.id}@${day}`)
+    )
+      continue;
     const slip = { ...o.slip };
     dropOutOfSeason(g, slip);
     if (slipEmpty(slip)) continue;
-    if (!spend(g, slipTotal(s, slip))) { g.say(`📌 Not enough in the purse for a standing order with ${s.name} (${fmtMoney(slipTotal(s, slip))}): it isn't sent this time.`); continue; }
+    if (!spend(g, slipTotal(s, slip))) {
+      g.say(
+        `📌 Not enough in the purse for a standing order with ${s.name} (${fmtMoney(slipTotal(s, slip))}): it isn't sent this time.`,
+      );
+      continue;
+    }
     g.deliveries.push({ supplierId: s.id, day, slip, standing: true, standingId: o.id });
     g.say(`📌 Your standing order with ${s.name} is placed and paid: it comes ${whenText(g, day)}.`);
   }
@@ -211,7 +280,10 @@ export function fetchSlip(g: Game, s: SupplierData): boolean {
   const slip = slipOf(g, s);
   dropOutOfSeason(g, slip);
   if (slipEmpty(slip) || !canFetchFrom(g, s)) return false;
-  if (!spend(g, slipTotal(s, slip))) { g.say(`The slip comes to more than you have.`); return false; }
+  if (!spend(g, slipTotal(s, slip))) {
+    g.say(`The slip comes to more than you have.`);
+    return false;
+  }
   g.minute = Math.min(g.minute + (s.distanceInMinutes ?? 0), TUNING.dayLengthMinutes - 1);
   stockUp(g, s, slip);
   logDelivery(g, s.id, g.day, slip, "fetched");
@@ -224,12 +296,15 @@ export function fetchSlip(g: Game, s: SupplierData): boolean {
 
 /** What a slip brings: amounts for the pantry, and in words. */
 function packOf(s: SupplierData, slip: Slip): { lines: { item: string; units: number }[]; got: string[] } {
-  const lines: { item: string; units: number }[] = [], got: string[] = [];
+  const lines: { item: string; units: number }[] = [],
+    got: string[] = [];
   for (const l of linesOf(s)) {
     const packs = slip[l.item] ?? 0;
     if (!packs) continue;
     lines.push({ item: l.item, units: packs * l.pack.units });
-    got.push(`${packs > 1 ? `${packs} × ` : ""}${l.pack.name} of ${INGREDIENTS.find((i) => i.id === l.item)?.name.toLowerCase()}`);
+    got.push(
+      `${packs > 1 ? `${packs} × ` : ""}${l.pack.name} of ${INGREDIENTS.find((i) => i.id === l.item)?.name.toLowerCase()}`,
+    );
   }
   return { lines, got };
 }
@@ -248,17 +323,27 @@ export function deliverySpot(g: Game): { x: number; y: number } {
   // In a corner of the kitchen if one's free (else along a wall), nearest the pantry, out of every doorway
   // and off the spots where the keeper stands to use things.
   const inTheWay = new Set(w.furniture.flatMap((f) => w.approachTiles(f)).map((t) => `${t.x},${t.y}`));
-  const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  let best: { x: number; y: number } | null = null, bestD = Infinity;
-  for (let y = 0; y < w.h; y++) for (let x = 0; x < w.w; x++) {
-    if (!kitchen(x, y) || inTheWay.has(`${x},${y}`)) continue;
-    const near = sides.map(([dx, dy]) => w.tile(x + dx, y + dy));
-    if (near.some((t) => t?.ch === "D")) continue;
-    const walls = near.filter((t) => !t || t.ch === "#").length;
-    if (!walls) continue;
-    const d = (pantry ? Math.hypot(x + 0.5 - pantry.center.x, y + 0.5 - pantry.center.y) : 0) + (walls >= 2 ? 0 : 4);
-    if (d < bestD) { bestD = d; best = { x, y }; }
-  }
+  const sides = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ];
+  let best: { x: number; y: number } | null = null,
+    bestD = Infinity;
+  for (let y = 0; y < w.h; y++)
+    for (let x = 0; x < w.w; x++) {
+      if (!kitchen(x, y) || inTheWay.has(`${x},${y}`)) continue;
+      const near = sides.map(([dx, dy]) => w.tile(x + dx, y + dy));
+      if (near.some((t) => t?.ch === "D")) continue;
+      const walls = near.filter((t) => !t || t.ch === "#").length;
+      if (!walls) continue;
+      const d = (pantry ? Math.hypot(x + 0.5 - pantry.center.x, y + 0.5 - pantry.center.y) : 0) + (walls >= 2 ? 0 : 4);
+      if (d < bestD) {
+        bestD = d;
+        best = { x, y };
+      }
+    }
   if (best) return best;
   const by = pantry ? w.approachTiles(pantry)[0] : undefined;
   return by ? { x: Math.floor(by.x), y: Math.floor(by.y) } : { x: w.frontDoor.x, y: w.frontDoor.y - 1 };
@@ -278,7 +363,13 @@ export function unpackCrate(g: Game, c: Crate): void {
 /** Morning: everything due today comes with the carter, who charges once. */
 /** Kept in the delivery log: the last this many. */
 const LOG_KEEP = 60;
-export function logDelivery(g: Game, supplierId: string, day: number, slip: Record<string, number>, how: Game["deliveryLog"][number]["how"]): void {
+export function logDelivery(
+  g: Game,
+  supplierId: string,
+  day: number,
+  slip: Record<string, number>,
+  how: Game["deliveryLog"][number]["how"],
+): void {
   const s = SUPPLIERS_DATA.suppliers.find((x) => x.id === supplierId);
   g.deliveryLog.push({ supplierId, day, slip: { ...slip }, total: s ? slipTotal(s, slip) : 0, how });
   if (g.deliveryLog.length > LOG_KEEP) g.deliveryLog.splice(0, g.deliveryLog.length - LOG_KEEP);
@@ -293,13 +384,16 @@ export function deliveriesArrive(g: Game): void {
     const s = SUPPLIERS_DATA.suppliers.find((x) => x.id === d.supplierId);
     return s ? packOf(s, d.slip) : { lines: [], got: [] };
   });
-  const lines = packs.flatMap((p) => p.lines), got = packs.flatMap((p) => p.got);
+  const lines = packs.flatMap((p) => p.lines),
+    got = packs.flatMap((p) => p.got);
   if (lines.length) g.crates.push({ id: uid(), ...deliverySpot(g), day: g.day, lines, got });
   const fee = ECONOMY_DATA.deliveryFee;
   g.purse -= fee;
   g.stats.spent = (g.stats.spent ?? 0) + fee;
   const pile = g.crates.length;
-  g.say(`🛻 The carter's left a crate in the kitchen: ${got.join(", ")}. ${fee}d for the carter.${pile > 1 ? ` That's ${pile} crates waiting.` : ""} Carry it in to the pantry.`);
+  g.say(
+    `🛻 The carter's left a crate in the kitchen: ${got.join(", ")}. ${fee}d for the carter.${pile > 1 ? ` That's ${pile} crates waiting.` : ""} Carry it in to the pantry.`,
+  );
 }
 
 /** "8 pints" in a pack, for the slip. */

@@ -21,7 +21,8 @@ export function knows(g: Game, id: string): boolean {
 export const costOf = (id: string): number => SKILLS.recipes.find((x) => x.dish === id)?.points ?? 0;
 
 /** Experience needed to reach this many levels up from the start. */
-export const xpFor = (levels: number): number => levels * SKILLS.levels.first + (SKILLS.levels.step * levels * (levels - 1)) / 2;
+export const xpFor = (levels: number): number =>
+  levels * SKILLS.levels.first + (SKILLS.levels.step * levels * (levels - 1)) / 2;
 
 /** Levels gained so far: one point each. */
 export function earnedPoints(g: Game): number {
@@ -79,7 +80,9 @@ export function watchSkills(g: Game): void {
   const now = earnedPoints(g);
   if (lastEarned !== null && now > lastEarned) {
     g.newSkills = true;
-    g.say(`🎉 Level ${now + 1}! New skills available: spend your point${pointsLeft(g) === 1 ? "" : "s"} in Skills, at the desk.`);
+    g.say(
+      `🎉 Level ${now + 1}! New skills available: spend your point${pointsLeft(g) === 1 ? "" : "s"} in Skills, at the desk.`,
+    );
     g.bus.emit({ type: "LevelUp", level: now + 1 });
   }
   lastEarned = now;

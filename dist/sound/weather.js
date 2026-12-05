@@ -25,7 +25,10 @@ function share(r, [from, full, fadesFrom, gone]) {
 }
 let windows = null;
 function windowTiles(g) {
-    windows ??= g.world.tiles.flat().filter((t) => t.def.name === "Window").map((t) => ({ x: t.x + 0.5, y: t.y + 0.5 }));
+    windows ??= g.world.tiles
+        .flat()
+        .filter((t) => t.def.name === "Window")
+        .map((t) => ({ x: t.x + 0.5, y: t.y + 0.5 }));
     return windows;
 }
 function nearestWindow(g) {
@@ -51,7 +54,7 @@ function drive(key, level, at, seconds, realDt, id = key) {
     if (!l.voice)
         return;
     moveVoice(l.voice, at);
-    const rise = at === null && level > l.level ? W.stormRiseSeconds[key] ?? seconds : seconds;
+    const rise = at === null && level > l.level ? (W.stormRiseSeconds[key] ?? seconds) : seconds;
     if (Math.abs(level - l.level) > 0.005) {
         setLevel(l.voice, level, rise);
         l.level = level;
@@ -84,8 +87,12 @@ export function weatherSound(g, realDt) {
     drive("rainSoftOut", soft * open, door, W.doorSeconds, realDt);
     drive("rainMediumOut", Math.min(1, medium + storm * 1.2) * open, door, W.doorSeconds, realDt);
     // Wind: faint around the building, full through the open door (the same loop, from two places).
-    const wild = falling > 0 ? falling : W.greyBreeze[w.sky] ?? 0;
-    for (const [layer, key] of [["soft", "windSoft"], ["medium", "windMedium"], ["strong", "windStrong"]]) {
+    const wild = falling > 0 ? falling : (W.greyBreeze[w.sky] ?? 0);
+    for (const [layer, key] of [
+        ["soft", "windSoft"],
+        ["medium", "windMedium"],
+        ["strong", "windStrong"],
+    ]) {
         const s = share(wild, W.wind[layer]);
         drive(key, s * (falling > 0 ? W.windIndoors : W.windIndoorsDry), null, drift, realDt, `${key}@in`);
         drive(key, s * open, door, W.doorSeconds, realDt, `${key}@door`);
@@ -94,7 +101,9 @@ export function weatherSound(g, realDt) {
     drive(g.loc.street, open * (1 - W.rainDrownsStreet * Math.min(1, falling * 1.4)), door, W.doorSeconds, realDt);
     // The nearest window: on the glass, louder up close and with the rain.
     const near = nearestWindow(g);
-    const closeness = near ? Math.max(0, Math.min(1, 1 - (near.d - W.window.fullWithin) / (W.window.goneAt - W.window.fullWithin))) : 0;
+    const closeness = near
+        ? Math.max(0, Math.min(1, 1 - (near.d - W.window.fullWithin) / (W.window.goneAt - W.window.fullWithin)))
+        : 0;
     const onGlass = r > 0 ? (0.45 + 0.55 * r) * closeness : 0;
     drive("rainWindow", onGlass, near?.at ?? null, 0.8, realDt);
 }

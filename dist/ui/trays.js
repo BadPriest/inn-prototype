@@ -11,7 +11,9 @@ import { resultPanel } from "./cook.js";
 function ordersFor(g, items) {
     const out = new Map();
     const taken = new Set();
-    const open = (it) => g.orders.filter((o) => o.open && o.recipeId === it.recipeId && !taken.has(o.id)).sort((a, b) => a.placedAt - b.placedAt);
+    const open = (it) => g.orders
+        .filter((o) => o.open && o.recipeId === it.recipeId && !taken.has(o.id))
+        .sort((a, b) => a.placedAt - b.placedAt);
     for (const pass of [true, false])
         for (const it of items) {
             if (out.has(it))
@@ -42,7 +44,11 @@ function itemCard(it, pick, focus, extra = {}) {
 export function openGarnishScreen(g, kind) {
     if (!garnishableDrinks(g, kind).length) {
         const other = garnishableDrinks(g, kind === "food" ? "drink" : "food").length;
-        g.say(other ? (kind === "food" ? "Drinks are garnished at the bar." : "Dishes are garnished in the kitchen, at the garnish board.") : `Nothing on your trays takes a garnish${kind === "food" ? " here: dishes only" : " here: drinks only"}.`);
+        g.say(other
+            ? kind === "food"
+                ? "Drinks are garnished at the bar."
+                : "Dishes are garnished in the kitchen, at the garnish board."
+            : `Nothing on your trays takes a garnish${kind === "food" ? " here: dishes only" : " here: drinks only"}.`);
         return;
     }
     openMenu(garnishSpec(g, { drink: 0, garnish: -1, focus: 0, kind }));
@@ -89,16 +95,33 @@ function garnishSpec(g, st) {
         return itemCard(d, `d:${i}`, picks[st.focus] === `d:${i}`, {
             on: i === st.drink,
             fact: o ? `${plaque(o.no)}${who ?? ""}` : undefined,
-            status: o?.wantGarnish ? `asked for ${garnishById(o.wantGarnish)?.name.toLowerCase() ?? "a garnish"}` : d.ticketName && !o ? `for ${d.ticketName}` : undefined,
+            status: o?.wantGarnish
+                ? `asked for ${garnishById(o.wantGarnish)?.name.toLowerCase() ?? "a garnish"}`
+                : d.ticketName && !o
+                    ? `for ${d.ticketName}`
+                    : undefined,
         });
     });
     const garnishCards = suits.map((x, i) => {
         const adds = x.tags.filter((t) => !drink.tags.includes(t));
         const left = have(g, x.id);
         return {
-            pick: `g:${i}`, icon: x.icon, name: x.name, tags: x.tags, on: i === st.garnish, off: left < 1, focus: picks[st.focus] === `g:${i}`,
-            status: x.id === asked ? `asked for · ${left} in the pantry` : left < 1 ? "none in the pantry" : `${left} in the pantry`, tone: x.id === asked ? "good" : left < 1 ? "muted" : undefined,
-            detail: adds.length ? `Adds ${adds.join(" and ")} to the ${drink.name.toLowerCase()}.` : `Nothing new for the ${drink.name.toLowerCase()}.`,
+            pick: `g:${i}`,
+            icon: x.icon,
+            name: x.name,
+            tags: x.tags,
+            on: i === st.garnish,
+            off: left < 1,
+            focus: picks[st.focus] === `g:${i}`,
+            status: x.id === asked
+                ? `asked for · ${left} in the pantry`
+                : left < 1
+                    ? "none in the pantry"
+                    : `${left} in the pantry`,
+            tone: x.id === asked ? "good" : left < 1 ? "muted" : undefined,
+            detail: adds.length
+                ? `Adds ${adds.join(" and ")} to the ${drink.name.toLowerCase()}.`
+                : `Nothing new for the ${drink.name.toLowerCase()}.`,
             does: i === st.garnish ? "Take it off" : "Use this garnish",
         };
     });
@@ -108,17 +131,40 @@ function garnishSpec(g, st) {
     ${grid(garnishCards)}`;
     return {
         title: "🍋 Garnish",
-        subtitle: st.kind === "food" ? "At the garnish board · a little something on top" : "At the counter · a little something on top",
+        subtitle: st.kind === "food"
+            ? "At the garnish board · a little something on top"
+            : "At the counter · a little something on top",
         flavour: "It changes how a dish or a drink lands, for better or worse.",
         summary: resultPanel({
-            icon: iconFor(drink.recipeId, gar?.id), name: gar ? `${drink.name} with ${gar.name.toLowerCase()}` : drink.name,
-            tags: after, lit: after.filter((t) => !drink.tags.includes(t)), meta: gar ? "Garnished, ready to serve" : "Pick a garnish to see what it becomes",
-            forWho: order ? `${plaque(order.no)}For <b>${g.patron(order.patronId)?.name ?? "a guest"}</b>${asked ? `, who asked for ${garnishById(asked)?.name.toLowerCase() ?? "a garnish"}` : ""}` : drink.ticketName ? `For <b>${drink.ticketName}</b>` : undefined, empty: !gar,
+            icon: iconFor(drink.recipeId, gar?.id),
+            name: gar ? `${drink.name} with ${gar.name.toLowerCase()}` : drink.name,
+            tags: after,
+            lit: after.filter((t) => !drink.tags.includes(t)),
+            meta: gar ? "Garnished, ready to serve" : "Pick a garnish to see what it becomes",
+            forWho: order
+                ? `${plaque(order.no)}For <b>${g.patron(order.patronId)?.name ?? "a guest"}</b>${asked ? `, who asked for ${garnishById(asked)?.name.toLowerCase() ?? "a garnish"}` : ""}`
+                : drink.ticketName
+                    ? `For <b>${drink.ticketName}</b>`
+                    : undefined,
+            empty: !gar,
         }),
         cards: html,
         onPick: use,
-        nav: { count: () => picks.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; refresh(); }, use: (i) => use(picks[i]) },
-        confirm: { label: "Garnish it", sub: gar ? `with ${gar.name.toLowerCase()}` : "choose a garnish", disabled: !gar, run: go },
+        nav: {
+            count: () => picks.length,
+            focus: () => st.focus,
+            setFocus: (i) => {
+                st.focus = i;
+                refresh();
+            },
+            use: (i) => use(picks[i]),
+        },
+        confirm: {
+            label: "Garnish it",
+            sub: gar ? `with ${gar.name.toLowerCase()}` : "choose a garnish",
+            disabled: !gar,
+            run: go,
+        },
     };
 }
 // ---------------------------------------------------------------------------
@@ -127,8 +173,14 @@ export function openOfferScreen(g, p) {
     const st = { focus: 0 };
     const build = () => {
         const items = trayItems(g).filter((i) => !i.whole); // a whole pie goes to the pie safe, not to a guest
-        const give = (i) => { const it = items[i]; if (!it)
-            return; closeAll(); g.bus.emit({ type: "MenuSound", sound: "tick" }); serveUnasked(g, p, it); };
+        const give = (i) => {
+            const it = items[i];
+            if (!it)
+                return;
+            closeAll();
+            g.bus.emit({ type: "MenuSound", sound: "tick" });
+            serveUnasked(g, p, it);
+        };
         return {
             title: `🃏 Something for ${p.name}?`,
             subtitle: "A gift, on the house: it doesn't count as their order",
@@ -136,7 +188,15 @@ export function openOfferScreen(g, p) {
             cards: `${heading(`On your trays`, `choose one to give`)}
           ${grid(items.map((it, i) => itemCard(it, String(i), i === st.focus, { does: `Give it to ${p.name}` })))}`,
             onPick: (v) => give(Number(v)),
-            nav: { count: () => items.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: give },
+            nav: {
+                count: () => items.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: give,
+            },
         };
     };
     openMenu(build());
@@ -170,11 +230,25 @@ export function openBinScreen(g) {
             flavour: "Nothing's wasted here: what goes in the bin goes to the hens.",
             cards: `${heading(`On your trays`, `choose what to throw away`)}${grid(items.map((it, i) => itemCard(it, String(i), i === st.focus, { does: "Throw it away" })))}`,
             onPick: (v) => toss(Number(v)),
-            nav: { count: () => items.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: toss },
+            nav: {
+                count: () => items.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: toss,
+            },
             alt: {
-                label: "Throw it all away", sub: `everything on your trays · ${items.length} item${items.length === 1 ? "" : "s"}`,
-                run: () => { for (const it of trayItems(g))
-                    removeFromTray(g, it); g.say("You scrape your trays clean."); g.bus.emit({ type: "MenuSound", sound: "tick" }); closeAll(); },
+                label: "Throw it all away",
+                sub: `everything on your trays · ${items.length} item${items.length === 1 ? "" : "s"}`,
+                run: () => {
+                    for (const it of trayItems(g))
+                        removeFromTray(g, it);
+                    g.say("You scrape your trays clean.");
+                    g.bus.emit({ type: "MenuSound", sound: "tick" });
+                    closeAll();
+                },
             },
         };
     };
@@ -206,8 +280,24 @@ export function openHatchScreen(g) {
             subtitle: "Dishes ready to take out · pick one, or take everything that fits",
             cards: `${heading(`Ready`, `choose one to take`)}${grid(g.hatch.map((it, i) => itemCard(it, String(i), i === st.focus, { does: "Put it on your tray" })))}`,
             onPick: (v) => take(Number(v)),
-            nav: { count: () => g.hatch.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: take },
-            confirm: { label: "Take everything that fits", sub: "oldest first", run: () => { pickupFromHatch(g); g.bus.emit({ type: "MenuSound", sound: "tick" }); closeAll(); } },
+            nav: {
+                count: () => g.hatch.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: take,
+            },
+            confirm: {
+                label: "Take everything that fits",
+                sub: "oldest first",
+                run: () => {
+                    pickupFromHatch(g);
+                    g.bus.emit({ type: "MenuSound", sound: "tick" });
+                    closeAll();
+                },
+            },
         };
     };
     openMenu(build());
@@ -217,7 +307,11 @@ export function openHatchScreen(g) {
 export function openSetDownScreen(g) {
     const st = { focus: 0 };
     const build = () => {
-        const put = (i) => { closeAll(); g.bus.emit({ type: "MenuSound", sound: "tick" }); setTrayDown(g, i); };
+        const put = (i) => {
+            closeAll();
+            g.bus.emit({ type: "MenuSound", sound: "tick" });
+            setTrayDown(g, i);
+        };
         const cards = g.keeper.trays.map((t, i) => ({
             pick: String(i),
             icon: t.items.map((x) => iconFor(x.recipeId, x.garnish) || "🍽").join(""),
@@ -232,7 +326,15 @@ export function openSetDownScreen(g) {
             subtitle: "On the counter or a nearby table, to free your hands",
             cards: grid(cards, { cols: 2 }),
             onPick: (v) => put(Number(v)),
-            nav: { count: () => 2, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: put },
+            nav: {
+                count: () => 2,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: put,
+            },
         };
     };
     openMenu(build());

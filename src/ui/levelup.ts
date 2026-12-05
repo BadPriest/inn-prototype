@@ -29,12 +29,16 @@ function showBanner(level: number): void {
 }
 
 /** Seeded so each spark keeps its path from frame to frame. */
-const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const rnd = (i: number) => {
+  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
 
 export function drawLevelUp(ctx: CanvasRenderingContext2D, g: Game, v: View): void {
   const t = (performance.now() - waveAt) / 1000;
   if (t < 0 || t > WAVE_SECONDS + 0.6) return;
-  const k = g.keeper, ts = v.ts;
+  const k = g.keeper,
+    ts = v.ts;
   const squash = v.iso ? 0.5 : 1;
   const foot = P(v, k.pos.x, k.pos.y, 0);
   const rise = Math.min(1, t / WAVE_SECONDS);
@@ -47,7 +51,9 @@ export function drawLevelUp(ctx: CanvasRenderingContext2D, g: Game, v: View): vo
   const r = ts * (0.3 + 1.3 * ease);
   ctx.strokeStyle = `rgba(255,205,80,${0.7 * (1 - ease) * fade})`;
   ctx.lineWidth = ts * 0.08;
-  ctx.beginPath(); ctx.ellipse(foot.x, foot.y, r, r * squash, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(foot.x, foot.y, r, r * squash, 0, 0, Math.PI * 2);
+  ctx.stroke();
   // The column of light, its top edge climbing from the feet to above the head.
   const topY = foot.y - height * ease;
   const w = ts * 0.55;
@@ -60,11 +66,15 @@ export function drawLevelUp(ctx: CanvasRenderingContext2D, g: Game, v: View): vo
   ctx.ellipse(foot.x, foot.y, w, w * squash, 0, 0, Math.PI);
   ctx.lineTo(foot.x - w, topY);
   ctx.ellipse(foot.x, topY, w, w * squash * 0.6, 0, Math.PI, Math.PI * 2);
-  ctx.closePath(); ctx.fill();
+  ctx.closePath();
+  ctx.fill();
   // The bright band at the wave's front.
   ctx.fillStyle = `rgba(255,236,150,${0.75 * fade})`;
-  ctx.shadowColor = "rgba(255,210,80,0.9)"; ctx.shadowBlur = ts * 0.4;
-  ctx.beginPath(); ctx.ellipse(foot.x, topY, w * 1.05, w * squash * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowColor = "rgba(255,210,80,0.9)";
+  ctx.shadowBlur = ts * 0.4;
+  ctx.beginPath();
+  ctx.ellipse(foot.x, topY, w * 1.05, w * squash * 0.35, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.shadowBlur = 0;
   // Sparks carried up with it.
   for (let i = 0; i < 18; i++) {
@@ -75,7 +85,9 @@ export function drawLevelUp(ctx: CanvasRenderingContext2D, g: Game, v: View): vo
     const sx = foot.x + Math.cos(a) * w * (0.4 + 0.8 * p);
     const sy = foot.y + Math.sin(a) * w * squash * 0.6 - height * 1.15 * p;
     ctx.fillStyle = `rgba(255,${220 + Math.floor(rnd(i + 9) * 35)},140,${(1 - p) * fade})`;
-    ctx.beginPath(); ctx.arc(sx, sy, ts * (0.025 + 0.03 * rnd(i + 3)), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sx, sy, ts * (0.025 + 0.03 * rnd(i + 3)), 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.restore();
 }

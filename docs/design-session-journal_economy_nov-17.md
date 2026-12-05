@@ -43,7 +43,7 @@ Upkeep is what it costs to keep the house open, whatever you sell. Every line is
 
 ### Supplies are ordered item by item
 
-You build your own order, a corn cob at a time. Suppliers *offer* bundles as specials: a discount, a seasonal crate, or the starter outfit.
+You build your own order, a corn cob at a time. Suppliers _offer_ bundles as specials: a discount, a seasonal crate, or the starter outfit.
 
 ### The order slip never gets lost
 
@@ -67,7 +67,7 @@ The carter arrives in-world each morning (cart, bell, knock), and the crate on t
 
 ### Shelf life has an "on the turn" stage
 
-Before spoiling, food goes *on the turn*: still usable, it loses "fresh" and opens use-it-up recipes (sour milk to scones, stale bread to bread pudding). The fast-spoiling things are the cheap daily ones, so a standing order looks after them.
+Before spoiling, food goes _on the turn_: still usable, it loses "fresh" and opens use-it-up recipes (sour milk to scones, stale bread to bread pudding). The fast-spoiling things are the cheap daily ones, so a standing order looks after them.
 
 ### Ready-made is mass, not bad
 
@@ -83,7 +83,7 @@ The small inn can cook different things early. The hearth is a second station (a
 
 ### Equipment you get to know
 
-Use a piece of equipment long enough and something sticks: never random, never a drawback, not necessarily a flavour. A feel tag (the old range makes things *comforting*) or a working trait (dishes stay warm longer, the pot gives nine portions). You discover your stove's character the way you discover a guest's tastes.
+Use a piece of equipment long enough and something sticks: never random, never a drawback, not necessarily a flavour. A feel tag (the old range makes things _comforting_) or a working trait (dishes stay warm longer, the pot gives nine portions). You discover your stove's character the way you discover a guest's tastes.
 
 ### Charming breakdowns
 
@@ -109,13 +109,13 @@ Inspired by the Sears, Roebuck & Co. catalogue. The catalogue (city wholesaler) 
 
 ### Baseline numbers (placeholders, in pennies)
 
-| Item | Cost | Price at Fair | Margin |
-| --- | --- | --- | --- |
-| Pint of ale | 2d | 4d | 2d |
-| Cup of tea | 1d | 3d | 2d |
-| Bowl of stew (pot of 8 costs 16d) | 2d | 6d | 4d |
-| Bought pie | 5d | 7d | 2d |
-| Snack bowl (free, makes guests thirsty) | 3d | — | Returns through drinks |
+| Item                                    | Cost | Price at Fair | Margin                 |
+| --------------------------------------- | ---- | ------------- | ---------------------- |
+| Pint of ale                             | 2d   | 4d            | 2d                     |
+| Cup of tea                              | 1d   | 3d            | 2d                     |
+| Bowl of stew (pot of 8 costs 16d)       | 2d   | 6d            | 4d                     |
+| Bought pie                              | 5d   | 7d            | 2d                     |
+| Snack bowl (free, makes guests thirsty) | 3d   | —             | Returns through drinks |
 
 A typical guest spends about 12d and leaves about 6d. Upkeep: licence 14s a week (about 2s a day), fuel about 10d a day. A settled day of about 20 guests nets about 9s after upkeep; the first week, nearer 4s. Start with about 2 crowns: a week's restock plus one small buy.
 
@@ -133,31 +133,31 @@ The ladder for cooking: a bake kettle in the first days, a used oven in about a 
 
 ### Shelf life (in game days)
 
-| Keeps | Item | Supplier | On the turn, it becomes… |
-| --- | --- | --- | --- |
-| 1 day | Milk, cream | Farm, daily, cheap | Sour milk: scones, soda bread |
-| 1 day | Fresh fish | Fishmonger (dockside) | Fish pie, chowder |
-| 1 to 2 days | Fresh bread | Baker, daily | Toast, bread pudding, crumbs |
-| 2 to 3 days | Fresh meat | Butcher | Pie filling, stock |
-| 3 days | Greens, berries | Farm | Soup, jam, crumble |
-| 3 to 5 days | An opened keg of ale | Drinks merchant | Flat: cheap pints, cooking ale |
-| About a week | Butter, soft cheese, opened cider | Farm | Baking |
-| Weeks | Eggs, roots, apples, hard cheese, bacon | Various | — |
-| Keeps | Flour, oats, sugar, salt, tea, coffee, spices, pickles, sealed kegs, bottles | General store, baker, drinks merchant | — |
+| Keeps        | Item                                                                         | Supplier                              | On the turn, it becomes…       |
+| ------------ | ---------------------------------------------------------------------------- | ------------------------------------- | ------------------------------ |
+| 1 day        | Milk, cream                                                                  | Farm, daily, cheap                    | Sour milk: scones, soda bread  |
+| 1 day        | Fresh fish                                                                   | Fishmonger (dockside)                 | Fish pie, chowder              |
+| 1 to 2 days  | Fresh bread                                                                  | Baker, daily                          | Toast, bread pudding, crumbs   |
+| 2 to 3 days  | Fresh meat                                                                   | Butcher                               | Pie filling, stock             |
+| 3 days       | Greens, berries                                                              | Farm                                  | Soup, jam, crumble             |
+| 3 to 5 days  | An opened keg of ale                                                         | Drinks merchant                       | Flat: cheap pints, cooking ale |
+| About a week | Butter, soft cheese, opened cider                                            | Farm                                  | Baking                         |
+| Weeks        | Eggs, roots, apples, hard cheese, bacon                                      | Various                               | —                              |
+| Keeps        | Flour, oats, sugar, salt, tea, coffee, spices, pickles, sealed kegs, bottles | General store, baker, drinks merchant | —                              |
 
 ### Suppliers: seven faces
 
-| Face | Sells | Notes |
-| --- | --- | --- |
-| The farm (a family) | Milk, cream, butter, seasonal cheeses, eggs, poultry, vegetables, fruit, cider, farmhouse ale | A few faces in the family. Covers the market until walks into town exist |
-| Baker | Bread, rolls, pies, cakes, breadcrumbs, flour | Daily, early |
-| Butcher | Meat, sausages, bacon, suet, bones for stock | Game in autumn; salt and smoked fish away from the coast |
-| Fishmonger | Fresh fish, shellfish | Dockside start only |
-| Drinks merchant | Ale, wine, whisky across 2 or 3 brands | Brands compete: a local brewery, a big city name |
-| General store | Dry goods, tea, coffee, spices, pickles, sundries, tobacco goods (pipes, leaf, papers, rolls, lighters) | Fetch it yourself, or weekly |
-| The carter | Delivery, coal and wood, catalogue orders | The delivery guy from day two |
-| Tinker | Repairs, secondhand equipment, odd artefacts | A regular, from a few days in |
-| The catalogue | Equipment, cookware, wholesale, technical | Not a face: the city by post |
+| Face                | Sells                                                                                                   | Notes                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| The farm (a family) | Milk, cream, butter, seasonal cheeses, eggs, poultry, vegetables, fruit, cider, farmhouse ale           | A few faces in the family. Covers the market until walks into town exist |
+| Baker               | Bread, rolls, pies, cakes, breadcrumbs, flour                                                           | Daily, early                                                             |
+| Butcher             | Meat, sausages, bacon, suet, bones for stock                                                            | Game in autumn; salt and smoked fish away from the coast                 |
+| Fishmonger          | Fresh fish, shellfish                                                                                   | Dockside start only                                                      |
+| Drinks merchant     | Ale, wine, whisky across 2 or 3 brands                                                                  | Brands compete: a local brewery, a big city name                         |
+| General store       | Dry goods, tea, coffee, spices, pickles, sundries, tobacco goods (pipes, leaf, papers, rolls, lighters) | Fetch it yourself, or weekly                                             |
+| The carter          | Delivery, coal and wood, catalogue orders                                                               | The delivery guy from day two                                            |
+| Tinker              | Repairs, secondhand equipment, odd artefacts                                                            | A regular, from a few days in                                            |
+| The catalogue       | Equipment, cookware, wholesale, technical                                                               | Not a face: the city by post                                             |
 
 The starting location changes who's strong: dockside gets fish, the mountainside dairy and game.
 
@@ -167,7 +167,7 @@ Good / Better / Best tiers on one page (the humble / middle / grand equipment ta
 
 ### New card effect: Act on the room
 
-Two cards from the session don't fit Spec 4's vocabulary: **Clean Room** (cleans everything in the room) and **Jury Rig** (fixes broken equipment, maybe only until the tinker looks at it). Proposed: add one deliberate effect, *Act on the room*, for cleaning and repairs. Cards can also touch cookware (Love & Care).
+Two cards from the session don't fit Spec 4's vocabulary: **Clean Room** (cleans everything in the room) and **Jury Rig** (fixes broken equipment, maybe only until the tinker looks at it). Proposed: add one deliberate effect, _Act on the room_, for cleaning and repairs. Cards can also touch cookware (Love & Care).
 
 ### The tip jar
 
@@ -188,7 +188,7 @@ Snacks are a small, cheap lever with several effects. Salty snacks already make 
 - **Coziness:** improves the room's feel for that table's guests only.
 - **Priming:** a snack changes how dishes at that table taste. A wedge of lime before something sweet makes it read as brighter; something salty softens a bitter ale. You can set a snack on purpose to prime a table for a dish, or to rescue a soup that isn't great.
 
-Priming must always be visible: the snack bowl shows its effect, and the dish shows the shifted tag (for example *sweet → bright*). Decided: priming lasts as long as the bowl has something in it. No wearing off, nothing to track: a filled bowl means every serve at that table is primed, an empty one means none. Proposed: it shifts or softens one tag per serve, never more. Ties to Spec 2 scoring and to room feel.
+Priming must always be visible: the snack bowl shows its effect, and the dish shows the shifted tag (for example _sweet → bright_). Decided: priming lasts as long as the bowl has something in it. No wearing off, nothing to track: a filled bowl means every serve at that table is primed, an empty one means none. Proposed: it shifts or softens one tag per serve, never more. Ties to Spec 2 scoring and to room feel.
 
 ### How snacks are bought
 

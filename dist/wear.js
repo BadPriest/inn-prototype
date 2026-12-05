@@ -12,7 +12,9 @@ function split(total, messy) {
     const sum = weights.reduce((a, b) => a + b, 0);
     const pence = weights.map((w) => Math.max(1, Math.floor((total * w) / sum)));
     pence[0] += total - pence.reduce((a, b) => a + b, 0);
-    return pence.sort((a, b) => b - a).map((p) => ({ text: pool.splice(Math.floor(Math.random() * pool.length), 1)[0], pence: p }));
+    return pence
+        .sort((a, b) => b - a)
+        .map((p) => ({ text: pool.splice(Math.floor(Math.random() * pool.length), 1)[0], pence: p }));
 }
 /** Turning in: pay for the day's mishaps. */
 export function chargeWear(g) {

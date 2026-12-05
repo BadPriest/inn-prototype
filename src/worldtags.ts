@@ -12,16 +12,24 @@ import { weatherTags } from "./weather.js";
 
 export type WorldKind = "now" | "happening" | "history";
 /** `topic` says which system made it; `line` is what a guest might say about it, where there's one. */
-export interface WorldTag { kind: WorldKind; topic: "weather" | "season" | "market" | "paper" | "history"; id: string; line?: string }
+export interface WorldTag {
+  kind: WorldKind;
+  topic: "weather" | "season" | "market" | "paper" | "history";
+  id: string;
+  line?: string;
+}
 
 export function worldTags(g: Game): WorldTag[] {
   const tags: WorldTag[] = weatherTags(g).map((id) => ({ kind: "now", topic: "weather", id }));
   tags.push({ kind: "now", topic: "season", id: g.date.season });
   if (marketDay(g)) tags.push({ kind: "happening", topic: "market", id: "market-day" });
-  if (g.paper?.day === g.day) g.paper.news.forEach((news, i) => tags.push({ kind: "happening", topic: "paper", id: `paper-${i}`, line: news }));
+  if (g.paper?.day === g.day)
+    g.paper.news.forEach((news, i) => tags.push({ kind: "happening", topic: "paper", id: `paper-${i}`, line: news }));
   g.loc.history.forEach((h, i) => {
     const ago = agoText(h.yearsAgo + (g.date.year - 1));
-    const text = pick(h.lines).replace("{ago}", ago).replace("{Ago}", ago[0].toUpperCase() + ago.slice(1));
+    const text = pick(h.lines)
+      .replace("{ago}", ago)
+      .replace("{Ago}", ago[0].toUpperCase() + ago.slice(1));
     tags.push({ kind: "history", topic: "history", id: `history-${i}`, line: text });
   });
   return tags;
@@ -41,7 +49,8 @@ function agoText(years: number): string {
   if (y < 1) return "this year";
   if (y === 1) return "last year";
   if (y <= 12) return `${NUMBERS[y]} years back`;
-  if (y % 10 === 0 && y <= 100) return `${["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "a hundred"][y / 10]} years back`;
+  if (y % 10 === 0 && y <= 100)
+    return `${["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "a hundred"][y / 10]} years back`;
   return `${y} years back`;
 }
 
@@ -68,6 +77,9 @@ let wasTooHot = false;
 /** Every frame: the keeper is told when a lit fire or heater meets a hot day (lit on one, or the day turning hot). */
 export function updateWorld(g: Game): void {
   const roasting = (g.fireLit || g.heatersLit.size > 0) && weatherTags(g).includes("hot");
-  if (roasting && !wasTooHot) g.say(`🔥 It's hot out, and the ${g.fireLit ? "fire's" : "heater's"} lit: anyone sitting near it will be roasting. They won't stay long.`);
+  if (roasting && !wasTooHot)
+    g.say(
+      `🔥 It's hot out, and the ${g.fireLit ? "fire's" : "heater's"} lit: anyone sitting near it will be roasting. They won't stay long.`,
+    );
   wasTooHot = roasting;
 }

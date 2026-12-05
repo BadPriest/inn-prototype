@@ -39,7 +39,26 @@ export interface PadHooks {
 }
 
 // Standard mapping (what Chrome and Edge give a DualSense or an Xbox pad). `share` is Create on a DualSense, View on Xbox.
-const B = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, share: 8, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15, ps: 16, touchpad: 17 };
+const B = {
+  cross: 0,
+  circle: 1,
+  square: 2,
+  triangle: 3,
+  l1: 4,
+  r1: 5,
+  l2: 6,
+  r2: 7,
+  share: 8,
+  options: 9,
+  l3: 10,
+  r3: 11,
+  up: 12,
+  down: 13,
+  left: 14,
+  right: 15,
+  ps: 16,
+  touchpad: 17,
+};
 const DEAD = 0.22; // stick dead zone
 const MENU_STICK = 0.5; // in menus the stick moves the focus only when pushed this far: a resting stick that drifts doesn't
 const HOLD = 0.5; // seconds: a long press
@@ -69,8 +88,20 @@ export function initPad(h: PadHooks): void {
   hooks = h;
   window.addEventListener("gamepadconnected", () => setActive(true));
   // Anything from the keyboard or mouse hands the prompts back to them.
-  window.addEventListener("keydown", (e) => { if (e.isTrusted) setActive(false); }, true);
-  window.addEventListener("pointerdown", (e) => { if (e.isTrusted) setActive(false); }, true);
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.isTrusted) setActive(false);
+    },
+    true,
+  );
+  window.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.isTrusted) setActive(false);
+    },
+    true,
+  );
 }
 
 /** The controller is in use: buttons show its glyphs (body.pad). */
@@ -81,18 +112,34 @@ function setActive(on: boolean): void {
 }
 
 /** Whether to show controller buttons in the prompts. */
-export function padActive(): boolean { return active; }
+export function padActive(): boolean {
+  return active;
+}
 
 /** Which controller's buttons the prompts name. */
-export function padKind(): PadKind { return kind; }
+export function padKind(): PadKind {
+  return kind;
+}
 
 function kindOf(id: string): PadKind {
   return /054c|playstation|dualsense|dualshock|wireless controller/i.test(id) ? "ps" : "xbox";
 }
 
 const XBOX: [RegExp, string][] = [
-  [/\btouchpad or Create\b/g, "View"], [/✕/g, "A"], [/○/g, "B"], [/□/g, "X"], [/△/g, "Y"], [/\bL1\b/g, "LB"], [/\bR1\b/g, "RB"], [/\bL2\b/g, "LT"], [/\bR2\b/g, "RT"],
-  [/\bL3\b/g, "LS"], [/\bR3\b/g, "RS"], [/\bOptions\b/g, "Menu"], [/\btouchpad\b/g, "View"], [/\bPS5 or similar\b/g, "Xbox or similar"],
+  [/\btouchpad or Create\b/g, "View"],
+  [/✕/g, "A"],
+  [/○/g, "B"],
+  [/□/g, "X"],
+  [/△/g, "Y"],
+  [/\bL1\b/g, "LB"],
+  [/\bR1\b/g, "RB"],
+  [/\bL2\b/g, "LT"],
+  [/\bR2\b/g, "RT"],
+  [/\bL3\b/g, "LS"],
+  [/\bR3\b/g, "RS"],
+  [/\bOptions\b/g, "Menu"],
+  [/\btouchpad\b/g, "View"],
+  [/\bPS5 or similar\b/g, "Xbox or similar"],
 ];
 /** Text written with PlayStation buttons, in the buttons of the controller in use. */
 export function padText(text: string): string {
@@ -102,16 +149,18 @@ export function padText(text: string): string {
 /** The keyboard's prompt, in controller buttons. */
 export function padGlyphs(text: string): string {
   if (!active) return text;
-  return padText(text
-    .replace(/\bSpace or E\b/g, "✕")
-    .replace(/\bhold Space\b/gi, "hold ✕")
-    .replace(/\bSpace\b/g, "✕")
-    .replace(/\bR: /g, "↓: ")
-    .replace(/\bX: /g, "hold ↓: ")
-    .replace(/\bC: /g, "↑: ")
-    .replace(/\bTab\b/g, "L1/R1")
-    .replace(/\bDelete\b/g, "L3")
-    .replace(/\bPgUp\/PgDn\b/g, "L2/R2"));
+  return padText(
+    text
+      .replace(/\bSpace or E\b/g, "✕")
+      .replace(/\bhold Space\b/gi, "hold ✕")
+      .replace(/\bSpace\b/g, "✕")
+      .replace(/\bR: /g, "↓: ")
+      .replace(/\bX: /g, "hold ↓: ")
+      .replace(/\bC: /g, "↑: ")
+      .replace(/\bTab\b/g, "L1/R1")
+      .replace(/\bDelete\b/g, "L3")
+      .replace(/\bPgUp\/PgDn\b/g, "L2/R2"),
+  );
 }
 
 function key(k: string, opts: { shift?: boolean; up?: boolean; down?: boolean } = {}): void {
@@ -121,7 +170,14 @@ function key(k: string, opts: { shift?: boolean; up?: boolean; down?: boolean } 
 }
 
 function pointer(type: "pointermove" | "pointerdown" | "pointerup", at: Vec): void {
-  const ev = new PointerEvent(type, { clientX: at.x, clientY: at.y, button: 0, pointerType: "mouse", bubbles: true, cancelable: true });
+  const ev = new PointerEvent(type, {
+    clientX: at.x,
+    clientY: at.y,
+    button: 0,
+    pointerType: "mouse",
+    bubbles: true,
+    cancelable: true,
+  });
   (type === "pointerup" ? window : hooks!.canvas).dispatchEvent(ev);
 }
 
@@ -136,10 +192,23 @@ const stick = (x: number, y: number): Vec | null => {
 export function pollPad(dt: number): void {
   if (!hooks) return;
   const pads = navigator.getGamepads?.() ?? [];
-  const pad = [...pads].find((p) => p && p.connected && p.mapping === "standard") ?? [...pads].find((p) => p && p.connected) ?? null;
-  if (!pad) { if (lastIndex >= 0) { hooks.setWalk(null, false); lastIndex = -1; } hideCursor(); return; }
+  const pad =
+    [...pads].find((p) => p && p.connected && p.mapping === "standard") ??
+    [...pads].find((p) => p && p.connected) ??
+    null;
+  if (!pad) {
+    if (lastIndex >= 0) {
+      hooks.setWalk(null, false);
+      lastIndex = -1;
+    }
+    hideCursor();
+    return;
+  }
   if (pad.index !== lastIndex) {
-    prev = []; downAt = []; longFired = []; lastIndex = pad.index;
+    prev = [];
+    downAt = [];
+    longFired = [];
+    lastIndex = pad.index;
     kind = kindOf(pad.id);
     document.body.classList.toggle("pad-xbox", kind === "xbox");
   }
@@ -147,7 +216,12 @@ export function pollPad(dt: number): void {
   const btn = pad.buttons.map((b) => b.pressed);
   const pressed = (i: number) => btn[i] && !prev[i];
   const released = (i: number) => !btn[i] && prev[i];
-  btn.forEach((b, i) => { if (b && !prev[i]) { downAt[i] = now; longFired[i] = false; } });
+  btn.forEach((b, i) => {
+    if (b && !prev[i]) {
+      downAt[i] = now;
+      longFired[i] = false;
+    }
+  });
   const heldFor = (i: number) => (btn[i] ? now - (downAt[i] ?? now) : 0);
   const left = stick(pad.axes[0] ?? 0, pad.axes[1] ?? 0);
   const right = stick(pad.axes[2] ?? 0, pad.axes[3] ?? 0);
@@ -158,18 +232,51 @@ export function pollPad(dt: number): void {
     hooks.setWalk(null, false);
     hideCursor();
     // Move: the D-pad or the left stick, repeating like a held key.
-    const dpad = btn[B.up] ? "ArrowUp" : btn[B.down] ? "ArrowDown" : btn[B.left] ? "ArrowLeft" : btn[B.right] ? "ArrowRight" : "";
+    const dpad = btn[B.up]
+      ? "ArrowUp"
+      : btn[B.down]
+        ? "ArrowDown"
+        : btn[B.left]
+          ? "ArrowLeft"
+          : btn[B.right]
+            ? "ArrowRight"
+            : "";
     const firm = left && !dpad && Math.hypot(left.x, left.y) > MENU_STICK ? left : null;
-    const dir = dpad || (firm ? (Math.abs(firm.x) > Math.abs(firm.y) ? (firm.x > 0 ? "ArrowRight" : "ArrowLeft") : firm.y > 0 ? "ArrowDown" : "ArrowUp") : "");
-    if (dir !== stickDir) { stickDir = dir; if (dir) { key(dir); stickNext = now + 0.35; } }
-    else if (dir && now >= stickNext) { key(dir); stickNext = now + 0.12; }
+    const dir =
+      dpad ||
+      (firm
+        ? Math.abs(firm.x) > Math.abs(firm.y)
+          ? firm.x > 0
+            ? "ArrowRight"
+            : "ArrowLeft"
+          : firm.y > 0
+            ? "ArrowDown"
+            : "ArrowUp"
+        : "");
+    if (dir !== stickDir) {
+      stickDir = dir;
+      if (dir) {
+        key(dir);
+        stickNext = now + 0.35;
+      }
+    } else if (dir && now >= stickNext) {
+      key(dir);
+      stickNext = now + 0.12;
+    }
     if (pressed(B.cross)) key(" ");
     // △ the alternative button under a card screen; L3 takes one off (supply slips).
     if (pressed(B.triangle) && !padAlt()) key("1");
     if (pressed(B.l3)) key("Delete");
     if (pressed(B.r3)) key("f");
     // The right stick tilts the card in hand, or moves round the paper zoomed in.
-    if (right) { if (!dealStick(right.x, right.y)) padTilt(right.x, right.y); tilting = true; } else if (tilting) { dealStick(0, 0); padTilt(0, 0); tilting = false; }
+    if (right) {
+      if (!dealStick(right.x, right.y)) padTilt(right.x, right.y);
+      tilting = true;
+    } else if (tilting) {
+      dealStick(0, 0);
+      padTilt(0, 0);
+      tilting = false;
+    }
     if (pressed(B.square)) padConfirm();
     if (pressed(B.circle) && !padCancel()) key(hooks.paused() ? "Escape" : "Backspace");
     // Tabs: L1/R1 the outer level, L2/R2 the inner one (the meals on the bill of fare).
@@ -191,7 +298,11 @@ export function pollPad(dt: number): void {
       pointer("pointermove", cursor);
     }
     showCursor(cursor);
-    if (pressed(B.cross)) { pointer("pointermove", cursor); pointer("pointerdown", cursor); pointer("pointerup", cursor); }
+    if (pressed(B.cross)) {
+      pointer("pointermove", cursor);
+      pointer("pointerdown", cursor);
+      pointer("pointerup", cursor);
+    }
     if (pressed(B.circle)) key("Escape");
     if (pressed(B.square)) key("b");
     if (pressed(B.triangle)) key("a");
@@ -217,12 +328,19 @@ export function pollPad(dt: number): void {
     if (pressed(B.left)) hooks.cardStep(-1);
     if (pressed(B.right)) hooks.cardStep(1);
     if (pressed(B.up)) hooks.playCard();
-    if (btn[B.down] && !longFired[B.down] && heldFor(B.down) >= HOLD) { longFired[B.down] = true; key("x"); }
+    if (btn[B.down] && !longFired[B.down] && heldFor(B.down) >= HOLD) {
+      longFired[B.down] = true;
+      key("x");
+    }
     if (released(B.down) && !longFired[B.down]) key("r");
     // Right stick: zoom up and down; a push left or right turns the camera.
     if (right && Math.abs(right.y) > Math.abs(right.x)) hooks.zoomBy(Math.pow(1.8, -right.y * dt));
-    if (right && Math.abs(right.x) > 0.7 && Math.abs(right.x) > Math.abs(right.y)) { if (!turned) { turned = true; key(right.x > 0 ? "." : ","); } }
-    else if (!right || Math.abs(right.x) < 0.3) turned = false;
+    if (right && Math.abs(right.x) > 0.7 && Math.abs(right.x) > Math.abs(right.y)) {
+      if (!turned) {
+        turned = true;
+        key(right.x > 0 ? "." : ",");
+      }
+    } else if (!right || Math.abs(right.x) < 0.3) turned = false;
     if (pressed(B.r3)) key("v");
     if (pressed(B.l3)) key("g");
     if (pressed(B.options)) key("p");

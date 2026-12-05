@@ -18,7 +18,11 @@ function use(g, id, units) {
 }
 /** Wood stoves with something cooking on them now. */
 function stovesBurning(g) {
-    return g.world.furniture.filter((f) => f.equip?.fuel === "wood" && (f.slots ?? []).some((sl) => { const j = g.jobs.get(sl.id); return j && !j.done; })).length;
+    return g.world.furniture.filter((f) => f.equip?.fuel === "wood" &&
+        (f.slots ?? []).some((sl) => {
+            const j = g.jobs.get(sl.id);
+            return j && !j.done;
+        })).length;
 }
 /** Out of something: said once, until there's some again. */
 const saidOut = new Set();
@@ -86,11 +90,32 @@ export function payLicence(g) {
 }
 /** Upkeep goods running low (under about a day's worth) or out: how long what's left lasts, and what's on its way. */
 export function upkeepWarnings(g, comingOf) {
-    const about = (n, one, many) => (n < 1 ? `less than ${one}` : `about ${Math.round(n)} ${Math.round(n) === 1 ? one.replace(/^an? /, "") : many}`);
+    const about = (n, one, many) => n < 1 ? `less than ${one}` : `about ${Math.round(n)} ${Math.round(n) === 1 ? one.replace(/^an? /, "") : many}`;
     const goods = [
-        { item: U.firewood.item, name: "🪵 Firewood", lowBelow: 15, left: (n) => about(n / U.firewood.fireLogsPerHour, "an hour of fire", "hours of fire"), out: "the fire won't light; wood stoves won't cook", empty: !hasFirewood(g) },
-        { item: U.lampOil.item, name: "🛢️ Lamp oil", lowBelow: 1.5, left: (n) => about(n / U.lampOil.pintsPerHour, "an hour of light", "hours of light"), out: "the lamps won't light: fewer come in, none stay long", empty: !hasLampOil(g) },
-        { item: U.sundries.item, name: "🧻 Sundries", lowBelow: 0.5, left: (n) => about(n / U.sundries.perGuest, "a guest", "guests"), out: "guests notice: tips are halved", empty: have(g, U.sundries.item) < U.sundries.perGuest },
+        {
+            item: U.firewood.item,
+            name: "🪵 Firewood",
+            lowBelow: 15,
+            left: (n) => about(n / U.firewood.fireLogsPerHour, "an hour of fire", "hours of fire"),
+            out: "the fire won't light; wood stoves won't cook",
+            empty: !hasFirewood(g),
+        },
+        {
+            item: U.lampOil.item,
+            name: "🛢️ Lamp oil",
+            lowBelow: 1.5,
+            left: (n) => about(n / U.lampOil.pintsPerHour, "an hour of light", "hours of light"),
+            out: "the lamps won't light: fewer come in, none stay long",
+            empty: !hasLampOil(g),
+        },
+        {
+            item: U.sundries.item,
+            name: "🧻 Sundries",
+            lowBelow: 0.5,
+            left: (n) => about(n / U.sundries.perGuest, "a guest", "guests"),
+            out: "guests notice: tips are halved",
+            empty: have(g, U.sundries.item) < U.sundries.perGuest,
+        },
     ];
     return goods.flatMap((x) => {
         const n = have(g, x.item);

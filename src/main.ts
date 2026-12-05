@@ -7,11 +7,29 @@ import { grid, type CardSpec } from "./ui/cards.js";
 import { updateUpkeep } from "./upkeep.js";
 import { SELL_BACK_SHARE_WORDS } from "./shop.js";
 import { SETUP_SOUNDS, SOUND_TUNING, TUNING, type LocationId } from "./data.js";
-import { dealKey, dealOpen, openDeal, openPressAnyKey, openSpread, openTitleScreen, setCardSound, type Dealt } from "./ui/deal.js";
+import {
+  dealKey,
+  dealOpen,
+  openDeal,
+  openPressAnyKey,
+  openSpread,
+  openTitleScreen,
+  setCardSound,
+  type Dealt,
+} from "./ui/deal.js";
 import { buildRooms } from "./sound/engine.js";
 import { updateTickets } from "./ui/tickets.js";
 import { openBillOfFare, openDeskScreen } from "./ui/desk.js";
-import { arrangeAnother, arrangeBuy, arrangeCancel, arrangeClick, arrangeHover, arrangeRemove, drawArrange, startPlacing } from "./ui/arrange.js";
+import {
+  arrangeAnother,
+  arrangeBuy,
+  arrangeCancel,
+  arrangeClick,
+  arrangeHover,
+  arrangeRemove,
+  drawArrange,
+  startPlacing,
+} from "./ui/arrange.js";
 import { openCalendar } from "./ui/calendar.js";
 import { newWeather } from "./weather.js";
 import { Game } from "./game.js";
@@ -35,7 +53,23 @@ import { openNewspaper } from "./ui/newspaper.js";
 import { initLevelUp } from "./ui/levelup.js";
 import { updateMenuGuide } from "./ui/quest.js";
 import { watchSkills } from "./skills.js";
-import { emptyHere, offerUnasked, putDownHere, cleanable, cleanStep, findTargets, spotOf, targetName, forcedTurnIn, interact, openGarnishMenu, openJournal, promptFor, targetId, type Target } from "./interact.js";
+import {
+  emptyHere,
+  offerUnasked,
+  putDownHere,
+  cleanable,
+  cleanStep,
+  findTargets,
+  spotOf,
+  targetName,
+  forcedTurnIn,
+  interact,
+  openGarnishMenu,
+  openJournal,
+  promptFor,
+  targetId,
+  type Target,
+} from "./interact.js";
 import { draw, computeView, type View } from "./ui/render.js";
 import { computeIsoView, drawIso, isoPick } from "./ui/render-iso.js";
 import { P, screenDir } from "./ui/proj.js";
@@ -68,13 +102,21 @@ const PAN = { margin: 56, speed: 900 }; // client pixels from the map's edge tha
 
 /** Placing hardware: the pointer near the map's edge pans the view that way. Back on the keeper when placing ends. */
 function edgePan(realDt: number): void {
-  if (!g.arranging || menuOpen()) { if (!g.arranging) { pan.x = 0; pan.y = 0; } return; }
+  if (!g.arranging || menuOpen()) {
+    if (!g.arranging) {
+      pan.x = 0;
+      pan.y = 0;
+    }
+    return;
+  }
   if (!pointerAt) return;
   const r = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
   const depth = (into: number) => 0.35 + 0.65 * Math.max(0, Math.min(1, 1 - into / PAN.margin));
-  const push = (at: number, lo: number, hi: number) => (at < lo + PAN.margin ? -depth(at - lo) : at > hi - PAN.margin ? depth(hi - at) : 0);
-  const dx = push(pointerAt.clientX, r.left, r.right), dy = push(pointerAt.clientY, r.top, r.bottom);
+  const push = (at: number, lo: number, hi: number) =>
+    at < lo + PAN.margin ? -depth(at - lo) : at > hi - PAN.margin ? depth(hi - at) : 0;
+  const dx = push(pointerAt.clientX, r.left, r.right),
+    dy = push(pointerAt.clientY, r.top, r.bottom);
   if (!dx && !dy) return;
   const limit = Math.max(canvas.width, canvas.height) * 2;
   pan.x = Math.max(-limit, Math.min(limit, pan.x + dx * PAN.speed * dpr * realDt));
@@ -84,7 +126,14 @@ function edgePan(realDt: number): void {
 let target: Target | null = null;
 let clickDest: Vec | null = null;
 
-initMenus(document.getElementById("menu")!, (modal) => { g.modal = modal; document.getElementById("menu")!.classList.toggle("stops", modal); }, () => g.bus.emit({ type: "Confirmed" }));
+initMenus(
+  document.getElementById("menu")!,
+  (modal) => {
+    g.modal = modal;
+    document.getElementById("menu")!.classList.toggle("stops", modal);
+  },
+  () => g.bus.emit({ type: "Confirmed" }),
+);
 initDebug(g);
 initSound(g);
 initTalk(g);
@@ -92,7 +141,9 @@ initWalkthrough(g);
 initLevelUp(g);
 /** The walkthrough's last step done: its closing words wait for the quest card to finish and the menus to close. */
 let walkthroughDoneAt: number | null = null;
-g.bus.on((e) => { if (e.type === "WalkthroughDone") walkthroughDoneAt = performance.now(); });
+g.bus.on((e) => {
+  if (e.type === "WalkthroughDone") walkthroughDoneAt = performance.now();
+});
 function sayWalkthroughDone(): void {
   if (walkthroughDoneAt === null || performance.now() - walkthroughDoneAt < 1600 || menuOpen()) return;
   walkthroughDoneAt = null;
@@ -131,10 +182,20 @@ window.addEventListener("keydown", (e) => {
   unlockAudio();
   if (e.key === " " || e.key.startsWith("Arrow") || e.key === "Backspace") e.preventDefault();
   // The debug view opens over anything, the pause screen included.
-  if ((e.key === "`" || e.key === "F2") && !e.repeat) { toggleDebug(); e.preventDefault(); return; }
-  if (dealOpen()) { dealKey(e); return; }
+  if ((e.key === "`" || e.key === "F2") && !e.repeat) {
+    toggleDebug();
+    e.preventDefault();
+    return;
+  }
+  if (dealOpen()) {
+    dealKey(e);
+    return;
+  }
   if (menuOpen()) {
-    if (g.paused && (e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) { resume(); return; }
+    if (g.paused && (e.key === "p" || e.key === "P" || e.key === "Escape") && !e.repeat) {
+      resume();
+      return;
+    }
     if (!e.repeat || e.key.startsWith("Arrow")) menuKey(e);
     return;
   }
@@ -150,7 +211,11 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   const k = e.key.toLowerCase();
-  if (k === "alt") { e.preventDefault(); holdInsight("key", e.shiftKey ? "debug" : "on"); return; }
+  if (k === "alt") {
+    e.preventDefault();
+    holdInsight("key", e.shiftKey ? "debug" : "on");
+    return;
+  }
   keys.add(k);
   if (e.repeat) return;
   switch (k) {
@@ -168,7 +233,8 @@ window.addEventListener("keydown", (e) => {
     case "f":
       g.hurrying = true;
       break;
-    case "q": case "r": // one key puts things down: back where they came from, or a tray on the nearest spot
+    case "q":
+    case "r": // one key puts things down: back where they came from, or a tray on the nearest spot
       putDownHere(g, target);
       break;
     case "c":
@@ -183,7 +249,8 @@ window.addEventListener("keydown", (e) => {
     case "g":
       startPlacing(g);
       break;
-    case "h": case "?":
+    case "h":
+    case "?":
       openKeys();
       break;
     case "j":
@@ -199,32 +266,61 @@ window.addEventListener("keydown", (e) => {
       toggleIso();
       g.say(settings.iso ? "Isometric view." : "Top-down view.");
       break;
-    case "[": setZoom(zoom() / ZOOM_STEP); break;
-    case "]": setZoom(zoom() * ZOOM_STEP); break;
-    case ",": turnCamera(-1); break;
-    case ".": turnCamera(1); break;
-    case "p": case "escape":
+    case "[":
+      setZoom(zoom() / ZOOM_STEP);
+      break;
+    case "]":
+      setZoom(zoom() * ZOOM_STEP);
+      break;
+    case ",":
+      turnCamera(-1);
+      break;
+    case ".":
+      turnCamera(1);
+      break;
+    case "p":
+    case "escape":
       openPause();
       break;
-    case "-": case "_":
-      g.speedIndex = Math.max(0, g.speedIndex - 1); break;
-    case "=": case "+":
-      g.speedIndex = Math.min(TUNING.speeds.length - 1, g.speedIndex + 1); break;
-    case "`": case "f2":
-      toggleDebug(); e.preventDefault(); break;
+    case "-":
+    case "_":
+      g.speedIndex = Math.max(0, g.speedIndex - 1);
+      break;
+    case "=":
+    case "+":
+      g.speedIndex = Math.min(TUNING.speeds.length - 1, g.speedIndex + 1);
+      break;
+    case "`":
+    case "f2":
+      toggleDebug();
+      e.preventDefault();
+      break;
   }
 });
 window.addEventListener("keyup", (e) => {
   const k = e.key.toLowerCase();
   keys.delete(k);
-  if (k === " ") { g.holdingSpace = false; release(); }
+  if (k === " ") {
+    g.holdingSpace = false;
+    release();
+  }
   if (k === "f") g.hurrying = false;
-  if (k === "alt") { e.preventDefault(); holdInsight("key", null); }
+  if (k === "alt") {
+    e.preventDefault();
+    holdInsight("key", null);
+  }
 });
-window.addEventListener("blur", () => { keys.clear(); g.holdingSpace = false; g.hurrying = false; holdInsight("key", null); });
+window.addEventListener("blur", () => {
+  keys.clear();
+  g.holdingSpace = false;
+  g.hurrying = false;
+  holdInsight("key", null);
+});
 // Out of sight pauses: another tab, a minimised window, or (Chrome/Edge) a window covering it.
 // Focus alone doesn't: the address bar or devtools take it too, and the game is still on screen.
-document.addEventListener("visibilitychange", () => { if (document.hidden) pauseIfAway(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseIfAway();
+});
 
 /** Pause for someone who's gone. Modal screens already hold the clock. */
 function pauseIfAway(): void {
@@ -236,7 +332,8 @@ function pauseIfAway(): void {
 function toTile(e: { clientX: number; clientY: number }): Vec {
   const r = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  const sx = (e.clientX - r.left) * dpr, sy = (e.clientY - r.top) * dpr;
+  const sx = (e.clientX - r.left) * dpr,
+    sy = (e.clientY - r.top) * dpr;
   if (view.iso) return isoPick(g, view, sx, sy); // allows for height: the side of the counter is the counter
   return { x: (sx - view.ox) / view.ts, y: (sy - view.oy) / view.ts };
 }
@@ -262,28 +359,43 @@ function clickAt(p: Vec, slop = 0): boolean {
   const dbl = now - lastClickAt < 350 && tileKey === lastClickTile;
   lastClickAt = now;
   lastClickTile = tileKey;
-  const go = (tile: Vec, id: string) => { walkTo(tile, id); g.keeper.running = dbl; };
+  const go = (tile: Vec, id: string) => {
+    walkTo(tile, id);
+    g.keeper.running = dbl;
+  };
   // A second click right after the first shouldn't use the thing twice (two ales from one double-click).
-  const use = (t: Target) => { if (!dbl) press(t); };
+  const use = (t: Target) => {
+    if (!dbl) press(t);
+  };
   const patron = g.patrons.find((q) => dist(q.pos, p) < 0.55 && q.state !== "leaving" && q.state !== "entering");
   if (patron) {
     const t: Target = { type: "patron", p: patron };
-    if (dist(g.keeper.pos, patron.pos) <= 2.3) { use(t); return true; }
+    if (dist(g.keeper.pos, patron.pos) <= 2.3) {
+      use(t);
+      return true;
+    }
     const spot = nearestReachable(patron.pos, 2.0);
     if (spot) go(spot, `patron:${patron.id}`);
     return true;
   }
-  const tx = Math.floor(p.x), ty = Math.floor(p.y);
+  const tx = Math.floor(p.x),
+    ty = Math.floor(p.y);
   const sd = g.setDown.find((s) => s.x === tx && s.y === ty);
   if (sd) {
-    if (dist(g.keeper.pos, { x: tx + 0.5, y: ty + 0.5 }) <= 1.5) { use({ type: "tray", t: sd }); return true; }
+    if (dist(g.keeper.pos, { x: tx + 0.5, y: ty + 0.5 }) <= 1.5) {
+      use({ type: "tray", t: sd });
+      return true;
+    }
     const spot = nearestReachable({ x: tx + 0.5, y: ty + 0.5 }, 1.4);
     if (spot) go(spot, `tray:${sd.id}`);
     return true;
   }
   const cr = g.crates.find((c) => c.x === tx && c.y === ty);
   if (cr) {
-    if (dist(g.keeper.pos, { x: tx + 0.5, y: ty + 0.5 }) <= 1.4) { use({ type: "crate", c: cr }); return true; }
+    if (dist(g.keeper.pos, { x: tx + 0.5, y: ty + 0.5 }) <= 1.4) {
+      use({ type: "crate", c: cr });
+      return true;
+    }
     const spot = nearestReachable({ x: tx + 0.5, y: ty + 0.5 }, 1.3);
     if (spot) go(spot, `crate:${cr.id}`);
     return true;
@@ -294,16 +406,24 @@ function clickAt(p: Vec, slop = 0): boolean {
     return true;
   }
   if (g.world.windows.some((w) => w.x === tx && w.y === ty)) {
-    if (dist(g.keeper.pos, { x: tx + 0.5, y: ty + 0.5 }) <= TUNING.windowReach) { faceTowards({ x: tx + 0.5, y: ty + 0.5 }); use({ type: "window", x: tx, y: ty }); return true; }
+    if (dist(g.keeper.pos, { x: tx + 0.5, y: ty + 0.5 }) <= TUNING.windowReach) {
+      faceTowards({ x: tx + 0.5, y: ty + 0.5 });
+      use({ type: "window", x: tx, y: ty });
+      return true;
+    }
     const spot = nearestReachable({ x: tx + 0.5, y: ty + 0.5 }, TUNING.windowReach - 0.05);
     if (spot) go(spot, `window:${tx},${ty}`);
     return true;
   }
   // On a touch screen a finger is less exact than a mouse: a tap just off a table's edge counts as on it.
   const off = (t: Vec) => Math.hypot(Math.max(t.x - p.x, 0, p.x - (t.x + 1)), Math.max(t.y - p.y, 0, p.y - (t.y + 1)));
-  const f = g.world.furniture.find((ff) => ff.tiles.some((t) => t.x === tx && t.y === ty))
-    ?? (slop > 0 ? g.world.furniture.filter((ff) => ff.kind === "table" && ff.tiles.some((t) => off(t) <= slop))
-      .sort((a, b) => Math.min(...a.tiles.map(off)) - Math.min(...b.tiles.map(off)))[0] : undefined);
+  const f =
+    g.world.furniture.find((ff) => ff.tiles.some((t) => t.x === tx && t.y === ty)) ??
+    (slop > 0
+      ? g.world.furniture
+          .filter((ff) => ff.kind === "table" && ff.tiles.some((t) => off(t) <= slop))
+          .sort((a, b) => Math.min(...a.tiles.map(off)) - Math.min(...b.tiles.map(off)))[0]
+      : undefined);
   if (f) {
     const near = f.tiles.some((t) => dist(g.keeper.pos, { x: t.x + 0.5, y: t.y + 0.5 }) <= 1.45);
     if (near) {
@@ -313,7 +433,10 @@ function clickAt(p: Vec, slop = 0): boolean {
     }
     const spots = g.world.approachTiles(f).sort((a, b) => dist(a, g.keeper.pos) - dist(b, g.keeper.pos));
     for (const s of spots) {
-      if (keeperPath(s)) { go(s, f.id); return true; }
+      if (keeperPath(s)) {
+        go(s, f.id);
+        return true;
+      }
     }
     return true;
   }
@@ -333,11 +456,18 @@ let mouseAt: Vec = { x: 0, y: 0 };
 
 /** The mess under the mouse, if it's in reach: a spill (or one you stand on) or a dirty table. */
 function messAt(p: Vec): Target | null {
-  const tx = Math.floor(p.x), ty = Math.floor(p.y);
+  const tx = Math.floor(p.x),
+    ty = Math.floor(p.y);
   const sp = g.spills.find((s) => s.x === tx && s.y === ty);
-  if (sp) { const t: Target = { type: "spill", s: sp }; return inReach(t) ? t : null; }
+  if (sp) {
+    const t: Target = { type: "spill", s: sp };
+    return inReach(t) ? t : null;
+  }
   const f = g.world.furniture.find((ff) => ff.kind === "table" && ff.tiles.some((t) => t.x === tx && t.y === ty));
-  if (f) { const t: Target = { type: "furniture", f }; return inReach(t) && cleanable(g, t) ? t : null; }
+  if (f) {
+    const t: Target = { type: "furniture", f };
+    return inReach(t) && cleanable(g, t) ? t : null;
+  }
   return null;
 }
 canvas.addEventListener("pointerdown", (e) => {
@@ -345,13 +475,17 @@ canvas.addEventListener("pointerdown", (e) => {
   if (menuOpen() || g.paused) return;
   if (g.arranging) {
     e.preventDefault();
-    if (e.button === 2) arrangeCancel(g); else arrangeClick(g, toTile(e));
+    if (e.button === 2) arrangeCancel(g);
+    else arrangeClick(g, toTile(e));
     return;
   }
   if (e.pointerType === "mouse") {
     // One button, like touch: click the floor to walk, click a thing or person to use it,
     // double-click to run, hold on a mess to clean it. Right-click stops.
-    if (e.button === 2) { stopKeeper(); return; }
+    if (e.button === 2) {
+      stopKeeper();
+      return;
+    }
     if (e.button !== 0) return;
     const p = toTile(e);
     mouseHeld = true;
@@ -371,34 +505,66 @@ canvas.addEventListener("pointerdown", (e) => {
   const handled = clickAt(p, TOUCH_SLOP);
   if (!handled) walkToPoint(p);
   // Holding a finger on something close by works like holding Space (hurry cooking, clean).
-  if (near) { touchHolding = true; g.holdingSpace = true; }
+  if (near) {
+    touchHolding = true;
+    g.holdingSpace = true;
+  }
 });
-const endTouch = () => { mouseHeld = false; release(); if (touchHolding) { touchHolding = false; g.holdingSpace = false; } };
-canvas.addEventListener("pointermove", (e) => { pointerAt = { clientX: e.clientX, clientY: e.clientY }; if (g.arranging) arrangeHover(g, toTile(e)); if (mouseHeld) mouseAt = toTile(e); });
-canvas.addEventListener("pointerleave", () => { pointerAt = null; });
-window.addEventListener("pointerup", () => { mouseHeld = false; release(); });
+const endTouch = () => {
+  mouseHeld = false;
+  release();
+  if (touchHolding) {
+    touchHolding = false;
+    g.holdingSpace = false;
+  }
+};
+canvas.addEventListener("pointermove", (e) => {
+  pointerAt = { clientX: e.clientX, clientY: e.clientY };
+  if (g.arranging) arrangeHover(g, toTile(e));
+  if (mouseHeld) mouseAt = toTile(e);
+});
+canvas.addEventListener("pointerleave", () => {
+  pointerAt = null;
+});
+window.addEventListener("pointerup", () => {
+  mouseHeld = false;
+  release();
+});
 
 // The wheel zooms (a trackpad's small steps zoom a little; a mouse notch about 15%).
-canvas.addEventListener("wheel", (e) => {
-  e.preventDefault();
-  if (menuOpen()) return;
-  const steps = e.deltaMode === 1 ? e.deltaY / 3 : e.deltaY / 100; // lines or pixels, in mouse notches
-  setZoom(zoom() * Math.pow(ZOOM_STEP, -steps));
-}, { passive: false });
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    if (menuOpen()) return;
+    const steps = e.deltaMode === 1 ? e.deltaY / 3 : e.deltaY / 100; // lines or pixels, in mouse notches
+    setZoom(zoom() * Math.pow(ZOOM_STEP, -steps));
+  },
+  { passive: false },
+);
 
 // Two fingers pinch to zoom. The first finger's tap already went; the second calls it off.
 const fingers = new Map<number, Vec>();
 let pinchFrom = 0;
-const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-canvas.addEventListener("pointerdown", (e) => {
-  if (e.pointerType !== "touch") return;
-  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.size === 2) {
-    stopKeeper();
-    touchHolding = false; g.holdingSpace = false; release();
-    pinchFrom = spread();
-  }
-}, { capture: true });
+const spread = () => {
+  const [a, b] = [...fingers.values()];
+  return Math.hypot(a.x - b.x, a.y - b.y);
+};
+canvas.addEventListener(
+  "pointerdown",
+  (e) => {
+    if (e.pointerType !== "touch") return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2) {
+      stopKeeper();
+      touchHolding = false;
+      g.holdingSpace = false;
+      release();
+      pinchFrom = spread();
+    }
+  },
+  { capture: true },
+);
 canvas.addEventListener("pointermove", (e) => {
   if (!fingers.has(e.pointerId)) return;
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -408,7 +574,10 @@ canvas.addEventListener("pointermove", (e) => {
     pinchFrom = now;
   }
 });
-const liftFinger = (e: PointerEvent) => { fingers.delete(e.pointerId); if (fingers.size < 2) pinchFrom = 0; };
+const liftFinger = (e: PointerEvent) => {
+  fingers.delete(e.pointerId);
+  if (fingers.size < 2) pinchFrom = 0;
+};
 canvas.addEventListener("pointerup", liftFinger);
 canvas.addEventListener("pointercancel", liftFinger);
 canvas.addEventListener("pointerup", endTouch);
@@ -418,13 +587,30 @@ canvas.addEventListener("pointerleave", endTouch);
 // On-screen buttons (shown on touch screens; they work with a mouse too).
 function bindButton(id: string, fn: () => void): void {
   const el = document.getElementById(id);
-  if (el) el.addEventListener("click", (e) => { e.preventDefault(); unlockAudio(); fn(); });
+  if (el)
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      unlockAudio();
+      fn();
+    });
 }
-bindButton("tb-pause", () => { if (g.paused) resume(); else if (!menuOpen()) openPause(); });
-bindButton("tb-slower", () => { g.speedIndex = Math.max(0, g.speedIndex - 1); });
-bindButton("tb-faster", () => { g.speedIndex = Math.min(TUNING.speeds.length - 1, g.speedIndex + 1); });
-bindButton("tb-objectives", () => { g.showObjectives = !g.showObjectives; document.body.classList.add("panel-open"); });
-bindButton("tb-card", () => { if (!menuOpen()) offerUnasked(g, target); });
+bindButton("tb-pause", () => {
+  if (g.paused) resume();
+  else if (!menuOpen()) openPause();
+});
+bindButton("tb-slower", () => {
+  g.speedIndex = Math.max(0, g.speedIndex - 1);
+});
+bindButton("tb-faster", () => {
+  g.speedIndex = Math.min(TUNING.speeds.length - 1, g.speedIndex + 1);
+});
+bindButton("tb-objectives", () => {
+  g.showObjectives = !g.showObjectives;
+  document.body.classList.add("panel-open");
+});
+bindButton("tb-card", () => {
+  if (!menuOpen()) offerUnasked(g, target);
+});
 
 // The controller: it presses the same keys and clicks as you would (gamepad.ts).
 const HAND = ["card"]; // the cards in hand, as their buttons' ids: just "offer unasked" for now
@@ -436,28 +622,49 @@ initPad({
   menuOpen: () => menuOpen() || dealOpen(),
   arranging: () => !!g.arranging,
   paused: () => g.paused,
-  setWalk: (v, run) => { padWalk = v; padRun = run; },
+  setWalk: (v, run) => {
+    padWalk = v;
+    padRun = run;
+  },
   zoomBy: (f) => setZoom(zoom() * f, false),
   insight: (mode) => holdInsight("pad", mode),
   cardStep: (by) => {
     handIndex = (handIndex + by + HAND.length) % HAND.length;
     showHandPick();
     const el = document.getElementById(HAND[handIndex]);
-    el?.classList.remove("nudge"); void el?.offsetWidth; el?.classList.add("nudge");
+    el?.classList.remove("nudge");
+    void el?.offsetWidth;
+    el?.classList.add("nudge");
   },
-  playCard: () => { if (!menuOpen()) { showHandPick(); offerUnasked(g, target); } },
+  playCard: () => {
+    if (!menuOpen()) {
+      showHandPick();
+      offerUnasked(g, target);
+    }
+  },
   keeperOnScreen: () => {
-    const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const r = canvas.getBoundingClientRect(),
+      dpr = window.devicePixelRatio || 1;
     const q = P(view, g.keeper.pos.x, g.keeper.pos.y);
     return { x: r.left + q.x / dpr, y: r.top + q.y / dpr };
   },
   canvas,
 });
-bindButton("card", () => { if (!menuOpen()) offerUnasked(g, target); });
-bindButton("tb-setdown", () => { if (!menuOpen()) putDownHere(g, target); });
-bindButton("tb-empty", () => { if (!menuOpen()) emptyHere(g, target); });
-bindButton("tb-journal", () => { if (!menuOpen()) openJournal(g); });
-document.getElementById("status")?.addEventListener("click", () => { if (!menuOpen() && !g.modal) openCalendar(g); });
+bindButton("card", () => {
+  if (!menuOpen()) offerUnasked(g, target);
+});
+bindButton("tb-setdown", () => {
+  if (!menuOpen()) putDownHere(g, target);
+});
+bindButton("tb-empty", () => {
+  if (!menuOpen()) emptyHere(g, target);
+});
+bindButton("tb-journal", () => {
+  if (!menuOpen()) openJournal(g);
+});
+document.getElementById("status")?.addEventListener("click", () => {
+  if (!menuOpen() && !g.modal) openCalendar(g);
+});
 bindButton("tb-sound", () => g.say(toggleMute() ? "Sound off." : "Sound on."));
 bindButton("tb-debug", () => toggleDebug());
 bindButton("tb-panel", () => document.body.classList.toggle("panel-open"));
@@ -472,7 +679,10 @@ let pressed: { id: string; at: number } | null = null; // a tap waiting to be de
 function press(t: Target | null): void {
   holdSince = performance.now();
   if (!t) return;
-  if (cleanable(g, t)) { pressed = { id: targetId(t)!, at: holdSince }; return; }
+  if (cleanable(g, t)) {
+    pressed = { id: targetId(t)!, at: holdSince };
+    return;
+  }
   interact(g, t);
 }
 
@@ -494,7 +704,10 @@ let candidates: Target[] = [];
 let pickedId: string | null = null;
 function cyclePick(dir: number): void {
   if (candidates.length < 2) return;
-  const i = Math.max(0, candidates.findIndex((c) => targetId(c) === targetId(target)));
+  const i = Math.max(
+    0,
+    candidates.findIndex((c) => targetId(c) === targetId(target)),
+  );
   pickedId = targetId(candidates[(i + dir + candidates.length) % candidates.length]);
 }
 function chooseTarget(): Target | null {
@@ -506,7 +719,10 @@ function chooseTarget(): Target | null {
 const touchScreen = window.matchMedia("(pointer: coarse)").matches;
 function choiceHint(): string {
   if (candidates.length < 2 || touchScreen) return "";
-  const others = candidates.filter((c) => targetId(c) !== targetId(target)).slice(0, 3).map(targetName);
+  const others = candidates
+    .filter((c) => targetId(c) !== targetId(target))
+    .slice(0, 3)
+    .map(targetName);
   return ` · Tab: ${others.join(", ")}${candidates.length > 4 ? "…" : ""}`;
 }
 
@@ -515,7 +731,12 @@ function nearestReachable(pos: Vec, range: number): Vec | null {
   for (let y = Math.floor(pos.y - range); y <= Math.ceil(pos.y + range); y++) {
     for (let x = Math.floor(pos.x - range); x <= Math.ceil(pos.x + range); x++) {
       const t = g.world.tile(x, y);
-      if (t?.keeperWalk && dist({ x: x + 0.5, y: y + 0.5 }, pos) <= range && dist({ x: x + 0.5, y: y + 0.5 }, pos) > 0.6) cands.push({ x, y });
+      if (
+        t?.keeperWalk &&
+        dist({ x: x + 0.5, y: y + 0.5 }, pos) <= range &&
+        dist({ x: x + 0.5, y: y + 0.5 }, pos) > 0.6
+      )
+        cands.push({ x, y });
     }
   }
   cands.sort((a, b) => dist(a, g.keeper.pos) - dist(b, g.keeper.pos));
@@ -550,7 +771,12 @@ function walkTo(tile: Vec, interactWith: string | null): void {
 
 const R = 0.3;
 function walkable(x: number, y: number): boolean {
-  for (const [cx, cy] of [[x - R, y - R], [x + R, y - R], [x - R, y + R], [x + R, y + R]]) {
+  for (const [cx, cy] of [
+    [x - R, y - R],
+    [x + R, y - R],
+    [x - R, y + R],
+    [x + R, y + R],
+  ]) {
     if (!g.world.tile(Math.floor(cx), Math.floor(cy))?.keeperWalk) return false;
   }
   return true;
@@ -621,13 +847,18 @@ let padRun = false;
 function moveKeeper(dt: number): void {
   const k = g.keeper;
   if (menuOpen() || g.paused || g.modal) return;
-  let dx = 0, dy = 0;
+  let dx = 0,
+    dy = 0;
   if (keys.has("w") || keys.has("arrowup")) dy -= 1;
   if (keys.has("s") || keys.has("arrowdown")) dy += 1;
   if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
   if (keys.has("d") || keys.has("arrowright")) dx += 1;
   let pace = 1; // the stick can walk slowly; keys walk at full pace
-  if (!dx && !dy && padWalk) { dx = padWalk.x; dy = padWalk.y; pace = Math.min(1, Math.hypot(dx, dy)); }
+  if (!dx && !dy && padWalk) {
+    dx = padWalk.x;
+    dy = padWalk.y;
+    pace = Math.min(1, Math.hypot(dx, dy));
+  }
   const run = keys.has("shift") || (padRun && !!padWalk);
   if ((dx || dy) && view.iso) ({ x: dx, y: dy } = screenDir(view, dx, dy)); // isometric: up on screen is up
   if (dx || dy) {
@@ -636,7 +867,8 @@ function moveKeeper(dt: number): void {
     clickDest = null;
     const len = Math.hypot(dx, dy);
     const sp = (run ? TUNING.keeperRun : TUNING.keeperWalk) * dt * pace;
-    const nx = k.pos.x + (dx / len) * sp, ny = k.pos.y + (dy / len) * sp;
+    const nx = k.pos.x + (dx / len) * sp,
+      ny = k.pos.y + (dy / len) * sp;
     if (canStep(k.pos, nx, k.pos.y)) k.pos.x = nx;
     if (canStep(k.pos, k.pos.x, ny)) k.pos.y = ny;
     k.facing = { x: dx / len, y: dy / len };
@@ -647,27 +879,51 @@ function moveKeeper(dt: number): void {
     let moved = false;
     while (step > 0 && k.path.length) {
       const t = k.path[0];
-      const ddx = t.x - k.pos.x, ddy = t.y - k.pos.y;
+      const ddx = t.x - k.pos.x,
+        ddy = t.y - k.pos.y;
       const d = Math.hypot(ddx, ddy);
       if (d > 0.001) k.facing = { x: ddx / d, y: ddy / d };
       const next = d <= step ? { ...t } : { x: k.pos.x + (ddx / d) * step, y: k.pos.y + (ddy / d) * step };
       if (bumpsGuest(k.pos, next)) break; // someone's in the way: wait for them
       moved = true;
-      if (d <= step) { k.pos = next; k.path.shift(); step -= d; }
-      else { k.pos = next; step = 0; }
+      if (d <= step) {
+        k.pos = next;
+        k.path.shift();
+        step -= d;
+      } else {
+        k.pos = next;
+        step = 0;
+      }
     }
-    if (!k.path.length) { blockedFor = 0; arriveAndUse(); return; }
-    if (moved) { blockedFor = 0; return; }
+    if (!k.path.length) {
+      blockedFor = 0;
+      arriveAndUse();
+      return;
+    }
+    if (moved) {
+      blockedFor = 0;
+      return;
+    }
     // Waiting on a guest. If what we're going to is already in reach, just use it from here.
     blockedFor += dt;
     const t = k.pendingInteract ? resolveTarget(k.pendingInteract) : null;
-    if (t && inReach(t)) { blockedFor = 0; arriveAndUse(); return; }
+    if (t && inReach(t)) {
+      blockedFor = 0;
+      arriveAndUse();
+      return;
+    }
     // Someone stepped into the way: after a moment, find a way round them. Only give up if there's none.
     if (blockedFor > 0.3 && walkGoal) {
       blockedFor = 0;
       const round = g.world.path(k.pos, walkGoal, "keeper", guestTiles());
-      if (round && replans++ < 8) { k.path = round; return; }
-      if (replans > 8 || !round) { stopKeeper(); g.say("Someone's in the way."); }
+      if (round && replans++ < 8) {
+        k.path = round;
+        return;
+      }
+      if (replans > 8 || !round) {
+        stopKeeper();
+        g.say("Someone's in the way.");
+      }
     }
   }
 }
@@ -724,14 +980,32 @@ const SETTINGS_KEY = "travelling-inn-settings";
 type UiChoice = "auto" | number;
 /** Volumes 0..1. `music` was an on/off switch before sliders; false still means silent. */
 /** `zoomFlat`/`zoomIso`: each view's zoom (1 = fit the inn). `rot`: the isometric camera's corner, in quarter turns. `stoppedLook`: how the inn looks behind a menu that stops the clock. `sideFolded`: the side panel is folded away. */
-interface Settings { ui?: UiChoice; cues?: number; atmosphere?: number; music?: boolean | number; iso?: boolean; zoomFlat?: number; zoomIso?: number; rot?: number; stoppedLook?: StoppedLook; sideFolded?: boolean }
+interface Settings {
+  ui?: UiChoice;
+  cues?: number;
+  atmosphere?: number;
+  music?: boolean | number;
+  iso?: boolean;
+  zoomFlat?: number;
+  zoomIso?: number;
+  rot?: number;
+  stoppedLook?: StoppedLook;
+  sideFolded?: boolean;
+}
 let settings: Settings = {};
-try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") as Settings; } catch { /* defaults */ }
+try {
+  settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") as Settings;
+} catch {
+  /* defaults */
+}
 settings.iso ??= true;
 if (settings.stoppedLook !== "dim") settings.stoppedLook = "glass";
 let uiChoice: UiChoice = settings.ui ?? "auto";
 /** The look behind a menu that stops the clock (veil.ts). */
-const STOPPED_LOOKS: { id: StoppedLook; name: string }[] = [{ id: "glass", name: "stained glass" }, { id: "dim", name: "dimmed" }];
+const STOPPED_LOOKS: { id: StoppedLook; name: string }[] = [
+  { id: "glass", name: "stained glass" },
+  { id: "dim", name: "dimmed" },
+];
 const applyStoppedLook = () => {
   document.getElementById("menu")!.dataset.look = settings.stoppedLook;
   if (settings.stoppedLook === "glass") prepareVeil(canvas);
@@ -750,7 +1024,11 @@ document.getElementById("sidetab")!.addEventListener("click", (e) => {
 
 function saveSettings(): void {
   settings.ui = uiChoice;
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* fine */ }
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    /* fine */
+  }
 }
 type VolumeKey = "cues" | "music" | "atmosphere";
 function volume(k: VolumeKey): number {
@@ -774,26 +1052,35 @@ function toggleIso(): void {
 
 // Zoom (wheel, pinch, [ and ]) and the isometric camera's corner (, and .), each kept per view.
 const ZOOM_STEP = 1.15;
-const ZOOM_MIN = 0.5, ZOOM_MAX = 3;
-function zoom(): number { return (settings.iso ? settings.zoomIso : settings.zoomFlat) ?? 1; }
+const ZOOM_MIN = 0.5,
+  ZOOM_MAX = 3;
+function zoom(): number {
+  return (settings.iso ? settings.zoomIso : settings.zoomFlat) ?? 1;
+}
 /** `snap`: a step (wheel, keys) lands on "fits the inn" when it passes close; the stick's smooth zoom doesn't. */
 function setZoom(z: number, snap = true): void {
   z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
   if (snap && Math.abs(z - 1) < 0.03) z = 1;
-  if (settings.iso) settings.zoomIso = z; else settings.zoomFlat = z;
+  if (settings.iso) settings.zoomIso = z;
+  else settings.zoomFlat = z;
   saveSettings();
   showView(`Zoom ${Math.round(z * 100)}%`);
 }
 const CORNERS = ["south-east", "north-east", "north-west", "south-west"];
 function turnCamera(by: number): void {
-  if (!settings.iso) { showView("Turning works in the isometric view (V)"); return; }
-  settings.rot = (((settings.rot ?? 0) + by) % 4 + 4) % 4;
+  if (!settings.iso) {
+    showView("Turning works in the isometric view (V)");
+    return;
+  }
+  settings.rot = ((((settings.rot ?? 0) + by) % 4) + 4) % 4;
   saveSettings();
   showView(`Looking from the ${CORNERS[settings.rot]}`);
 }
 /** A note over the map for a moment: the zoom level, or where the camera is. */
 let viewNote = { text: "", until: 0 };
-function showView(text: string): void { viewNote = { text, until: performance.now() + 1400 }; }
+function showView(text: string): void {
+  viewNote = { text, until: performance.now() + 1400 };
+}
 function drawViewNote(): void {
   const left = viewNote.until - performance.now();
   if (left <= 0) return;
@@ -802,10 +1089,15 @@ function drawViewNote(): void {
   ctx.globalAlpha = Math.min(1, left / 300);
   ctx.font = `600 ${Math.round(14 * dpr * uiScale())}px system-ui, sans-serif`;
   const w = ctx.measureText(viewNote.text).width + 28 * dpr;
-  const x = canvas.width / 2 - w / 2, y = canvas.height - 64 * dpr * uiScale();
+  const x = canvas.width / 2 - w / 2,
+    y = canvas.height - 64 * dpr * uiScale();
   ctx.fillStyle = "rgba(22,17,13,0.85)";
-  ctx.beginPath(); ctx.roundRect(x, y, w, 30 * dpr * uiScale(), 8 * dpr); ctx.fill();
-  ctx.fillStyle = "#f3e6d0"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, 30 * dpr * uiScale(), 8 * dpr);
+  ctx.fill();
+  ctx.fillStyle = "#f3e6d0";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
   ctx.fillText(viewNote.text, canvas.width / 2, y + 15 * dpr * uiScale());
   ctx.restore();
 }
@@ -822,7 +1114,9 @@ function applyUi(): void {
   requestAnimationFrame(resize);
 }
 applyUi();
-window.addEventListener("resize", () => { if (uiChoice === "auto") applyUi(); });
+window.addEventListener("resize", () => {
+  if (uiChoice === "auto") applyUi();
+});
 
 function resume(): void {
   closeAll();
@@ -833,7 +1127,9 @@ function resume(): void {
 // The pause screen: tabs for the game, sound and display.
 type PauseTab = "game" | "sound" | "display";
 const PAUSE_TABS: { id: PauseTab; label: string }[] = [
-  { id: "game", label: "▶ Game" }, { id: "sound", label: "🔊 Sound" }, { id: "display", label: "🔍 Display" },
+  { id: "game", label: "▶ Game" },
+  { id: "sound", label: "🔊 Sound" },
+  { id: "display", label: "🔍 Display" },
 ];
 let pauseTab: PauseTab = "game";
 /** Which row of the pause screen the keys and controller are on: -1 is none (Enter resumes). */
@@ -850,7 +1146,17 @@ const settingTick = () => {
   g.bus.emit({ type: "MenuSound", sound: "setting" });
 };
 
-function slider(key: string, icon: string, name: string, sub: string, value: number, min: number, max: number, step: number, shown: string): string {
+function slider(
+  key: string,
+  icon: string,
+  name: string,
+  sub: string,
+  value: number,
+  min: number,
+  max: number,
+  step: number,
+  shown: string,
+): string {
   return `<label class="set-row"><span class="set-name">${icon} ${name}<small>${sub}</small></span>
     <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-set="${key}">
     <b class="set-val" data-val="${key}">${shown}</b></label>`;
@@ -894,90 +1200,165 @@ function openPause(fromTitle = false): void {
       title: fromTitle ? "Options" : "Paused",
       subtitle: fromTitle ? "Sound, display, and how to play" : "The clock is stopped. Change a setting, or resume",
       modal: true,
-      tabs: { list: PAUSE_TABS.map((t) => ({ id: t.id, label: t.label })), current: pauseTab, pick: (id) => { pauseTab = id as PauseTab; pauseFocus = -1; redraw(); } },
+      tabs: {
+        list: PAUSE_TABS.map((t) => ({ id: t.id, label: t.label })),
+        current: pauseTab,
+        pick: (id) => {
+          pauseTab = id as PauseTab;
+          pauseFocus = -1;
+          redraw();
+        },
+      },
       cards: panel,
-        onPick: (v) => {
-          const [k] = v.split(":");
-          settingTick();
-          if (k === "objectives") { g.showObjectives = !g.showObjectives; redraw(); }
-          else if (k === "keys") openKeys(true);
-          else if (k === "restart") askChoice({
+      onPick: (v) => {
+        const [k] = v.split(":");
+        settingTick();
+        if (k === "objectives") {
+          g.showObjectives = !g.showObjectives;
+          redraw();
+        } else if (k === "keys") openKeys(true);
+        else if (k === "restart")
+          askChoice({
             title: "Start over?",
             body: `<p>The inn, the purse, the journal and every regular you've met are forgotten, and a new game begins.</p><p class="muted">This can't be undone.</p>`,
-            confirm: "Start over", cancel: "Keep playing", danger: true, onConfirm: resetAndReload, onCancel: () => back(),
+            confirm: "Start over",
+            cancel: "Keep playing",
+            danger: true,
+            onConfirm: resetAndReload,
+            onCancel: () => back(),
           });
-          else if (k === "howto") openMenu({ title: "How to play", body: welcomeBody(), items: [{ label: "Back", button: "secondary", cancel: true, action: () => back() }] });
-          else if (k === "mute") { toggleMute(); redraw(); }
-          else if (k === "iso") { toggleIso(); redraw(); }
-          else if (k === "turn") { turnCamera(1); redraw(); }
-          else if (k === "look") {
-            const i = STOPPED_LOOKS.findIndex((l) => l.id === settings.stoppedLook);
-            settings.stoppedLook = STOPPED_LOOKS[(i + 1) % STOPPED_LOOKS.length].id;
-            saveSettings(); applyStoppedLook(); redraw();
+        else if (k === "howto")
+          openMenu({
+            title: "How to play",
+            body: welcomeBody(),
+            items: [{ label: "Back", button: "secondary", cancel: true, action: () => back() }],
+          });
+        else if (k === "mute") {
+          toggleMute();
+          redraw();
+        } else if (k === "iso") {
+          toggleIso();
+          redraw();
+        } else if (k === "turn") {
+          turnCamera(1);
+          redraw();
+        } else if (k === "look") {
+          const i = STOPPED_LOOKS.findIndex((l) => l.id === settings.stoppedLook);
+          settings.stoppedLook = STOPPED_LOOKS[(i + 1) % STOPPED_LOOKS.length].id;
+          saveSettings();
+          applyStoppedLook();
+          redraw();
+        } else if (k === "uiauto") {
+          uiChoice = uiChoice === "auto" ? uiScale() : "auto";
+          saveSettings();
+          applyUi();
+          redraw();
+        }
+      },
+      onKey: (e) => {
+        const root = document.getElementById("menu")!;
+        const rows = [...root.querySelectorAll<HTMLElement>(".set-list > *")];
+        const row = rows[pauseFocus];
+        const slider = row?.querySelector<HTMLInputElement>("input[type=range]");
+        const show = () => rows.forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
+        switch (e.key) {
+          case "ArrowDown":
+          case "s":
+          case "S": {
+            const to = Math.min(rows.length - 1, pauseFocus + 1);
+            if (to !== pauseFocus) hoverTick();
+            pauseFocus = to;
+            show();
+            return true;
           }
-          else if (k === "uiauto") { uiChoice = uiChoice === "auto" ? uiScale() : "auto"; saveSettings(); applyUi(); redraw(); }
-        },
-        onKey: (e) => {
-          const root = document.getElementById("menu")!;
-          const rows = [...root.querySelectorAll<HTMLElement>(".set-list > *")];
-          const row = rows[pauseFocus];
-          const slider = row?.querySelector<HTMLInputElement>("input[type=range]");
-          const show = () => rows.forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
-          switch (e.key) {
-            case "ArrowDown": case "s": case "S": {
-              const to = Math.min(rows.length - 1, pauseFocus + 1);
-              if (to !== pauseFocus) hoverTick();
-              pauseFocus = to; show(); return true;
-            }
-            case "ArrowUp": case "w": case "W": {
-              const to = Math.max(-1, pauseFocus - 1);
-              if (to !== pauseFocus && to >= 0) hoverTick();
-              pauseFocus = to; show(); return true;
-            }
-            case "ArrowLeft": case "ArrowRight": case "a": case "A": case "d": case "D": {
-              if (!slider) return true;
-              const dir = e.key === "ArrowLeft" || e.key.toLowerCase() === "a" ? -1 : 1;
-              const v = Math.max(Number(slider.min), Math.min(Number(slider.max), Number(slider.value) + dir * Number(slider.step || 1)));
-              slider.value = String(v);
-              slider.dispatchEvent(new Event("input"));
-              slider.dispatchEvent(new Event("change"));
-              return true;
-            }
-            case " ": case "Enter":
-              if (!row || slider) return e.key === " "; // nothing picked: Enter (□) resumes
-              row.click();
-              return true;
+          case "ArrowUp":
+          case "w":
+          case "W": {
+            const to = Math.max(-1, pauseFocus - 1);
+            if (to !== pauseFocus && to >= 0) hoverTick();
+            pauseFocus = to;
+            show();
+            return true;
           }
-          return false;
-        },
-        onMount: (root) => {
-          root.querySelectorAll<HTMLElement>(".set-list > *").forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
-          root.querySelectorAll<HTMLElement>(".set-list > *, .menu-btn").forEach((el) => {
-            const id = el.dataset.pick ?? el.querySelector<HTMLElement>("[data-set]")?.dataset.set ?? el.textContent ?? "";
-            el.addEventListener("pointerenter", () => { if (id !== pauseHovered) hoverTick(); pauseHovered = id; });
-            el.addEventListener("pointerleave", () => { pauseHovered = ""; });
+          case "ArrowLeft":
+          case "ArrowRight":
+          case "a":
+          case "A":
+          case "d":
+          case "D": {
+            if (!slider) return true;
+            const dir = e.key === "ArrowLeft" || e.key.toLowerCase() === "a" ? -1 : 1;
+            const v = Math.max(
+              Number(slider.min),
+              Math.min(Number(slider.max), Number(slider.value) + dir * Number(slider.step || 1)),
+            );
+            slider.value = String(v);
+            slider.dispatchEvent(new Event("input"));
+            slider.dispatchEvent(new Event("change"));
+            return true;
+          }
+          case " ":
+          case "Enter":
+            if (!row || slider) return e.key === " "; // nothing picked: Enter (□) resumes
+            row.click();
+            return true;
+        }
+        return false;
+      },
+      onMount: (root) => {
+        root
+          .querySelectorAll<HTMLElement>(".set-list > *")
+          .forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
+        root.querySelectorAll<HTMLElement>(".set-list > *, .menu-btn").forEach((el) => {
+          const id =
+            el.dataset.pick ?? el.querySelector<HTMLElement>("[data-set]")?.dataset.set ?? el.textContent ?? "";
+          el.addEventListener("pointerenter", () => {
+            if (id !== pauseHovered) hoverTick();
+            pauseHovered = id;
           });
-          root.querySelectorAll<HTMLInputElement>("input[data-set]").forEach((el) => {
-            const key = el.dataset.set!;
-            const label = root.querySelector<HTMLElement>(`[data-val="${key}"]`);
-            el.oninput = () => {
-              const v = Number(el.value) / 100;
-              settingTick();
-              if (key === "ui") { if (label) label.textContent = `${Math.round(v * 100)}%`; return; } // applied on release: resizing mid-drag jumps the slider
-              if (key === "zoom") { setZoom(v); if (label) label.textContent = `${Math.round(zoom() * 100)}%`; return; }
-              settings[key as VolumeKey] = v;
-              if (label) label.textContent = pct(v);
-              applySound();
-            };
-            el.onchange = () => {
-              if (key === "ui") { uiChoice = Number(el.value) / 100; applyUi(); }
-              saveSettings();
-              el.blur(); // so P and Esc reach the game again
-              if (key === "ui") redraw();
-            };
+          el.addEventListener("pointerleave", () => {
+            pauseHovered = "";
           });
-        },
-      confirm: fromTitle ? { label: "Back", run: () => { closeAll(); openTitle(); } } : { label: "Resume", run: () => resume() },
+        });
+        root.querySelectorAll<HTMLInputElement>("input[data-set]").forEach((el) => {
+          const key = el.dataset.set!;
+          const label = root.querySelector<HTMLElement>(`[data-val="${key}"]`);
+          el.oninput = () => {
+            const v = Number(el.value) / 100;
+            settingTick();
+            if (key === "ui") {
+              if (label) label.textContent = `${Math.round(v * 100)}%`;
+              return;
+            } // applied on release: resizing mid-drag jumps the slider
+            if (key === "zoom") {
+              setZoom(v);
+              if (label) label.textContent = `${Math.round(zoom() * 100)}%`;
+              return;
+            }
+            settings[key as VolumeKey] = v;
+            if (label) label.textContent = pct(v);
+            applySound();
+          };
+          el.onchange = () => {
+            if (key === "ui") {
+              uiChoice = Number(el.value) / 100;
+              applyUi();
+            }
+            saveSettings();
+            el.blur(); // so P and Esc reach the game again
+            if (key === "ui") redraw();
+          };
+        });
+      },
+      confirm: fromTitle
+        ? {
+            label: "Back",
+            run: () => {
+              closeAll();
+              openTitle();
+            },
+          }
+        : { label: "Resume", run: () => resume() },
       cancel: false,
     };
   };
@@ -986,37 +1367,91 @@ function openPause(fromTitle = false): void {
 
 // Every key and control in one place (H, or the pause screen). The side panel keeps just a line.
 const KEYS: { group: string; rows: [string, string][] }[] = [
-  { group: "Getting about", rows: [
-    ["Click / tap the floor", "walk there (double: run)"], ["Right-click", "stop"], ["WASD or arrows", "walk"], ["Shift", "run"],
-    ["Hold Alt", "Innsight: read the room (Shift+Alt: with what only a debugger sees)"],
-  ] },
-  { group: "Using things", rows: [
-    ["Click / tap a thing or person", "go and use it"], ["Space", "use what's in reach: serve, pick up, pour, cook"],
-    ["Tab", "pick between things in reach · in menus: switch tabs (PageUp/PageDown: the tabs inside)"], ["Hold Space / hold the mouse", "hurry cooking · clean a mess"], ["Hold F", "hurry what's cooking (Tab picks one part of a stove: the hob, the kettle)"],
-  ] },
-  { group: "Serving", rows: [
-    ["E", "garnish a drink (at the counter)"], ["C", "offer something unasked"],
-    ["R (or Q)", "put down: a dish back where you picked it up, or else a tray on the nearest spot"], ["X", "empty a pot, urn or kettle"],
-  ] },
-  { group: "Arranging the inn", rows: [
-    ["G", "start placing hardware (from anywhere)"], ["Click", "pick up a piece, then click where it goes"], ["Wheel · pointer at the edge", "zoom · pan the view"], ["B", "buy something else"], ["A", "another of what you just placed"],
-    ["Delete", `sell the piece in hand (${SELL_BACK_SHARE_WORDS} its price)`], ["Esc", "put it back · finish"],
-  ] },
-  { group: "Looking", rows: [
-    ["Wheel / pinch / [ ]", "zoom"], ["V", "top-down or isometric"], [", .", "turn the isometric camera"],
-  ] },
-  { group: "Controller (PS5 or similar)", rows: [
-    ["Left stick", "walk (all the way: run)"], ["Hold L2", "Innsight: read the room (R2: with what only a debugger sees)"], ["✕", "use, like Space (hold: hurry, clean)"],
-    ["L1 / R1", "pick between things in reach · menu tabs"],
-    ["D-pad ← →, ↑", "choose a card, play it"], ["D-pad ↓ / hold ↓", "put down (a dish back, or a tray) / empty a pot"], ["Right stick", "zoom ↑↓ · turn the camera ←→"],
-    ["In menus", "D-pad over the cards · ✕ pick · □ confirm (Cook, Send order…) · △ the other button · ○ cancel, back or close · L3 take one off"],
-    ["L1 / R1 · L2 / R2", "in menus: tabs · the tabs inside them (the meals)"],
-    ["R3 · Options · touchpad or Create", "isometric · pause · this list"], ["L3", "start placing hardware"], ["Arranging", "left stick moves the cursor (to the edge: pans) · right stick zooms · ✕ click · □ buy · △ what's waiting · L2 sell it"],
-  ] },
-  { group: "The day", rows: [
-    ["J", "journal"], ["K", "calendar"], ["O", "today's list in the log"], ["− / =", "slower / faster"],
-    ["M", "sound on or off"], ["P / Esc", "pause and settings"], ["H", "this list"], ["` / F2", "debug"],
-  ] },
+  {
+    group: "Getting about",
+    rows: [
+      ["Click / tap the floor", "walk there (double: run)"],
+      ["Right-click", "stop"],
+      ["WASD or arrows", "walk"],
+      ["Shift", "run"],
+      ["Hold Alt", "Innsight: read the room (Shift+Alt: with what only a debugger sees)"],
+    ],
+  },
+  {
+    group: "Using things",
+    rows: [
+      ["Click / tap a thing or person", "go and use it"],
+      ["Space", "use what's in reach: serve, pick up, pour, cook"],
+      ["Tab", "pick between things in reach · in menus: switch tabs (PageUp/PageDown: the tabs inside)"],
+      ["Hold Space / hold the mouse", "hurry cooking · clean a mess"],
+      ["Hold F", "hurry what's cooking (Tab picks one part of a stove: the hob, the kettle)"],
+    ],
+  },
+  {
+    group: "Serving",
+    rows: [
+      ["E", "garnish a drink (at the counter)"],
+      ["C", "offer something unasked"],
+      ["R (or Q)", "put down: a dish back where you picked it up, or else a tray on the nearest spot"],
+      ["X", "empty a pot, urn or kettle"],
+    ],
+  },
+  {
+    group: "Arranging the inn",
+    rows: [
+      ["G", "start placing hardware (from anywhere)"],
+      ["Click", "pick up a piece, then click where it goes"],
+      ["Wheel · pointer at the edge", "zoom · pan the view"],
+      ["B", "buy something else"],
+      ["A", "another of what you just placed"],
+      ["Delete", `sell the piece in hand (${SELL_BACK_SHARE_WORDS} its price)`],
+      ["Esc", "put it back · finish"],
+    ],
+  },
+  {
+    group: "Looking",
+    rows: [
+      ["Wheel / pinch / [ ]", "zoom"],
+      ["V", "top-down or isometric"],
+      [", .", "turn the isometric camera"],
+    ],
+  },
+  {
+    group: "Controller (PS5 or similar)",
+    rows: [
+      ["Left stick", "walk (all the way: run)"],
+      ["Hold L2", "Innsight: read the room (R2: with what only a debugger sees)"],
+      ["✕", "use, like Space (hold: hurry, clean)"],
+      ["L1 / R1", "pick between things in reach · menu tabs"],
+      ["D-pad ← →, ↑", "choose a card, play it"],
+      ["D-pad ↓ / hold ↓", "put down (a dish back, or a tray) / empty a pot"],
+      ["Right stick", "zoom ↑↓ · turn the camera ←→"],
+      [
+        "In menus",
+        "D-pad over the cards · ✕ pick · □ confirm (Cook, Send order…) · △ the other button · ○ cancel, back or close · L3 take one off",
+      ],
+      ["L1 / R1 · L2 / R2", "in menus: tabs · the tabs inside them (the meals)"],
+      ["R3 · Options · touchpad or Create", "isometric · pause · this list"],
+      ["L3", "start placing hardware"],
+      [
+        "Arranging",
+        "left stick moves the cursor (to the edge: pans) · right stick zooms · ✕ click · □ buy · △ what's waiting · L2 sell it",
+      ],
+    ],
+  },
+  {
+    group: "The day",
+    rows: [
+      ["J", "journal"],
+      ["K", "calendar"],
+      ["O", "today's list in the log"],
+      ["− / =", "slower / faster"],
+      ["M", "sound on or off"],
+      ["P / Esc", "pause and settings"],
+      ["H", "this list"],
+      ["` / F2", "debug"],
+    ],
+  },
 ];
 function openKeys(fromPause = false): void {
   const html = `<div class="keys">${KEYS.map((k) => `<div class="keys-group"><h4>${padText(k.group)}</h4>${k.rows.map(([key, what]) => `<div class="keys-row"><b>${padText(key)}</b><span>${padText(what)}</span></div>`).join("")}</div>`).join("")}</div>`;
@@ -1033,27 +1468,75 @@ function openKeys(fromPause = false): void {
 const touch = window.matchMedia("(pointer: coarse)").matches;
 function basicsCards(): CardSpec[] {
   return [
-    { pick: "order", icon: "🧾", name: "Guests Order", fact: "Food at tables, drinks at the counter",
-      body: `<div class="desc">Cook it in the kitchen, pour it at the taps, carry it over on your two trays.</div>` },
-    { pick: "tastes", icon: "🎭", name: "Hidden Tastes", fact: "What goes in decides how it lands",
-      body: `<div class="desc">Watch how people react. Your journal remembers; hold ${padActive() ? "L2" : "Alt"} to read the room.</div>` },
-    { pick: "coin", icon: "🪙", name: "Coin", fact: "They pay for what they order",
-      body: `<div class="desc">A delighted guest tips. Spend it at the desk on supplies and equipment.</div>` },
-    { pick: "rush", icon: "🌿", name: "No Rush", fact: "Nothing burns, nothing is ruined",
-      body: `<div class="desc">The Today list on the left shows where to start.</div>` },
+    {
+      pick: "order",
+      icon: "🧾",
+      name: "Guests Order",
+      fact: "Food at tables, drinks at the counter",
+      body: `<div class="desc">Cook it in the kitchen, pour it at the taps, carry it over on your two trays.</div>`,
+    },
+    {
+      pick: "tastes",
+      icon: "🎭",
+      name: "Hidden Tastes",
+      fact: "What goes in decides how it lands",
+      body: `<div class="desc">Watch how people react. Your journal remembers; hold ${padActive() ? "L2" : "Alt"} to read the room.</div>`,
+    },
+    {
+      pick: "coin",
+      icon: "🪙",
+      name: "Coin",
+      fact: "They pay for what they order",
+      body: `<div class="desc">A delighted guest tips. Spend it at the desk on supplies and equipment.</div>`,
+    },
+    {
+      pick: "rush",
+      icon: "🌿",
+      name: "No Rush",
+      fact: "Nothing burns, nothing is ruined",
+      body: `<div class="desc">The Today list on the left shows where to start.</div>`,
+    },
   ];
 }
 function dayOutline(): string {
   const day = [
-    ["🌅", "6:00", "wake up"], ["📜", "", "choose the menu"], ["🍲", "", "start the pots"], ["🚪", "", "open the door"],
-    ["🍺", "", "serve"], ["🔔", "", "last call"], ["🌙", "2:00", "turn in"],
-  ].map(([icon, time, what]) => `<li><span class="wd-ic">${icon}</span><b>${time}</b><span>${what}</span></li>`).join("");
+    ["🌅", "6:00", "wake up"],
+    ["📜", "", "choose the menu"],
+    ["🍲", "", "start the pots"],
+    ["🚪", "", "open the door"],
+    ["🍺", "", "serve"],
+    ["🔔", "", "last call"],
+    ["🌙", "2:00", "turn in"],
+  ]
+    .map(([icon, time, what]) => `<li><span class="wd-ic">${icon}</span><b>${time}</b><span>${what}</span></li>`)
+    .join("");
   return `<ol class="wl-day">${day}</ol>`;
 }
 function keysLine(): string {
-  const keys = touch ? [["Tap", "walk · use"], ["Double tap", "run"], ["Hold", "hurry · clean"]]
-    : padActive() ? [["Left stick", "walk"], ["✕", "use"], ["□", "hurry"], ["L1 R1", "pick"], ["L2", "read the room"], ["Options", "pause"]]
-    : [["WASD", "walk"], ["Space", "use"], ["F", "hurry"], ["Tab", "pick"], ["Alt", "read the room"], ["P", "pause"], ["H", "all keys"]];
+  const keys = touch
+    ? [
+        ["Tap", "walk · use"],
+        ["Double tap", "run"],
+        ["Hold", "hurry · clean"],
+      ]
+    : padActive()
+      ? [
+          ["Left stick", "walk"],
+          ["✕", "use"],
+          ["□", "hurry"],
+          ["L1 R1", "pick"],
+          ["L2", "read the room"],
+          ["Options", "pause"],
+        ]
+      : [
+          ["WASD", "walk"],
+          ["Space", "use"],
+          ["F", "hurry"],
+          ["Tab", "pick"],
+          ["Alt", "read the room"],
+          ["P", "pause"],
+          ["H", "all keys"],
+        ];
   return `<div class="wl-keys">${keys.map(([k, what]) => `<span><kbd>${padGlyphs(k)}</kbd>${what}</span>`).join("")}</div>`;
 }
 /** How to play, from the pause menu: a day in outline, the basics, the keys. */
@@ -1072,12 +1555,19 @@ function welcomeBody(): string {
 const RESET_FLAG = "inn-reset";
 function resetAndReload(): void {
   resetSave();
-  try { sessionStorage.setItem(RESET_FLAG, "1"); } catch { /* storage off */ }
+  try {
+    sessionStorage.setItem(RESET_FLAG, "1");
+  } catch {
+    /* storage off */
+  }
   location.reload();
 }
 /** Play has begun: the outside (weather, street) is heard from here on, not over the title and the setup. */
 let inTavern = false;
-function enterTavern(): void { inTavern = true; document.body.classList.remove("starting"); }
+function enterTavern(): void {
+  inTavern = true;
+  document.body.classList.remove("starting");
+}
 setCardSound((sound) => g.bus.emit({ type: "MenuSound", sound }));
 
 /** The basics, as cards to keep: once the setup's done (here you go), or when the tutorial ends (well done). */
@@ -1090,15 +1580,23 @@ function openBasics(afterTutorial: boolean): void {
       ? "You've served your first guest, and the rest is yours to find out. Here's the short version, to keep; it's under How to play in the pause menu too."
       : "Here's how a day goes, in short. It's under How to play in the pause menu whenever you want it.",
     above: dayOutline(),
-    cards: [...basicsCards(), {
-      pick: "go", icon: afterTutorial ? "🍀" : "🔑", name: afterTutorial ? "Carry on" : "Start the day", fact: afterTutorial ? "Back to your inn" : "The doors are yours to open",
-      body: `<div class="desc">${afterTutorial ? "Try new dishes, mind the weather, and keep striving for a Delight." : "Set the bill of fare at the desk, start a pot, and open the front door."}</div>`,
-    }],
+    cards: [
+      ...basicsCards(),
+      {
+        pick: "go",
+        icon: afterTutorial ? "🍀" : "🔑",
+        name: afterTutorial ? "Carry on" : "Start the day",
+        fact: afterTutorial ? "Back to your inn" : "The doors are yours to open",
+        body: `<div class="desc">${afterTutorial ? "Try new dishes, mind the weather, and keep striving for a Delight." : "Set the bill of fare at the desk, start a pot, and open the front door."}</div>`,
+      },
+    ],
     focus: 4,
     playable: ["go"],
     hint: afterTutorial ? "Play Carry on when you're ready" : "Play Start the day when you're ready",
     below: keysLine(),
-    onPlay: () => { g.modal = false; },
+    onPlay: () => {
+      g.modal = false;
+    },
   });
 }
 
@@ -1109,15 +1607,32 @@ function openAbout(dealAfterMs = 0): void {
     dealAfterMs,
     kicker: "A new game",
     title: "The Travelling Inn (prototype)",
-    subtitle: "A cosy game about keeping an inn, soup to nuts: cook, pour and serve—getting to know whoever comes through your doors.",
+    subtitle:
+      "A cosy game about keeping an inn, soup to nuts: cook, pour and serve—getting to know whoever comes through your doors.",
     above: `<ul class="ab-pillars">${[
       ["🍲", "Cook and serve", "Stew on the hob, tea in the kettle, ale at the tap. Carry it out on your two trays."],
-      ["🎭", "Learn your guests", "Everyone has their own tastes, and nobody tells you outright. Watch, remember, delight them."],
-      ["⛅", "Weather the year", "Rain, snow and summer heat change who comes in, what they want, and how warm to keep the room."],
+      [
+        "🎭",
+        "Learn your guests",
+        "Everyone has their own tastes, and nobody tells you outright. Watch, remember, delight them.",
+      ],
+      [
+        "⛅",
+        "Weather the year",
+        "Rain, snow and summer heat change who comes in, what they want, and how warm to keep the room.",
+      ],
       ["🪙", "Grow the place", "Spend what you earn on supplies, better hardware, and a snugger old inn."],
-    ].map(([icon, name, line]) => `<li><span class="ab-ic">${icon}</span><b>${name}</b><span>${line}</span></li>`).join("")}</ul>`,
+    ]
+      .map(([icon, name, line]) => `<li><span class="ab-ic">${icon}</span><b>${name}</b><span>${line}</span></li>`)
+      .join("")}</ul>`,
     cards: [
-      { pick: "deal", icon: "🗺️", name: "Set up your inn", fact: "Where, which, when", body: `<div class="desc">You'll be dealt a few cards: where your inn stands, its size, the season you open in, and a guided first day if you like.</div>` },
+      {
+        pick: "deal",
+        icon: "🗺️",
+        name: "Set up your inn",
+        fact: "Where, which, when",
+        body: `<div class="desc">You'll be dealt a few cards: where your inn stands, its size, the season you open in, and a guided first day if you like.</div>`,
+      },
     ],
     hint: "Play the card to set up your inn",
     onBack: openTitle,
@@ -1139,10 +1654,17 @@ function settle(d: Dealt): void {
   beginDay(g); // the morning again, at the chosen place and season
   save(g);
   g.modal = true;
-  openNewspaper(g, { guided: d.guided, foldTo: "start the day", onDone: () => {
-    g.modal = false;
-    if (d.guided) { startWalkthrough(g); save(g); } else openBasics(false);
-  } });
+  openNewspaper(g, {
+    guided: d.guided,
+    foldTo: "start the day",
+    onDone: () => {
+      g.modal = false;
+      if (d.guided) {
+        startWalkthrough(g);
+        save(g);
+      } else openBasics(false);
+    },
+  });
 }
 
 /** Back to the inn as it was saved, with the tutorial picked up if it was under way. */
@@ -1155,20 +1677,38 @@ function carryOn(): void {
   askChoice({
     title: "Carry on with the tutorial?",
     body: `<p>You were on step ${step + 1} of ${STEPS.length}. Pick it up where you left off, or carry on without it.</p>`,
-    confirm: "Yes, carry on", cancel: "No, skip it", onConfirm: () => { startWalkthrough(g, step); save(g); closeAll(); }, onCancel: () => { save(g); closeAll(); },
+    confirm: "Yes, carry on",
+    cancel: "No, skip it",
+    onConfirm: () => {
+      startWalkthrough(g, step);
+      save(g);
+      closeAll();
+    },
+    onCancel: () => {
+      save(g);
+      closeAll();
+    },
   });
 }
 
 /** A new game: with an inn saved, after asking (the page starts afresh, on setting up the new inn). */
 function newGame(): void {
-  if (!g.location) { openAbout(SOUND_TUNING.newGameDealAfterMs); return; }
+  if (!g.location) {
+    openAbout(SOUND_TUNING.newGameDealAfterMs);
+    return;
+  }
   g.modal = true;
   askChoice({
     title: "Start a new game?",
     body: `<p>Your inn at the ${g.loc.name.toLowerCase()}, its purse, the journal and every regular you've met are forgotten.</p><p class="muted">This can't be undone.</p>`,
-    confirm: "Start a new game", cancel: "Keep my inn", danger: true,
+    confirm: "Start a new game",
+    cancel: "Keep my inn",
+    danger: true,
     onConfirm: resetAndReload,
-    onCancel: () => { closeAll(); openTitle(); },
+    onCancel: () => {
+      closeAll();
+      openTitle();
+    },
   });
 }
 
@@ -1182,33 +1722,48 @@ function openTitle(): void {
     subtitle: saved ? `Your inn at the ${g.loc.name.toLowerCase()} is waiting.` : "A cosy inn-keeping game.",
     buttons: [
       ...(saved ? [{ pick: "continue", label: "Continue", note: `Day ${g.day} · ${shortDate(g.date)}` }] : []),
-      { pick: "new", label: "New game", note: saved ? "Start afresh; your saved inn is forgotten" : "Open your own inn", sound: saved ? undefined : "newGame", hover: "hoverSpecial" },
+      {
+        pick: "new",
+        label: "New game",
+        note: saved ? "Start afresh; your saved inn is forgotten" : "Open your own inn",
+        sound: saved ? undefined : "newGame",
+        hover: "hoverSpecial",
+      },
       { pick: "options", label: "Options", note: "Sound, display and keys" },
     ],
     onPick: (pick) => {
       unlockAudio();
       if (pick === "continue") carryOn();
       else if (pick === "new") newGame();
-      else { g.modal = true; openPause(true); }
+      else {
+        g.modal = true;
+        openPause(true);
+      }
     },
   });
 }
 
 let justReset = false;
-try { justReset = sessionStorage.getItem(RESET_FLAG) === "1"; sessionStorage.removeItem(RESET_FLAG); } catch { /* storage off */ }
+try {
+  justReset = sessionStorage.getItem(RESET_FLAG) === "1";
+  sessionStorage.removeItem(RESET_FLAG);
+} catch {
+  /* storage off */
+}
 if (justReset) openAbout();
-else openPressAnyKey({
-  kicker: "Welcome to",
-  title: "The Travelling Inn",
-  note: [
-    "Hei! Thanks for trying this out.\nThis is a very very early prototype—no art, but plenty of sounds, for example.\nThe goal is to test the systems, and find out if the loops I envision are fun to go through.",
-    "Right now, it's a small experience filled with systems you might not realize at first.\nYou cook, you clean, you choose the menu, you decide the open hours, order supplies in, arrange tables, etc. Even warmth is something to consider.",
-    "I hope you have fun—even for a little bit. That would've made it worth it already.\nIf you do—have fun, that is—let me know!",
-    "Cheers and good luck, Inn Keeper =D",
-  ],
-  ready: () => soundsReady(SETUP_SOUNDS, SOUND_TUNING.pressAnyKeyWaitMs),
-  onGo: openTitle,
-});
+else
+  openPressAnyKey({
+    kicker: "Welcome to",
+    title: "The Travelling Inn",
+    note: [
+      "Hei! Thanks for trying this out.\nThis is a very very early prototype—no art, but plenty of sounds, for example.\nThe goal is to test the systems, and find out if the loops I envision are fun to go through.",
+      "Right now, it's a small experience filled with systems you might not realize at first.\nYou cook, you clean, you choose the menu, you decide the open hours, order supplies in, arrange tables, etc. Even warmth is something to consider.",
+      "I hope you have fun—even for a little bit. That would've made it worth it already.\nIf you do—have fun, that is—let me know!",
+      "Cheers and good luck, Inn Keeper =D",
+    ],
+    ready: () => soundsReady(SETUP_SOUNDS, SOUND_TUNING.pressAnyKeyWaitMs),
+    onGo: openTitle,
+  });
 
 let last = performance.now();
 let hudTimer = 0;
@@ -1222,8 +1777,11 @@ function frame(now: number): void {
   // Cleaning is a hold (Space, mouse or finger) on something dirty; a quick tap does the other thing.
   // A wipe under way keeps going on the same thing, even if a guest there starts wanting something.
   const wiping = g.cleaning && holding() ? findTargets(g).find((t) => targetId(t) === g.cleaning!.targetId) : undefined;
-  const cleaningWhat = !holding() ? null : wiping ?? (mouseHeld ? messAt(mouseAt) : null) ?? (g.holdingSpace ? target : null);
-  if (cleaningWhat && !g.paused && !g.modal && !menuOpen() && cleanable(g, cleaningWhat)) cleanStep(g, cleaningWhat, realDt);
+  const cleaningWhat = !holding()
+    ? null
+    : (wiping ?? (mouseHeld ? messAt(mouseAt) : null) ?? (g.holdingSpace ? target : null));
+  if (cleaningWhat && !g.paused && !g.modal && !menuOpen() && cleanable(g, cleaningWhat))
+    cleanStep(g, cleaningWhat, realDt);
   else if (g.cleaning && (!cleaningWhat || targetId(cleaningWhat) !== g.cleaning.targetId)) g.cleaning = null;
   if (!g.paused) updatePour(g, realDt);
   updateWinding(g, realDt);
@@ -1255,11 +1813,16 @@ function frame(now: number): void {
   soundscape(g, realDt, inTavern);
   const lens = updateInsight(realDt);
   edgePan(realDt);
-  view = settings.iso ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0, pan) : computeView(canvas, g, 22, statusClearance(), zoom() * lens, pan);
+  view = settings.iso
+    ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0, pan)
+    : computeView(canvas, g, 22, statusClearance(), zoom() * lens, pan);
   if (pan.x || pan.y) {
     // Only as far as the map goes: what the edge stopped doesn't build up.
-    const still = settings.iso ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0) : computeView(canvas, g, 22, statusClearance(), zoom() * lens);
-    pan.x = still.ox - view.ox; pan.y = still.oy - view.oy;
+    const still = settings.iso
+      ? computeIsoView(canvas, g, 34, statusClearance(), zoom() * lens, settings.rot ?? 0)
+      : computeView(canvas, g, 22, statusClearance(), zoom() * lens);
+    pan.x = still.ox - view.ox;
+    pan.y = still.oy - view.oy;
   }
   (view.iso ? drawIso : draw)(ctx, g, view, g.arranging ? null : target, clickDest);
   drawArrange(ctx, g, view);

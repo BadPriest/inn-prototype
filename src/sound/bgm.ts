@@ -14,14 +14,20 @@ let quiet = BGM.quietSeconds; // real seconds without any music: a full spell at
 
 /** Something else is the music for a moment (the turning-in jingle): fade out, and count the quiet afresh. */
 export function hushBgm(fadeMs = BGM.hushMs): void {
-  if (track) { stop(track, fadeMs); track = null; }
+  if (track) {
+    stop(track, fadeMs);
+    track = null;
+  }
   quiet = 0;
 }
 
 export function bgmSound(g: Game, realDt: number, inMenus: boolean): void {
   // The gramophone is playing, or being wound: it's the music now.
   if (g.gramophone.on || g.winding) {
-    if (track) { stop(track, BGM.fadeOutMs); track = null; }
+    if (track) {
+      stop(track, BGM.fadeOutMs);
+      track = null;
+    }
     quiet = 0;
     return;
   }

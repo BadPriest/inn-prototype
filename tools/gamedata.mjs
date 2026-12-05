@@ -7,7 +7,18 @@ import Ajv from "ajv";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dataDir = join(root, "data");
-const FILES = ["dishes", "ingredients", "spoilage", "economy", "equipment", "suppliers", "locations", "walkthrough", "skills", "building"];
+const FILES = [
+  "dishes",
+  "ingredients",
+  "spoilage",
+  "economy",
+  "equipment",
+  "suppliers",
+  "locations",
+  "walkthrough",
+  "skills",
+  "building",
+];
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const ajv = new Ajv({ allErrors: true, strict: false });
@@ -26,7 +37,12 @@ for (const name of FILES) {
     continue;
   }
   const validate = ajv.compile(readJson(join(dataDir, "schemas", `${name}.schema.json`)));
-  if (!validate(json)) for (const e of validate.errors) fail(name, `${readablePath(json, e.instancePath)} ${e.message}${e.params?.additionalProperty ? ` ("${e.params.additionalProperty}")` : ""}`);
+  if (!validate(json))
+    for (const e of validate.errors)
+      fail(
+        name,
+        `${readablePath(json, e.instancePath)} ${e.message}${e.params?.additionalProperty ? ` ("${e.params.additionalProperty}")` : ""}`,
+      );
   delete json.$schema;
   data[name] = json;
 }
@@ -35,10 +51,14 @@ if (errors.length) finish("Fix these first; the checks between files run once ea
 function readablePath(json, path) {
   if (!path) return "(top)";
   let node = json;
-  return path.split("/").slice(1).map((key) => {
-    node = node?.[key];
-    return node && typeof node === "object" && typeof node.id === "string" ? node.id : key;
-  }).join(" › ");
+  return path
+    .split("/")
+    .slice(1)
+    .map((key) => {
+      node = node?.[key];
+      return node && typeof node === "object" && typeof node.id === "string" ? node.id : key;
+    })
+    .join(" › ");
 }
 
 const { dishes, ingredients, spoilage, equipment, suppliers, locations } = data;
@@ -64,22 +84,33 @@ const ingredientById = new Map(ingredients.ingredients.map((i) => [i.id, i]));
 
 for (const i of ingredients.ingredients) {
   for (const r of i.roles) if (!roles.has(r)) fail("ingredients", `${i.id} has role "${r}", which isn't in roles`);
-  for (const p of [i.spoilage, i.onceOpened].filter(Boolean)) if (!profiles[p]) fail("ingredients", `${i.id} uses spoilage profile "${p}", which isn't in spoilage.json`);
-  for (const stage of Object.keys(i.spoilageOverrides ?? {})) if (!stagesOf(i.spoilage).includes(stage)) fail("ingredients", `${i.id} overrides stage "${stage}", which its profile "${i.spoilage}" doesn't have`);
-  if (i.garnishFor && !i.roles.includes("garnish")) fail("ingredients", `${i.id} has garnishFor but not the garnish role`);
+  for (const p of [i.spoilage, i.onceOpened].filter(Boolean))
+    if (!profiles[p]) fail("ingredients", `${i.id} uses spoilage profile "${p}", which isn't in spoilage.json`);
+  for (const stage of Object.keys(i.spoilageOverrides ?? {}))
+    if (!stagesOf(i.spoilage).includes(stage))
+      fail("ingredients", `${i.id} overrides stage "${stage}", which its profile "${i.spoilage}" doesn't have`);
+  if (i.garnishFor && !i.roles.includes("garnish"))
+    fail("ingredients", `${i.id} has garnishFor but not the garnish role`);
 }
 
 for (const [id, p] of Object.entries(profiles)) {
-  for (const stage of Object.keys(p.stages)) if (!spoilage.stageEffects[stage] && !p.stageEffects?.[stage]) fail("spoilage", `profile ${id} has stage "${stage}" with no effects`);
+  for (const stage of Object.keys(p.stages))
+    if (!spoilage.stageEffects[stage] && !p.stageEffects?.[stage])
+      fail("spoilage", `profile ${id} has stage "${stage}" with no effects`);
 }
 
 function checkUse(dish, use, where) {
-  if (use.id && !ingredientById.has(use.id)) return fail("dishes", `${dish} ${where} uses ingredient "${use.id}", which isn't in ingredients.json`);
-  if (use.role && !roles.has(use.role)) return fail("dishes", `${dish} ${where} uses role "${use.role}", which isn't in ingredients.json roles`);
+  if (use.id && !ingredientById.has(use.id))
+    return fail("dishes", `${dish} ${where} uses ingredient "${use.id}", which isn't in ingredients.json`);
+  if (use.role && !roles.has(use.role))
+    return fail("dishes", `${dish} ${where} uses role "${use.role}", which isn't in ingredients.json roles`);
   if (!use.stages) return;
-  const candidates = use.id ? [ingredientById.get(use.id)] : ingredients.ingredients.filter((i) => i.roles.includes(use.role));
+  const candidates = use.id
+    ? [ingredientById.get(use.id)]
+    : ingredients.ingredients.filter((i) => i.roles.includes(use.role));
   for (const stage of use.stages) {
-    if (!candidates.some((i) => stagesOf(i.spoilage).includes(stage))) fail("dishes", `${dish} ${where} accepts stage "${stage}", which no matching ingredient's spoilage profile has`);
+    if (!candidates.some((i) => stagesOf(i.spoilage).includes(stage)))
+      fail("dishes", `${dish} ${where} accepts stage "${stage}", which no matching ingredient's spoilage profile has`);
   }
 }
 for (const d of dishes.dishes) {
@@ -89,38 +120,49 @@ for (const d of dishes.dishes) {
       const { pick, options } = d.ingredients[g];
       options.forEach((u) => checkUse(d.id, u, g));
       if (pick[0] > pick[1]) fail("dishes", `${d.id} ${g} picks at least ${pick[0]} but at most ${pick[1]}`);
-      if (pick[1] > options.length) fail("dishes", `${d.id} ${g} picks up to ${pick[1]} from ${options.length} options`);
+      if (pick[1] > options.length)
+        fail("dishes", `${d.id} ${g} picks up to ${pick[1]} from ${options.length} options`);
     }
   }
   if (!d.ingredients && !d.boughtAs) fail("dishes", `${d.id} has neither ingredients nor boughtAs`);
   if (d.ingredients && !d.madeAt) fail("dishes", `${d.id} has ingredients but no madeAt`);
   if (d.madeAt && !d.minutes) fail("dishes", `${d.id} is made at a station but has no minutes`);
-  if (d.boughtAs && !ingredientById.has(d.boughtAs)) fail("dishes", `${d.id} is bought as "${d.boughtAs}", which isn't in ingredients.json`);
-  if (d.spoilage && !profiles[d.spoilage]) fail("dishes", `${d.id} uses spoilage profile "${d.spoilage}", which isn't in spoilage.json`);
-  if (d.tableSnack && d.container !== "table") fail("dishes", `${d.id} is a table snack but its container is "${d.container}"`);
-  if (d.batch?.storedIn && !equipmentIds.has(d.batch.storedIn)) fail("dishes", `${d.id} is stored in "${d.batch.storedIn}", which isn't in equipment.json`);
-  if (d.garnish && !ingredients.ingredients.some((i) => i.garnishFor?.includes(d.container))) fail("dishes", `${d.id} takes a garnish, but no ingredient garnishes a ${d.container}`);
+  if (d.boughtAs && !ingredientById.has(d.boughtAs))
+    fail("dishes", `${d.id} is bought as "${d.boughtAs}", which isn't in ingredients.json`);
+  if (d.spoilage && !profiles[d.spoilage])
+    fail("dishes", `${d.id} uses spoilage profile "${d.spoilage}", which isn't in spoilage.json`);
+  if (d.tableSnack && d.container !== "table")
+    fail("dishes", `${d.id} is a table snack but its container is "${d.container}"`);
+  if (d.batch?.storedIn && !equipmentIds.has(d.batch.storedIn))
+    fail("dishes", `${d.id} is stored in "${d.batch.storedIn}", which isn't in equipment.json`);
+  if (d.garnish && !ingredients.ingredients.some((i) => i.garnishFor?.includes(d.container)))
+    fail("dishes", `${d.id} takes a garnish, but no ingredient garnishes a ${d.container}`);
 }
 
 for (const e of equipment.equipment) {
-  for (const h of e.holds ?? []) if (!dishIds.has(h)) fail("equipment", `${e.id} holds "${h}", which isn't in dishes.json`);
-  if (e.shape && new Set(e.shape.map((row) => row.length)).size > 1) fail("equipment", `${e.id} has shape rows of different lengths`);
+  for (const h of e.holds ?? [])
+    if (!dishIds.has(h)) fail("equipment", `${e.id} holds "${h}", which isn't in dishes.json`);
+  if (e.shape && new Set(e.shape.map((row) => row.length)).size > 1)
+    fail("equipment", `${e.id} has shape rows of different lengths`);
 }
 
 const sellable = new Set([...ingredientIds, ...equipmentIds]);
 const checkInventory = (file, owner, lines) => {
   for (const line of lines) {
-    if (!sellable.has(line.item)) fail(file, `${owner} sells "${line.item}", which is neither an ingredient nor equipment`);
+    if (!sellable.has(line.item))
+      fail(file, `${owner} sells "${line.item}", which is neither an ingredient nor equipment`);
     if (ingredientIds.has(line.item) && !line.pack) fail(file, `${owner} sells ingredient "${line.item}" with no pack`);
   }
 };
 for (const s of suppliers.suppliers) {
   checkInventory("suppliers", s.id, s.inventory);
   if (s.deliveryDays && s.orderBy === undefined) fail("suppliers", `${s.id} delivers but has no orderBy`);
-  if (s.distanceInMinutes !== undefined && !s.openHours) fail("suppliers", `${s.id} can be fetched but has no openHours`);
+  if (s.distanceInMinutes !== undefined && !s.openHours)
+    fail("suppliers", `${s.id} can be fetched but has no openHours`);
 }
 
-for (const id of Object.keys(data.economy.startingPantry)) if (!ingredientIds.has(id)) fail("economy", `startingPantry has "${id}", which isn't in ingredients.json`);
+for (const id of Object.keys(data.economy.startingPantry))
+  if (!ingredientIds.has(id)) fail("economy", `startingPantry has "${id}", which isn't in ingredients.json`);
 
 for (const l of locations.locations) {
   const days = l.seasonDays.reduce((a, b) => a + b, 0);
@@ -136,7 +178,8 @@ uniqueIds("walkthrough", data.walkthrough.steps);
 {
   const { startKnown, recipes } = data.skills;
   const learnable = new Set();
-  for (const id of startKnown) if (!dishIds.has(id)) fail("skills", `startKnown has "${id}", which isn't in dishes.json`);
+  for (const id of startKnown)
+    if (!dishIds.has(id)) fail("skills", `startKnown has "${id}", which isn't in dishes.json`);
   for (const { dish } of recipes) {
     if (!dishIds.has(dish)) fail("skills", `recipes has "${dish}", which isn't in dishes.json`);
     if (learnable.has(dish)) fail("skills", `"${dish}" is in recipes twice`);
@@ -144,7 +187,8 @@ uniqueIds("walkthrough", data.walkthrough.steps);
     learnable.add(dish);
   }
   for (const d of dishes.dishes) {
-    if (d.madeAt && !startKnown.includes(d.id) && !learnable.has(d.id)) fail("skills", `${d.id} is made at a station but is neither known at the start nor in recipes`);
+    if (d.madeAt && !startKnown.includes(d.id) && !learnable.has(d.id))
+      fail("skills", `${d.id} is made at a station but is neither known at the start nor in recipes`);
   }
 }
 
@@ -152,7 +196,9 @@ finish();
 
 function finish(footnote = "") {
   if (errors.length) {
-    console.error(`Game data has ${errors.length} problem${errors.length > 1 ? "s" : ""}:\n  ${errors.join("\n  ")}${footnote ? `\n${footnote}` : ""}`);
+    console.error(
+      `Game data has ${errors.length} problem${errors.length > 1 ? "s" : ""}:\n  ${errors.join("\n  ")}${footnote ? `\n${footnote}` : ""}`,
+    );
     process.exit(1);
   }
   const out = [

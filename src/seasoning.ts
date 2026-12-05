@@ -9,7 +9,9 @@ const S = EQUIPMENT_DATA.seasoning;
 export function pieceOf(g: Game, slotId: string): { uid: string; name: string; type: string } | undefined {
   const sl = g.world.slot(slotId);
   if (!sl) return undefined;
-  return sl.gear ? { uid: sl.id, name: sl.gear.name, type: sl.gear.id } : { uid: sl.f.id, name: sl.f.name, type: sl.f.equip?.id ?? "" };
+  return sl.gear
+    ? { uid: sl.id, name: sl.gear.name, type: sl.gear.id }
+    : { uid: sl.f.id, name: sl.f.name, type: sl.f.equip?.id ?? "" };
 }
 
 /** Level 1 to start; one more at each of `levelsAt`. */
@@ -26,13 +28,22 @@ const traitsAt = (g: Game, slotId: string): SeasoningTrait[] => {
   return p ? (g.seasoning[p.uid]?.traits ?? []).map(traitById).filter((t): t is SeasoningTrait => !!t) : [];
 };
 
-export const seasonedSpeed = (g: Game, slotId: string): number => traitsAt(g, slotId).reduce((a, t) => a * (t.speed ?? 1), 1);
-export const seasonedServings = (g: Game, slotId: string): number => traitsAt(g, slotId).reduce((a, t) => a + (t.servings ?? 0), 0);
-export const seasonedTags = (g: Game, slotId: string): string[] => traitsAt(g, slotId).flatMap((t) => (t.tag ? [t.tag] : []));
+export const seasonedSpeed = (g: Game, slotId: string): number =>
+  traitsAt(g, slotId).reduce((a, t) => a * (t.speed ?? 1), 1);
+export const seasonedServings = (g: Game, slotId: string): number =>
+  traitsAt(g, slotId).reduce((a, t) => a + (t.servings ?? 0), 0);
+export const seasonedTags = (g: Game, slotId: string): string[] =>
+  traitsAt(g, slotId).flatMap((t) => (t.tag ? [t.tag] : []));
 
 export function roll(level: number, have: string[], batches: boolean, type: string): SeasoningTrait | undefined {
-  const pool = S.traits.filter((t) => !have.includes(t.id) && (!t.tag || level >= S.tastesFromLevel) && (!t.batchesOnly || batches)
-    && !t.usedOnly && (!t.fits || t.fits.includes(type)));
+  const pool = S.traits.filter(
+    (t) =>
+      !have.includes(t.id) &&
+      (!t.tag || level >= S.tastesFromLevel) &&
+      (!t.batchesOnly || batches) &&
+      !t.usedOnly &&
+      (!t.fits || t.fits.includes(type)),
+  );
   let r = Math.random() * pool.reduce((a, t) => a + t.weight, 0);
   return pool.find((t) => (r -= t.weight) < 0) ?? pool[pool.length - 1];
 }

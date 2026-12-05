@@ -46,17 +46,28 @@ export function openSkills(g, changed) {
             entries = SKILLS.knacks.map((k) => {
                 const tier = tierOf(g, k.id), next = nextTier(g, k.id);
                 const afford = !!next && left >= next.points;
-                const tiers = k.tiers.map((t, i) => `<div>${i < tier ? "✓" : "·"} ${k.name} ${ROMAN[i + 1]}: ${t.text} (${pts(t.points)})</div>`).join("");
+                const tiers = k.tiers
+                    .map((t, i) => `<div>${i < tier ? "✓" : "·"} ${k.name} ${ROMAN[i + 1]}: ${t.text} (${pts(t.points)})</div>`)
+                    .join("");
                 // A stack: the next level on top, the levels after it underneath.
                 return {
                     card: {
-                        pick: "", icon: k.icon, name: next ? `${k.name} ${ROMAN[tier + 1]}` : `${k.name} ${ROMAN[tier]}`, on: !next, off: !!next && !afford,
+                        pick: "",
+                        icon: k.icon,
+                        name: next ? `${k.name} ${ROMAN[tier + 1]}` : `${k.name} ${ROMAN[tier]}`,
+                        on: !next,
+                        off: !!next && !afford,
                         fact: next ? pts(next.points) : "mastered",
-                        status: next ? next.text : "", tone: "good",
+                        status: next ? next.text : "",
+                        tone: "good",
                         body: `<div class="desc">${k.text}</div>`,
                         under: next ? k.tiers.slice(tier + 1).map(() => "plain") : [],
                         detail: `${k.text}${tiers}`,
-                        does: !next ? "You've learned all of it" : afford ? `Learn ${k.name} ${ROMAN[tier + 1]}: ${pts(next.points)}` : "Level up to earn points",
+                        does: !next
+                            ? "You've learned all of it"
+                            : afford
+                                ? `Learn ${k.name} ${ROMAN[tier + 1]}: ${pts(next.points)}`
+                                : "Level up to earn points",
                     },
                     use: () => {
                         if (!buyKnack(g, k.id))
@@ -80,14 +91,22 @@ export function openSkills(g, changed) {
                 const varies = r.base.options.length > 1 || r.optional.pick[1] > 0;
                 return {
                     card: {
-                        pick: "", icon: r.icon, name: r.name, on: has, off: !has && !afford,
+                        pick: "",
+                        icon: r.icon,
+                        name: r.name,
+                        on: has,
+                        off: !has && !afford,
                         fact: has ? "known" : pts(cost),
                         status: whereShort(r),
                         tone: here ? undefined : "warn",
                         body: `<div class="earns">${varies ? "from " : ""}${moneyHtml(priceOfRecipe(g, r.id))} ${unit}${batch ? ` · ${batch}` : ""}</div>${r.blurb ? `<div class="desc">${r.blurb}</div>` : ""}`,
                         tags: r.baseTags,
                         detail: `${r.blurb ?? ""}${note ? `<div class="where-full">To cook it: ${note}.</div>` : ""}<div class="where-full">${whereFull(r)}</div>${ingredientsHtml(g, r, false)}`,
-                        does: has ? "You know this one" : afford ? `Learn it: ${pts(cost)}` : `Level up to earn ${pts(cost - left)} more`,
+                        does: has
+                            ? "You know this one"
+                            : afford
+                                ? `Learn it: ${pts(cost)}`
+                                : `Level up to earn ${pts(cost - left)} more`,
                     },
                     use: () => {
                         if (!learn(g, r.id))
@@ -117,7 +136,15 @@ export function openSkills(g, changed) {
             title: "📚 Skills",
             holdsClock: true,
             subtitle: `${pts(left)} to spend · a point each level · pick a card to learn it`,
-            tabs: { list: TABS.map((t) => ({ id: t.id, label: t.name })), current: st.tab, pick: (id) => { st.tab = lastTab = id; st.focus = 0; replaceMenu(build()); } },
+            tabs: {
+                list: TABS.map((t) => ({ id: t.id, label: t.name })),
+                current: st.tab,
+                pick: (id) => {
+                    st.tab = lastTab = id;
+                    st.focus = 0;
+                    replaceMenu(build());
+                },
+            },
             summary: `<div class="dish result"><span class="ic">🧑‍🍳</span><div class="dish-body">
           <div class="nm">Level ${levelOf(g)}</div>
           <div class="meta">${prog.have} of ${prog.need} to level ${levelOf(g) + 1} · a guest delighted earns ${xp.DELIGHT ?? 0}, pleased ${xp.PLEASED ?? 0}, served ${xp.FULFILLED ?? 0}</div>
@@ -125,7 +152,15 @@ export function openSkills(g, changed) {
         </div></div>`,
             cards: cards.length ? grid(cards, { size: "l" }) : `<p class="blurb">Nothing here yet.</p>`,
             onPick: (v) => pick(Number(v)),
-            nav: { count: () => cards.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: pick },
+            nav: {
+                count: () => cards.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: pick,
+            },
         };
     };
     openMenu(build());

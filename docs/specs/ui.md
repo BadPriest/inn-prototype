@@ -17,15 +17,16 @@ Decided Nov 22, 2026: every screen is built from one of these, so nothing has to
   - at most **three buttons**: `confirm` (□, Enter), `alt` (△, 1) and `cancel` (○, Backspace). Cancel is Back or Close when it's left out; `cancel: false` means the screen has no way out but confirm.
 
   `nav` gives the D-pad and arrows the cards: they move over the cards only, by where each card sits in the grid. There is no list of items, so a fourth button can't be written. Anything else a screen offers is a card on it (a standing order's days, stopping it).
+
 - **Lists and dialogs** (`MenuSpec`): rows or buttons to move through, for the pause menu's lists, settings and yes-or-no questions (`askChoice`).
 
 ## Text: three kinds, never mixed
 
-| Kind | What it is | Where it goes |
-| --- | --- | --- |
-| **Fact** | What something is, costs or does | The card face; a section heading |
-| **Instruction** | What pressing something does | The button's label and sub-line, the grown card's last line, the hint bar. Never a paragraph |
-| **Flavour** | Colour, voice | One italic quiet line: the menu's `flavour`, or the grown card. Never inside a fact |
+| Kind            | What it is                       | Where it goes                                                                                |
+| --------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Fact**        | What something is, costs or does | The card face; a section heading                                                             |
+| **Instruction** | What pressing something does     | The button's label and sub-line, the grown card's last line, the hint bar. Never a paragraph |
+| **Flavour**     | Colour, voice                    | One italic quiet line: the menu's `flavour`, or the grown card. Never inside a fact          |
 
 - No explanation paragraphs. What they taught moves to the subtitle, the card or the button.
 - A screen's **subtitle** says, in one line, what the screen is for ("One level for everything on the bill of fare").

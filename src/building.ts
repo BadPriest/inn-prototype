@@ -11,16 +11,19 @@ export const BUILDING_WORK: BuildingUpgrade[] = BUILDING_DATA.upgrades;
 const workById = (id: string) => BUILDING_WORK.find((u) => u.id === id);
 
 /** The next piece of work the building can have, if any. */
-export const nextWork = (g: Game): BuildingUpgrade | undefined => BUILDING_WORK.find((u) => !g.buildingDone.includes(u.id));
+export const nextWork = (g: Game): BuildingUpgrade | undefined =>
+  BUILDING_WORK.find((u) => !g.buildingDone.includes(u.id));
 
 /** Paid now; the builders come in the morning. False if it's not the next piece, work's already booked, or the purse is short. */
 export function orderWork(g: Game, id: string): boolean {
   const u = nextWork(g);
   if (g.works || !u || u.id !== id || !spend(g, u.price)) return false;
   g.works = { id, from: g.day + 1, until: g.day + 1 + u.daysClosed };
-  g.say(u.daysClosed
-    ? `🔨 Booked: ${u.name.toLowerCase()}. The builders come in the morning, and the inn stays shut for ${u.daysClosed === 1 ? "the day" : `${u.daysClosed} days`}.`
-    : `🔨 Booked: ${u.name.toLowerCase()}. The builder works through the night; it'll be done by morning.`);
+  g.say(
+    u.daysClosed
+      ? `🔨 Booked: ${u.name.toLowerCase()}. The builders come in the morning, and the inn stays shut for ${u.daysClosed === 1 ? "the day" : `${u.daysClosed} days`}.`
+      : `🔨 Booked: ${u.name.toLowerCase()}. The builder works through the night; it'll be done by morning.`,
+  );
   return true;
 }
 
@@ -28,14 +31,20 @@ export function orderWork(g: Game, id: string): boolean {
 export function worksThisMorning(g: Game): void {
   const w = g.works;
   const u = w && workById(w.id);
-  if (!w || !u) { g.works = null; return; }
+  if (!w || !u) {
+    g.works = null;
+    return;
+  }
   if (g.day >= w.until) {
     g.buildingDone.push(u.id);
     g.insulation = u.insulation;
     g.works = null;
     g.room.temp = null;
     g.say(`🔨 The builders are done: ${u.name.toLowerCase()}. The inn keeps its warmth better now.`);
-  } else if (g.day >= w.from) g.say(`🔨 The builders are in today (${u.name.toLowerCase()}): the inn stays shut. They'll be done ${w.until - g.day === 1 ? "by tomorrow morning" : `in ${w.until - g.day} days`}.`);
+  } else if (g.day >= w.from)
+    g.say(
+      `🔨 The builders are in today (${u.name.toLowerCase()}): the inn stays shut. They'll be done ${w.until - g.day === 1 ? "by tomorrow morning" : `in ${w.until - g.day} days`}.`,
+    );
 }
 
 /** The builders are in: the inn can't open today. */

@@ -46,7 +46,9 @@ export function coinParts(pence) {
 }
 /** Money for the screen (HTML): each coin drawn, then its count. The words are kept for screen readers and hover. */
 export function moneyHtml(pence) {
-    const coins = coinParts(pence).map((p) => `<span class="cn"><i class="coin ${p.coin}"></i>${p.n}</span>`).join("");
+    const coins = coinParts(pence)
+        .map((p) => `<span class="cn"><i class="coin ${p.coin}"></i>${p.n}</span>`)
+        .join("");
     return `<span class="money" title="${fmtMoney(pence)}" aria-label="${fmtMoney(pence)}">${pence < 0 ? "−" : ""}${coins}</span>`;
 }
 // ---------------------------------------------------------------------------
@@ -62,7 +64,10 @@ function unitsOf(r, id) {
 }
 /** The cheapest way to make a dish: the fewest, cheapest choices it allows. */
 function cheapestChoices(r) {
-    const cheapest = (c) => [...c.options].sort((a, b) => a.units * worthOf(a.id) - b.units * worthOf(b.id)).slice(0, c.pick[0]).map((o) => o.id);
+    const cheapest = (c) => [...c.options]
+        .sort((a, b) => a.units * worthOf(a.id) - b.units * worthOf(b.id))
+        .slice(0, c.pick[0])
+        .map((o) => o.id);
     return [...cheapest(r.base), ...cheapest(r.optional)];
 }
 /** Worked out at Fair, before markup and the house level, for one serving. */
@@ -71,9 +76,9 @@ function workedOutPrice(r, options) {
     if (fixed !== undefined)
         return fixed;
     const servings = r.servings?.[0] ?? 1;
-    const ingredients = r.fundamental.reduce((a, u) => a + u.units * worthOf(u.id), 0)
-        + options.reduce((a, id) => a + unitsOf(r, id) * worthOf(id), 0)
-        + (r.boughtAs ? worthOf(r.boughtAs) : 0);
+    const ingredients = r.fundamental.reduce((a, u) => a + u.units * worthOf(u.id), 0) +
+        options.reduce((a, id) => a + unitsOf(r, id) * worthOf(id), 0) +
+        (r.boughtAs ? worthOf(r.boughtAs) : 0);
     const prep = r.minutes[0] * (r.tended ? P.prepPerMinute.tended : P.prepPerMinute.untended);
     return (ingredients + prep) / servings + P.perTraySlot * traySlotsOf(r.id);
 }

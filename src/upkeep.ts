@@ -21,7 +21,14 @@ function use(g: Game, id: string, units: number): boolean {
 
 /** Wood stoves with something cooking on them now. */
 function stovesBurning(g: Game): number {
-  return g.world.furniture.filter((f) => f.equip?.fuel === "wood" && (f.slots ?? []).some((sl) => { const j = g.jobs.get(sl.id); return j && !j.done; })).length;
+  return g.world.furniture.filter(
+    (f) =>
+      f.equip?.fuel === "wood" &&
+      (f.slots ?? []).some((sl) => {
+        const j = g.jobs.get(sl.id);
+        return j && !j.done;
+      }),
+  ).length;
 }
 
 /** Out of something: said once, until there's some again. */
@@ -49,12 +56,17 @@ export function updateUpkeep(g: Game, simMinutes: number): void {
   }
   const stoves = stovesBurning(g);
   g.noFirewood = stoves > 0 && !use(g, wood, U.firewood.stoveLogsPerHour * stoves * h);
-  if (g.noFirewood) out(g, "stove", "🪵 No firewood for the stove: the cooking's stopped. Order some at the desk (Supplies).");
+  if (g.noFirewood)
+    out(g, "stove", "🪵 No firewood for the stove: the cooking's stopped. Order some at the desk (Supplies).");
   if (g.lampsLit && !use(g, U.lampOil.item, U.lampOil.pintsPerHour * h)) {
     g.lampsLit = false;
     out(g, "oil", "🛢️ The lamps sputter out: no lamp oil left. Order some at the desk (Supplies).");
   }
-  if (have(g, wood) > 0) { saidOut.delete("fire"); saidOut.delete("stove"); saidOut.delete("heaters"); }
+  if (have(g, wood) > 0) {
+    saidOut.delete("fire");
+    saidOut.delete("stove");
+    saidOut.delete("heaters");
+  }
   if (have(g, U.lampOil.item) > 0) saidOut.delete("oil");
 }
 
@@ -65,8 +77,15 @@ export const hasFirewood = (g: Game): boolean => have(g, U.firewood.item) >= 1;
 
 /** A guest served: sundries go with it. False if there were none (tips suffer). */
 export function useSundries(g: Game): boolean {
-  if (use(g, U.sundries.item, U.sundries.perGuest)) { saidOut.delete("sundries"); return true; }
-  out(g, "sundries", "🧻 No napkins, no soap: you're out of sundries, and guests notice. Order a box at the desk (Supplies).");
+  if (use(g, U.sundries.item, U.sundries.perGuest)) {
+    saidOut.delete("sundries");
+    return true;
+  }
+  out(
+    g,
+    "sundries",
+    "🧻 No napkins, no soap: you're out of sundries, and guests notice. Order a box at the desk (Supplies).",
+  );
   return false;
 }
 
@@ -83,15 +102,43 @@ export function payLicence(g: Game): void {
   g.say(`🧾 The licence for the week is due: ${p}d paid.`);
 }
 
-export interface UpkeepWarning { item: string; name: string; out: boolean; left: string; coming?: string }
+export interface UpkeepWarning {
+  item: string;
+  name: string;
+  out: boolean;
+  left: string;
+  coming?: string;
+}
 
 /** Upkeep goods running low (under about a day's worth) or out: how long what's left lasts, and what's on its way. */
 export function upkeepWarnings(g: Game, comingOf: (item: string) => string | undefined): UpkeepWarning[] {
-  const about = (n: number, one: string, many: string) => (n < 1 ? `less than ${one}` : `about ${Math.round(n)} ${Math.round(n) === 1 ? one.replace(/^an? /, "") : many}`);
+  const about = (n: number, one: string, many: string) =>
+    n < 1 ? `less than ${one}` : `about ${Math.round(n)} ${Math.round(n) === 1 ? one.replace(/^an? /, "") : many}`;
   const goods = [
-    { item: U.firewood.item, name: "🪵 Firewood", lowBelow: 15, left: (n: number) => about(n / U.firewood.fireLogsPerHour, "an hour of fire", "hours of fire"), out: "the fire won't light; wood stoves won't cook", empty: !hasFirewood(g) },
-    { item: U.lampOil.item, name: "🛢️ Lamp oil", lowBelow: 1.5, left: (n: number) => about(n / U.lampOil.pintsPerHour, "an hour of light", "hours of light"), out: "the lamps won't light: fewer come in, none stay long", empty: !hasLampOil(g) },
-    { item: U.sundries.item, name: "🧻 Sundries", lowBelow: 0.5, left: (n: number) => about(n / U.sundries.perGuest, "a guest", "guests"), out: "guests notice: tips are halved", empty: have(g, U.sundries.item) < U.sundries.perGuest },
+    {
+      item: U.firewood.item,
+      name: "🪵 Firewood",
+      lowBelow: 15,
+      left: (n: number) => about(n / U.firewood.fireLogsPerHour, "an hour of fire", "hours of fire"),
+      out: "the fire won't light; wood stoves won't cook",
+      empty: !hasFirewood(g),
+    },
+    {
+      item: U.lampOil.item,
+      name: "🛢️ Lamp oil",
+      lowBelow: 1.5,
+      left: (n: number) => about(n / U.lampOil.pintsPerHour, "an hour of light", "hours of light"),
+      out: "the lamps won't light: fewer come in, none stay long",
+      empty: !hasLampOil(g),
+    },
+    {
+      item: U.sundries.item,
+      name: "🧻 Sundries",
+      lowBelow: 0.5,
+      left: (n: number) => about(n / U.sundries.perGuest, "a guest", "guests"),
+      out: "guests notice: tips are halved",
+      empty: have(g, U.sundries.item) < U.sundries.perGuest,
+    },
   ];
   return goods.flatMap((x) => {
     const n = have(g, x.item);

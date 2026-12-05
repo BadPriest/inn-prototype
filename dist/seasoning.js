@@ -6,7 +6,9 @@ export function pieceOf(g, slotId) {
     const sl = g.world.slot(slotId);
     if (!sl)
         return undefined;
-    return sl.gear ? { uid: sl.id, name: sl.gear.name, type: sl.gear.id } : { uid: sl.f.id, name: sl.f.name, type: sl.f.equip?.id ?? "" };
+    return sl.gear
+        ? { uid: sl.id, name: sl.gear.name, type: sl.gear.id }
+        : { uid: sl.f.id, name: sl.f.name, type: sl.f.equip?.id ?? "" };
 }
 /** Level 1 to start; one more at each of `levelsAt`. */
 export const seasonLevel = (made) => 1 + S.levelsAt.filter((n) => made >= n).length;
@@ -24,8 +26,11 @@ export const seasonedSpeed = (g, slotId) => traitsAt(g, slotId).reduce((a, t) =>
 export const seasonedServings = (g, slotId) => traitsAt(g, slotId).reduce((a, t) => a + (t.servings ?? 0), 0);
 export const seasonedTags = (g, slotId) => traitsAt(g, slotId).flatMap((t) => (t.tag ? [t.tag] : []));
 export function roll(level, have, batches, type) {
-    const pool = S.traits.filter((t) => !have.includes(t.id) && (!t.tag || level >= S.tastesFromLevel) && (!t.batchesOnly || batches)
-        && !t.usedOnly && (!t.fits || t.fits.includes(type)));
+    const pool = S.traits.filter((t) => !have.includes(t.id) &&
+        (!t.tag || level >= S.tastesFromLevel) &&
+        (!t.batchesOnly || batches) &&
+        !t.usedOnly &&
+        (!t.fits || t.fits.includes(type)));
     let r = Math.random() * pool.reduce((a, t) => a + t.weight, 0);
     return pool.find((t) => (r -= t.weight) < 0) ?? pool[pool.length - 1];
 }

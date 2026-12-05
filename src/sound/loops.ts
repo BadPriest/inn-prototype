@@ -18,7 +18,8 @@ function wanted(g: Game): Map<string, Vec> {
     if (job.done || !r || !c) continue;
     if (r.station === "kettle" || r.station === "coffee") want.set(`kettle@${fid}`, c);
     else if (r.servings && r.station === "stove") want.set(`stewCooking@${fid}`, c);
-    else if (r.station === "griddle" && !(g.noFirewood && g.world.slot(fid)?.f.equip?.fuel === "wood")) want.set(`frying@${fid}`, c);
+    else if (r.station === "griddle" && !(g.noFirewood && g.world.slot(fid)?.f.equip?.fuel === "wood"))
+      want.set(`frying@${fid}`, c);
   }
   for (const [fid, pot] of g.pots) {
     const c = at(fid);
@@ -30,6 +31,11 @@ function wanted(g: Game): Map<string, Vec> {
 
 export function cookingLoops(g: Game): void {
   const want = wanted(g);
-  for (const [id, v] of loops) if (!want.has(id)) { stop(v, T.loopFadeMs); loops.delete(id); }
-  for (const [id, at] of want) if (!loops.get(id)) loops.set(id, play(id.split("@")[0], at, { fadeInMs: T.loopFadeMs }));
+  for (const [id, v] of loops)
+    if (!want.has(id)) {
+      stop(v, T.loopFadeMs);
+      loops.delete(id);
+    }
+  for (const [id, at] of want)
+    if (!loops.get(id)) loops.set(id, play(id.split("@")[0], at, { fadeInMs: T.loopFadeMs }));
 }

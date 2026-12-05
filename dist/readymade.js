@@ -31,7 +31,9 @@ export function setOut(g, id, quiet = false) {
         g.pieSafe.push({ id: uid(), item, left: r.servings, total: r.servings, bakedDay: g.day });
     }
     else {
-        const key = keepers(g, "breadcase").flatMap((f) => breadCaseKeys(f.id)).find((k) => !g.pots.has(k));
+        const key = keepers(g, "breadcase")
+            .flatMap((f) => breadCaseKeys(f.id))
+            .find((k) => !g.pots.has(k));
         if (!key)
             return false;
         const taken = takeStockFrom(g, [{ id, units: 1 }]);

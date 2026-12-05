@@ -21,9 +21,12 @@ function usedPiece(type) {
         traits.push(odd[Math.floor(Math.random() * odd.length)].id);
     const health = Math.round(mostHealth(type) * between(U.health));
     const tastes = traits.filter((id) => traitById(id)?.tag).length;
-    const worth = between(U.price) * (1 + U.perLevel * (seasonLevel(made) - 1) + U.perTaste * tastes) * (1 - U.healthWeight * (1 - health / mostHealth(type)));
+    const worth = between(U.price) *
+        (1 + U.perLevel * (seasonLevel(made) - 1) + U.perTaste * tastes) *
+        (1 - U.healthWeight * (1 - health / mostHealth(type)));
     return {
-        id: `used-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, type,
+        id: `used-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        type,
         price: Math.max(1, Math.round((pieceById(type)?.price ?? 0) * Math.min(U.mostPrice, worth))),
         state: { made, traits, batches: true, health, paid: 0 },
     };
@@ -69,7 +72,17 @@ export function shelveWear(g, uid, type) {
     const s = g.seasoning[uid];
     if (!s)
         return;
-    g.usedWaiting.push({ type, state: { made: s.made, traits: [...s.traits], batches: s.batches, health: s.health ?? mostHealth(type), paid: s.paid ?? 0, broken: s.broken } });
+    g.usedWaiting.push({
+        type,
+        state: {
+            made: s.made,
+            traits: [...s.traits],
+            batches: s.batches,
+            health: s.health ?? mostHealth(type),
+            paid: s.paid ?? 0,
+            broken: s.broken,
+        },
+    });
     delete g.seasoning[uid];
 }
 /** Sold before it was ever placed: what it was bought for, if it came off the cart. */
@@ -89,7 +102,12 @@ export function wearInStartingPieces(g) {
             continue;
         const [two, three] = levelsAt();
         const t = roll(2, [], true, type);
-        g.seasoning[p.uid] = { made: two + Math.floor(Math.random() * (three - two)), traits: t ? [t.id] : [], batches: true, health: Math.round(mostHealth(type) * between(U.health)) };
+        g.seasoning[p.uid] = {
+            made: two + Math.floor(Math.random() * (three - two)),
+            traits: t ? [t.id] : [],
+            batches: true,
+            health: Math.round(mostHealth(type) * between(U.health)),
+        };
     }
 }
 /** Gear on the shelf, each piece on its own: the used ones with their wear, then the new ones. */
@@ -99,7 +117,10 @@ export function gearShelf(g) {
         if (pieceById(type)?.type !== "gear")
             continue;
         const n = g.toPlace.filter((x) => x === type).length;
-        const worn = g.usedWaiting.map((w, i) => (w.type === type ? i : -1)).filter((i) => i >= 0).slice(0, n);
+        const worn = g.usedWaiting
+            .map((w, i) => (w.type === type ? i : -1))
+            .filter((i) => i >= 0)
+            .slice(0, n);
         for (const i of worn)
             out.push({ key: `worn:${i}`, type, worn: i });
         for (let k = worn.length; k < n; k++)

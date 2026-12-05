@@ -29,7 +29,10 @@ export function fire(g: Game, realDt: number): void {
   } else {
     elapsed += realDt;
     const cur = stages[stage];
-    if (cur?.seconds !== undefined && elapsed >= cur.seconds) { stage++; elapsed = 0; }
+    if (cur?.seconds !== undefined && elapsed >= cur.seconds) {
+      stage++;
+      elapsed = 0;
+    }
   }
   const want = stages[stage]?.sound ?? null; // past the last stage of dousing: silence
   if (want === sounding && (voice || !want)) return;

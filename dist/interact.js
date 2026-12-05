@@ -6,14 +6,14 @@ import { setOut } from "./readymade.js";
 import { organic } from "./core.js";
 import { knack } from "./skills.js";
 import { dayEndBody } from "./ui/dayend.js";
-import { GRAMOPHONE, RECIPES, REGULARS, TUNING } from "./data.js";
+import { GRAMOPHONE, RECIPES, REGULARS, TUNING, } from "./data.js";
 import { unpackCrate } from "./supplies.js";
 import { openWardrobe } from "./ui/wardrobe.js";
 import { hasBackSpots, hasManage, manageStoveSpec, openManageStove, stoveTabs } from "./ui/stove.js";
 import { dist } from "./world.js";
-import { canPutBack, collectShelf, emptyPot, putBack, recipesFor, serveFromPot, fillUrn, breadCaseKeys, breadCaseWithRoom, storeBread, takeBatch } from "./crafting.js";
+import { canPutBack, collectShelf, emptyPot, putBack, recipesFor, serveFromPot, fillUrn, breadCaseKeys, breadCaseWithRoom, storeBread, takeBatch, } from "./crafting.js";
 import { tableKey } from "./patrons.js";
-import { garnishKindAt, servePatron, serveTable, iconFor, trayItems, pickUpTray, startPour, setTrayDown } from "./serving.js";
+import { garnishKindAt, servePatron, serveTable, iconFor, trayItems, pickUpTray, startPour, setTrayDown, } from "./serving.js";
 import { endDay, startNextDay, toggleInn } from "./day.js";
 import { compactDate, longDate } from "./calendar.js";
 import { gramophoneChanged, gramophoneWound, recordsReady, springLeft } from "./sound/gramophone.js";
@@ -24,7 +24,15 @@ import { openPieSafeScreen, openSnackScreen, openPantryScreen } from "./ui/larde
 import { openBinScreen, openGarnishScreen, openHatchScreen, openOfferScreen, openSetDownScreen } from "./ui/trays.js";
 import { openBillOfFare as openBillOfFareScreen, openDeskScreen } from "./ui/desk.js";
 /** Where a spill, set-down tray or crate is: its tile's centre. */
-export const spotOf = (t) => t.type === "spill" ? { x: t.s.x + 0.5, y: t.s.y + 0.5 } : t.type === "tray" ? { x: t.t.x + 0.5, y: t.t.y + 0.5 } : t.type === "crate" ? { x: t.c.x + 0.5, y: t.c.y + 0.5 } : t.type === "window" ? { x: t.x + 0.5, y: t.y + 0.5 } : null;
+export const spotOf = (t) => t.type === "spill"
+    ? { x: t.s.x + 0.5, y: t.s.y + 0.5 }
+    : t.type === "tray"
+        ? { x: t.t.x + 0.5, y: t.t.y + 0.5 }
+        : t.type === "crate"
+            ? { x: t.c.x + 0.5, y: t.c.y + 0.5 }
+            : t.type === "window"
+                ? { x: t.x + 0.5, y: t.y + 0.5 }
+                : null;
 export function targetId(t) {
     if (!t)
         return null;
@@ -41,7 +49,19 @@ export function targetId(t) {
     return `patron:${t.p.id}`;
 }
 export function targetName(t) {
-    return t.type === "furniture" ? (t.part ? `${t.f.name}: ${t.part.name.toLowerCase()}` : t.f.name) : t.type === "spill" ? "Spill" : t.type === "tray" ? "Tray" : t.type === "crate" ? "Crate of supplies" : t.type === "window" ? "Window" : t.p.name;
+    return t.type === "furniture"
+        ? t.part
+            ? `${t.f.name}: ${t.part.name.toLowerCase()}`
+            : t.f.name
+        : t.type === "spill"
+            ? "Spill"
+            : t.type === "tray"
+                ? "Tray"
+                : t.type === "crate"
+                    ? "Crate of supplies"
+                    : t.type === "window"
+                        ? "Window"
+                        : t.p.name;
 }
 /** How many people at this table are waiting on an order. */
 export function waitingAt(g, key) {
@@ -65,7 +85,11 @@ export function cleanable(g, t) {
 export function cleanStep(g, t, realDt) {
     const id = targetId(t);
     if (!g.cleaning || g.cleaning.targetId !== id)
-        g.cleaning = { targetId: id, progress: 0, total: Math.max(0.4, organic(TUNING.cleanSeconds) * knack(g, "quickHands", 1)) };
+        g.cleaning = {
+            targetId: id,
+            progress: 0,
+            total: Math.max(0.4, organic(TUNING.cleanSeconds) * knack(g, "quickHands", 1)),
+        };
     g.cleaning.progress += realDt;
     if (g.cleaning.progress >= g.cleaning.total) {
         if (t.type === "spill")
@@ -148,14 +172,18 @@ export function promptFor(g, t) {
     if (t.type === "window")
         return `${g.windowsOpen.has(`${t.x},${t.y}`) ? "Space: close the window" : "Space: open the window"} · room ${roomName(g)}, outside ${stepName(g.weather.temp)}`;
     if (t.type === "spill")
-        return g.cleaning ? `Mopping… ${Math.floor((g.cleaning.progress / g.cleaning.total) * 100)}%` : "Hold Space or the mouse: mop up the spill";
+        return g.cleaning
+            ? `Mopping… ${Math.floor((g.cleaning.progress / g.cleaning.total) * 100)}%`
+            : "Hold Space or the mouse: mop up the spill";
     if (t.type === "patron") {
         const o = g.order(t.p.orderId);
         const seat = g.world.seats.find((x) => x.id === t.p.seatId);
         const n = seat?.table ? waitingAt(g, `${seat.table.x},${seat.table.y}`) : 0;
         if (n > 1)
             return `Space: serve the table (${n} waiting) · C: offer something unasked`;
-        return o?.open ? `Space: serve ${t.p.name} (${o.label}) · C: offer something unasked` : `${t.p.name} · C: offer something unasked`;
+        return o?.open
+            ? `Space: serve ${t.p.name} (${o.label}) · C: offer something unasked`
+            : `${t.p.name} · C: offer something unasked`;
     }
     const f = t.f;
     switch (f.kind) {
@@ -163,8 +191,13 @@ export function promptFor(g, t) {
             const tk = `${f.tiles[0].x},${f.tiles[0].y}`;
             const n = waitingAt(g, tk);
             const bowl = g.bowls.get(tk);
-            const tap = n && trayItems(g).length ? `Space: serve the table (${n} waiting)`
-                : bowl ? (bowl.left < 0.15 ? "Space: refill or clear the snack bowl" : "Space: swap or clear the snack bowl") : "Space: set out snacks";
+            const tap = n && trayItems(g).length
+                ? `Space: serve the table (${n} waiting)`
+                : bowl
+                    ? bowl.left < 0.15
+                        ? "Space: refill or clear the snack bowl"
+                        : "Space: swap or clear the snack bowl"
+                    : "Space: set out snacks";
             if (g.cleaning)
                 return `Wiping… ${Math.floor((g.cleaning.progress / g.cleaning.total) * 100)}%`;
             if (cleanable(g, t))
@@ -185,7 +218,13 @@ export function promptFor(g, t) {
             if (t.part) {
                 const job = g.jobs.get(t.part.id);
                 const main = slotActs(g, t.part, false).filter((a) => a.main);
-                return main.length === 1 ? slotPrompt(g, t.part) : main.length ? `Space: choose (${main.map((a) => a.short).join(", ")})` : job && !job.done ? `${slotStatus(g, t.part)} · hold F to hurry` : slotPrompt(g, t.part);
+                return main.length === 1
+                    ? slotPrompt(g, t.part)
+                    : main.length
+                        ? `Space: choose (${main.map((a) => a.short).join(", ")})`
+                        : job && !job.done
+                            ? `${slotStatus(g, t.part)} · hold F to hurry`
+                            : slotPrompt(g, t.part);
             }
             const slots = f.slots ?? [];
             const plan = stationPlan(g, f);
@@ -197,7 +236,10 @@ export function promptFor(g, t) {
             if (plan.direct)
                 return `${status}Space: ${plan.direct.label.toLowerCase()}${more}`;
             if (plan.choices.length)
-                return `${status}Space: choose (${plan.choices.map((c) => c.short).filter((x, i, a) => a.indexOf(x) === i).join(", ")})${more}`;
+                return `${status}Space: choose (${plan.choices
+                    .map((c) => c.short)
+                    .filter((x, i, a) => a.indexOf(x) === i)
+                    .join(", ")})${more}`;
             return (slots.length === 1 ? slotPrompt(g, slots[0]) : `${status}still cooking`) + more;
         }
         case "gramophone":
@@ -205,39 +247,63 @@ export function promptFor(g, t) {
                 return "The gramophone (no records yet)";
             if (g.winding)
                 return `Winding… ${Math.round((g.winding.progress / g.winding.total) * 100)}%`;
-            return g.gramophone.on ? `Space: change the record (spring ${springLeft(g)})` : "Space: wind it up and play a record";
+            return g.gramophone.on
+                ? `Space: change the record (spring ${springLeft(g)})`
+                : "Space: wind it up and play a record";
         case "snacks": {
             const bowl = g.bowls.get(`${f.tiles[0].x},${f.tiles[0].y}`);
-            return bowl ? (bowl.left < 0.15 ? "Space: refill the counter bowl" : "Space: swap or clear the counter bowl") : "Space: set out snacks on the counter";
+            return bowl
+                ? bowl.left < 0.15
+                    ? "Space: refill the counter bowl"
+                    : "Space: swap or clear the counter bowl"
+                : "Space: set out snacks on the counter";
         }
-        case "bin": return trayItems(g).length ? "Space: throw something away" : "Scrap bin";
-        case "piesafe": return trayItems(g).some((i) => i.whole) ? "Space: put the pie away"
-            : g.pieSafe.length ? `Space: take a slice (${g.pieSafe.map((p) => p.left).reduce((a, b) => a + b, 0)} slices)` : "The pie safe is empty";
+        case "bin":
+            return trayItems(g).length ? "Space: throw something away" : "Scrap bin";
+        case "piesafe":
+            return trayItems(g).some((i) => i.whole)
+                ? "Space: put the pie away"
+                : g.pieSafe.length
+                    ? `Space: take a slice (${g.pieSafe.map((p) => p.left).reduce((a, b) => a + b, 0)} slices)`
+                    : "The pie safe is empty";
         case "urn": {
             if (trayItems(g).some((i) => i.whole && i.recipeId === "tea"))
                 return "Space: pour the pot into the urn";
             if (g.pouring)
                 return `Pouring… ${Math.round((g.pouring.progress / g.pouring.total) * 100)}%`;
             const pot = g.pots.get(f.id);
-            return pot ? `Space: pour a cup of ${pot.item.name.toLowerCase()} (${pot.left} left)` : "The urn is empty: brew a pot for it at a kettle";
+            return pot
+                ? `Space: pour a cup of ${pot.item.name.toLowerCase()} (${pot.left} left)`
+                : "The urn is empty: brew a pot for it at a kettle";
         }
         case "breadcase": {
             if (trayItems(g).some((i) => i.whole && i.recipeId === "bread"))
                 return "Space: put the bread in the case";
             const n = breadCaseKeys(f.id).reduce((a, k) => a + (g.pots.get(k)?.left ?? 0), 0);
-            return n ? `Space: take a slice of bread (${n} left)` : "The bread case is empty: take a batch out of the oven for it";
+            return n
+                ? `Space: take a slice of bread (${n} left)`
+                : "The bread case is empty: take a batch out of the oven for it";
         }
-        case "hatch": return g.hatch.length ? `Space: choose from the hatch (${g.hatch.length})` : "The hatch is empty";
+        case "hatch":
+            return g.hatch.length ? `Space: choose from the hatch (${g.hatch.length})` : "The hatch is empty";
         case "tap":
             if (g.pouring)
                 return `Pouring… ${Math.round((g.pouring.progress / g.pouring.total) * 100)}%`;
             return `Space: pour ${RECIPES.find((r) => r.id === f.tap)?.name.toLowerCase()}`;
-        case "garnish": return `Space or E: garnish a ${garnishKindAt(f.name) === "food" ? "dish" : "drink"}`;
-        case "frontdoor": return g.open ? (g.lastCall ? "Space: bolt the door" : "Space: call last orders") : "Space: open the inn";
-        case "bed": return "Space: turn in";
-        case "wardrobe": return "Space: the wardrobe (change your coat)";
-        case "desk": return g.paper && !g.paper.read ? "Space: the desk (today's paper is here)" : "Space: bill of fare, paper, equipment, journal";
-        default: return `Space: ${f.name.toLowerCase()}`;
+        case "garnish":
+            return `Space or E: garnish a ${garnishKindAt(f.name) === "food" ? "dish" : "drink"}`;
+        case "frontdoor":
+            return g.open ? (g.lastCall ? "Space: bolt the door" : "Space: call last orders") : "Space: open the inn";
+        case "bed":
+            return "Space: turn in";
+        case "wardrobe":
+            return "Space: the wardrobe (change your coat)";
+        case "desk":
+            return g.paper && !g.paper.read
+                ? "Space: the desk (today's paper is here)"
+                : "Space: bill of fare, paper, equipment, journal";
+        default:
+            return `Space: ${f.name.toLowerCase()}`;
     }
 }
 export function interact(g, t) {
@@ -338,7 +404,14 @@ export function interact(g, t) {
             openMenu({
                 title: "🥖 Bread case",
                 items: [
-                    ...kept.map((k) => ({ label: `${g.pots.get(k).item.name}`, sub: `${g.pots.get(k).left} slices`, action: () => { closeAll(); serveFromPot(g, k); } })),
+                    ...kept.map((k) => ({
+                        label: `${g.pots.get(k).item.name}`,
+                        sub: `${g.pots.get(k).left} slices`,
+                        action: () => {
+                            closeAll();
+                            serveFromPot(g, k);
+                        },
+                    })),
                     { label: "Not now", button: "secondary", cancel: true, action: () => closeAll() },
                 ],
             });
@@ -395,14 +468,24 @@ export function interact(g, t) {
                     return;
                 }
                 g.fireLit = !g.fireLit;
-                g.say(g.fireLit ? "The fire catches and crackles." : (f.slots ?? []).some((sl) => g.jobs.get(sl.id) && !g.jobs.get(sl.id).done) ? "You put out the fire. What's over it stops cooking until you light it again." : "You put out the fire.");
+                g.say(g.fireLit
+                    ? "The fire catches and crackles."
+                    : (f.slots ?? []).some((sl) => g.jobs.get(sl.id) && !g.jobs.get(sl.id).done)
+                        ? "You put out the fire. What's over it stops cooking until you light it again."
+                        : "You put out the fire.");
             };
             if (!g.fireLit || !hasBackSpots(f)) {
                 toggle();
                 return;
             }
             const plan = stationPlan(g, f);
-            const bank = { label: "🔥 Put out the fire", sub: "saves firewood; nothing over it cooks", short: "put out", main: true, run: toggle };
+            const bank = {
+                label: "🔥 Put out the fire",
+                sub: "saves firewood; nothing over it cooks",
+                short: "put out",
+                main: true,
+                run: toggle,
+            };
             openActCards(g, f, "The fire's lit", [bank, ...(plan.direct ? [plan.direct] : plan.choices)]);
             return;
         }
@@ -509,11 +592,17 @@ function slotPrompt(g, sl) {
     if (pot)
         return `Space: ${pot.item.kind === "drink" ? "pour a cup of" : "take a serving of"} ${pot.item.name.toLowerCase()} (${pot.left} left)`;
     const shelf = g.shelves.get(sl.id) ?? [];
-    const ready = shelf.length ? `Space: pick up ${shelf.map((i) => i.ticketName ? `${i.name} for ${i.ticketName}` : i.name).join(", ")}` : "";
+    const ready = shelf.length
+        ? `Space: pick up ${shelf.map((i) => (i.ticketName ? `${i.name} for ${i.ticketName}` : i.name)).join(", ")}`
+        : "";
     const job = g.jobs.get(sl.id);
     if (job) {
         const r = RECIPES.find((x) => x.id === job.recipeId);
-        const cooking = job.done ? `${r.name} done, waiting for room on the shelf` : g.noFirewood && sl.f.equip?.fuel === "wood" ? `${r.name} stopped: no firewood` : `${r.name} ${Math.floor((job.progress / job.total) * 100)}% · hold Space to hurry`;
+        const cooking = job.done
+            ? `${r.name} done, waiting for room on the shelf`
+            : g.noFirewood && sl.f.equip?.fuel === "wood"
+                ? `${r.name} stopped: no firewood`
+                : `${r.name} ${Math.floor((job.progress / job.total) * 100)}% · hold Space to hurry`;
         return ready ? `${ready} · ${cooking}` : cooking;
     }
     return ready || `Space: cook at the ${sl.f.name.toLowerCase()}`;
@@ -529,35 +618,77 @@ function slotActs(g, sl, many) {
     // Picked up from here by mistake: put it back (one of each dish).
     const back = trayItems(g).filter((i) => canPutBack(g, sl.id, i));
     for (const it of back.filter((x, i) => back.findIndex((y) => y.name === x.name) === i)) {
-        acts.push({ label: `↩️ Put back the ${it.name.toLowerCase()}`, sub: `${where}it goes back ${it.fromPot ? (g.pots.get(sl.id) ? "in the pot" : "on the hob, as a pot of one") : "where it was"}`, short: "put back", main: false,
-            run: () => { if (putBack(g, sl.id, it))
-                g.say(`You put the ${it.name.toLowerCase()} back.`);
-            else
-                g.say("There's no room for it there now."); } });
+        acts.push({
+            label: `↩️ Put back the ${it.name.toLowerCase()}`,
+            sub: `${where}it goes back ${it.fromPot ? (g.pots.get(sl.id) ? "in the pot" : "on the hob, as a pot of one") : "where it was"}`,
+            short: "put back",
+            main: false,
+            run: () => {
+                if (putBack(g, sl.id, it))
+                    g.say(`You put the ${it.name.toLowerCase()} back.`);
+                else
+                    g.say("There's no room for it there now.");
+            },
+        });
     }
     if (shelf.length)
-        acts.push({ label: `Pick up ${dishList(shelf)}`, sub: `${where}ready`, short: "pick up", main: true, run: () => collectShelf(g, sl.id) });
+        acts.push({
+            label: `Pick up ${dishList(shelf)}`,
+            sub: `${where}ready`,
+            short: "pick up",
+            main: true,
+            run: () => collectShelf(g, sl.id),
+        });
     if (pot) {
         const name = pot.item.name.toLowerCase();
         if (pot.item.recipeId === "water")
-            acts.push({ label: "🍵 Steep a cup of tea", sub: `${where}hot water for ${pot.left} more`, short: "steep", main: true, run: () => openSteepScreen(g, sl) });
+            acts.push({
+                label: "🍵 Steep a cup of tea",
+                sub: `${where}hot water for ${pot.left} more`,
+                short: "steep",
+                main: true,
+                run: () => openSteepScreen(g, sl),
+            });
         else if (RECIPES.find((r) => r.id === pot.item.recipeId)?.tableSnack)
-            acts.push({ label: `${iconFor(pot.item.recipeId) || "🥣"} ${pot.left} bowl${pot.left === 1 ? "" : "s"} of ${name} for the tables`, sub: `${where}set them out at a table`, short: "for the tables", main: true,
-                run: () => g.say(`The ${name} waits here: set it out from a table or the counter.`) });
+            acts.push({
+                label: `${iconFor(pot.item.recipeId) || "🥣"} ${pot.left} bowl${pot.left === 1 ? "" : "s"} of ${name} for the tables`,
+                sub: `${where}set them out at a table`,
+                short: "for the tables",
+                main: true,
+                run: () => g.say(`The ${name} waits here: set it out from a table or the counter.`),
+            });
         else
             acts.push({
-                label: `${iconFor(pot.item.recipeId) || "🍲"} ${pot.item.kind === "drink" ? "Pour a cup of" : "Take a serving of"} ${name}`, sub: `${where}${pot.left} left`,
-                short: pot.item.kind === "drink" ? "pour" : "take a serving", main: true,
+                label: `${iconFor(pot.item.recipeId) || "🍲"} ${pot.item.kind === "drink" ? "Pour a cup of" : "Take a serving of"} ${name}`,
+                sub: `${where}${pot.left} left`,
+                short: pot.item.kind === "drink" ? "pour" : "take a serving",
+                main: true,
                 run: () => (pot.item.kind === "drink" ? startPour(g, sl.id) : serveFromPot(g, sl.id)),
             });
         if (pot.item.recipeId === "bread" && breadCaseWithRoom(g))
-            acts.push({ label: "🧺 Take the batch for the bread case", sub: `${where}${pot.left} slices · frees the oven`, short: "take the batch", main: false,
-                run: () => takeBatch(g, sl.id) });
-        acts.push({ label: `🗑️ Empty the ${pot.item.recipeId === "water" ? "kettle" : sl.kinds.includes("kettle") ? "urn" : "pot"}`, sub: `${where}${pot.left} ${pot.item.recipeId === "water" ? "cups of hot water" : `servings of ${name}`} · frees it to cook`, short: "empty it", main: false,
-            run: () => emptyPot(g, sl.id) });
+            acts.push({
+                label: "🧺 Take the batch for the bread case",
+                sub: `${where}${pot.left} slices · frees the oven`,
+                short: "take the batch",
+                main: false,
+                run: () => takeBatch(g, sl.id),
+            });
+        acts.push({
+            label: `🗑️ Empty the ${pot.item.recipeId === "water" ? "kettle" : sl.kinds.includes("kettle") ? "urn" : "pot"}`,
+            sub: `${where}${pot.left} ${pot.item.recipeId === "water" ? "cups of hot water" : `servings of ${name}`} · frees it to cook`,
+            short: "empty it",
+            main: false,
+            run: () => emptyPot(g, sl.id),
+        });
     }
     if (!pot && !job && !shelf.length)
-        acts.push({ label: `Cook something`, sub: `${where}free`, short: "cook", main: true, run: () => openCraftMenu(g, sl) });
+        acts.push({
+            label: `Cook something`,
+            sub: `${where}free`,
+            short: "cook",
+            main: true,
+            run: () => openCraftMenu(g, sl),
+        });
     return acts;
 }
 /**
@@ -573,10 +704,17 @@ function stationPlan(g, f) {
     // More than one dish ready: one choice picks up the lot.
     const pickups = slots.filter((sl) => g.shelves.get(sl.id)?.length);
     if (pickups.length > 1) {
-        acts.unshift({ label: "Pick up everything that's ready", sub: dishList(pickups.flatMap((sl) => g.shelves.get(sl.id))), short: "pick up", main: true,
-            run: () => { for (const sl of pickups)
-                if (!collectShelf(g, sl.id))
-                    break; } });
+        acts.unshift({
+            label: "Pick up everything that's ready",
+            sub: dishList(pickups.flatMap((sl) => g.shelves.get(sl.id))),
+            short: "pick up",
+            main: true,
+            run: () => {
+                for (const sl of pickups)
+                    if (!collectShelf(g, sl.id))
+                        break;
+            },
+        });
     }
     return { choices: acts.sort((a, b) => Number(b.main) - Number(a.main)) };
 }
@@ -594,12 +732,26 @@ function runSide(g, f, short, title) {
     openActCards(g, f, title, acts);
 }
 /** Icons for station choices, by what they do. */
-const ACT_ICON = { "pick up": "🍽️", "take a serving": "🥣", pour: "☕", steep: "🍵", cook: "🔥", "put back": "↩️", "empty it": "🗑️" };
+const ACT_ICON = {
+    "pick up": "🍽️",
+    "take a serving": "🥣",
+    pour: "☕",
+    steep: "🍵",
+    cook: "🔥",
+    "put back": "↩️",
+    "empty it": "🗑️",
+};
 /** A choice of things to do at a station, as cards: what it is, and where (which hob, how many left). */
 function openActCards(g, f, subtitle, acts) {
     const st = { focus: 0 };
-    const run = (i) => { const a = acts[i]; if (!a)
-        return; closeAll(); g.bus.emit({ type: "MenuSound", sound: "tick" }); a.run(); };
+    const run = (i) => {
+        const a = acts[i];
+        if (!a)
+            return;
+        closeAll();
+        g.bus.emit({ type: "MenuSound", sound: "tick" });
+        a.run();
+    };
     // A stove with back spots: Use, and Manage stove.
     const manage = hasManage(f);
     const own = [{ id: "use", name: "🔥 Use" }];
@@ -614,20 +766,41 @@ function openActCards(g, f, subtitle, acts) {
         else
             openManageStove(g, fresh.id);
     };
-    const showManage = () => { g.bus.emit({ type: "MenuSound", sound: "pageTurn" }); replaceMenu(manageStoveSpec(g, f.id, own, leave)); };
+    const showManage = () => {
+        g.bus.emit({ type: "MenuSound", sound: "pageTurn" });
+        replaceMenu(manageStoveSpec(g, f.id, own, leave));
+    };
     const build = () => {
         const cards = acts.map((a, i) => {
             // A label may start with its own icon ("🍲 Take a serving of stew"); otherwise one by what it does.
             const m = a.label.match(/^(\p{Extended_Pictographic}️?)\s+(.*)$/u);
-            return { pick: String(i), icon: m ? m[1] : ACT_ICON[a.short] ?? "•", name: m ? m[2] : a.label, status: a.sub, focus: i === st.focus };
+            return {
+                pick: String(i),
+                icon: m ? m[1] : (ACT_ICON[a.short] ?? "•"),
+                name: m ? m[2] : a.label,
+                status: a.sub,
+                focus: i === st.focus,
+            };
         });
         return {
             title: f.name,
             subtitle,
-            tabs: manage ? stoveTabs(own, "use", (id) => { if (id === "manage")
-                showManage(); }) : undefined,
+            tabs: manage
+                ? stoveTabs(own, "use", (id) => {
+                    if (id === "manage")
+                        showManage();
+                })
+                : undefined,
             cards: grid(cards, { cols: Math.min(4, cards.length) }),
-            nav: { count: () => cards.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: run },
+            nav: {
+                count: () => cards.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: run,
+            },
             onPick: (v) => run(Number(v)),
         };
     };
@@ -648,7 +821,9 @@ export function putDownHere(g, t) {
     const near = trayItems(g).find((i) => i.fromPot && pots.some((p) => p.item.recipeId === i.recipeId));
     if (near) {
         const pot = pots.find((p) => p.item.recipeId === near.recipeId);
-        g.say(pot.left >= pot.total ? `That pot of ${pot.item.name.toLowerCase()} is full.` : `This pot of ${RECIPES.find((r) => r.id === pot.item.recipeId)?.name.toLowerCase() ?? "it"} was made with other ingredients: they don't mix.`);
+        g.say(pot.left >= pot.total
+            ? `That pot of ${pot.item.name.toLowerCase()} is full.`
+            : `This pot of ${RECIPES.find((r) => r.id === pot.item.recipeId)?.name.toLowerCase() ?? "it"} was made with other ingredients: they don't mix.`);
         return;
     }
     askSetDown(g);
@@ -711,7 +886,11 @@ export function openJournal(g) {
         items: [
             ...known.map((d) => {
                 const st = g.regulars.get(d.id);
-                return { label: st.nameKnown || !d.role ? d.name : d.role, sub: `${st.visits} visit${st.visits === 1 ? "" : "s"}`, action: () => journalPage(g, d.id) };
+                return {
+                    label: st.nameKnown || !d.role ? d.name : d.role,
+                    sub: `${st.visits} visit${st.visits === 1 ? "" : "s"}`,
+                    action: () => journalPage(g, d.id),
+                };
             }),
             { label: "Passing visitors", sub: `${g.visitorNotes.length} notes`, action: () => visitorPage(g) },
         ],
@@ -753,7 +932,14 @@ export function askTurnIn(g) {
         modal: true,
         items: [
             { label: "Not yet", button: "secondary", cancel: true, action: () => closeAll() },
-            { label: "Turn in", button: "primary", action: () => { closeAll(); goToSleep(g); } },
+            {
+                label: "Turn in",
+                button: "primary",
+                action: () => {
+                    closeAll();
+                    goToSleep(g);
+                },
+            },
         ],
     });
 }
@@ -762,7 +948,16 @@ export function forcedTurnIn(g) {
         title: "“I should turn in…”",
         subtitle: "It's 2 in the morning",
         modal: true,
-        items: [{ label: "Off to bed", button: "primary", action: () => { closeAll(); goToSleep(g); } }],
+        items: [
+            {
+                label: "Off to bed",
+                button: "primary",
+                action: () => {
+                    closeAll();
+                    goToSleep(g);
+                },
+            },
+        ],
     });
 }
 function goToSleep(g) {
@@ -776,7 +971,8 @@ function goToSleep(g) {
             title: `End of ${compactDate(g.dateOfDay(s.day), g.date.year)}`,
             modal: true,
             body: dayEndBody(g, s),
-            items: [{
+            items: [
+                {
                     button: "primary",
                     label: `Wake up: ${compactDate(g.dateOfDay(s.day + 1), g.date.year)}`,
                     action: () => {
@@ -792,7 +988,8 @@ function goToSleep(g) {
                             });
                         }
                     },
-                }],
+                },
+            ],
         });
     }, 900);
 }

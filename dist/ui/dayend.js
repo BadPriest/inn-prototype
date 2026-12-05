@@ -31,7 +31,9 @@ function guests(s) {
     const o = s.outcomes;
     const total = OUTCOMES.reduce((n, x) => n + (o[x.key] ?? 0), 0);
     const bar = total
-        ? `<div class="de-bar">${OUTCOMES.filter((x) => o[x.key]).map((x) => `<i class="t-${x.tone}" style="flex:${o[x.key]}" title="${x.name}: ${o[x.key]}"></i>`).join("")}</div>`
+        ? `<div class="de-bar">${OUTCOMES.filter((x) => o[x.key])
+            .map((x) => `<i class="t-${x.tone}" style="flex:${o[x.key]}" title="${x.name}: ${o[x.key]}"></i>`)
+            .join("")}</div>`
         : `<div class="de-bar empty"></div>`;
     const away = s.leftEarly + s.leftUnserved;
     return `<section class="de-card de-guests">

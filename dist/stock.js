@@ -14,21 +14,36 @@ const ingredient = (id) => INGREDIENTS.find((x) => x.id === id);
 export const isFree = (id) => (ingredient(id)?.worth ?? 0) === 0;
 export const unitsOf = (id) => ingredient(id)?.unit ?? "unit";
 export const nameOf = (id) => ingredient(id)?.name ?? id;
-const IRREGULAR = { loaf: "loaves", pinch: "pinches", bunch: "bunches", lb: "lb", handful: "handfuls", bowlful: "bowlfuls" };
+const IRREGULAR = {
+    loaf: "loaves",
+    pinch: "pinches",
+    bunch: "bunches",
+    lb: "lb",
+    handful: "handfuls",
+    bowlful: "bowlfuls",
+};
 /** "1 loaf", "6 loaves", "2.5 lb". */
 export function amount(id, n) {
     const unit = unitsOf(id);
     const shown = +n.toFixed(1);
-    return `${shown} ${shown === 1 ? unit : IRREGULAR[unit] ?? `${unit}s`}`;
+    return `${shown} ${shown === 1 ? unit : (IRREGULAR[unit] ?? `${unit}s`)}`;
 }
 const NO_EFFECT = { addTags: [], removeTags: [], priceFactor: 1, tastePenalty: 0 };
 /** Its stages in order (by the age, in days, each starts at). */
 function stagesOf(id) {
     const ing = INGREDIENTS_DATA.ingredients.find((x) => x.id === id);
     const profile = SPOILAGE_DATA.profiles[ing?.spoilage ?? "keeps"] ?? SPOILAGE_DATA.profiles.keeps;
-    return Object.entries(profile.stages).sort((a, b) => a[1] - b[1]).map(([sid, at]) => ({
-        id: sid, at,
-        effect: { ...NO_EFFECT, ...SPOILAGE_DATA.stageEffects[sid], ...profile.stageEffects?.[sid], ...ing?.spoilageOverrides?.[sid] },
+    return Object.entries(profile.stages)
+        .sort((a, b) => a[1] - b[1])
+        .map(([sid, at]) => ({
+        id: sid,
+        at,
+        effect: {
+            ...NO_EFFECT,
+            ...SPOILAGE_DATA.stageEffects[sid],
+            ...profile.stageEffects?.[sid],
+            ...ing?.spoilageOverrides?.[sid],
+        },
     }));
 }
 /** Days old: nothing ages on the day it arrives; from the next morning, by the clock. */
@@ -39,12 +54,26 @@ export function stageOf(g, id, lot) {
     let i = 0;
     while (i + 1 < stages.length && age >= stages[i + 1].at)
         i++;
-    return { id: stages[i].id, index: i, last: i === stages.length - 1, effect: stages[i].effect, nextAt: stages[i + 1] ? stages[i + 1].at - age : undefined };
+    return {
+        id: stages[i].id,
+        index: i,
+        last: i === stages.length - 1,
+        effect: stages[i].effect,
+        nextAt: stages[i + 1] ? stages[i + 1].at - age : undefined,
+    };
 }
 const usable = (g, id, lot) => !stageOf(g, id, lot).effect.unservable;
 /** A stage's name for people: "fresh", "on the turn", "stale", "spoiled", "sour"… */
 export function stageName(stageId) {
-    return { fresh: "fresh", onTheTurn: "on the turn", stale: "stale", spoiled: "spoiled", sour: "sour", curdled: "curdled", flat: "flat" }[stageId] ?? stageId;
+    return ({
+        fresh: "fresh",
+        onTheTurn: "on the turn",
+        stale: "stale",
+        spoiled: "spoiled",
+        sour: "sour",
+        curdled: "curdled",
+        flat: "flat",
+    }[stageId] ?? stageId);
 }
 // ---------------------------------------------------------------------------
 // What's there
@@ -100,7 +129,11 @@ export function usesOf(g, r, chosen, prefer = {}) {
     const dish = dishData(r.id)?.ingredients;
     r.fundamental.forEach((u, i) => {
         const stages = dish?.fundamental[i]?.stages;
-        const candidates = u.role ? INGREDIENTS.filter((x) => x.roles.includes(u.role)).sort((a, b) => a.worth - b.worth).map((x) => x.id) : [u.id];
+        const candidates = u.role
+            ? INGREDIENTS.filter((x) => x.roles.includes(u.role))
+                .sort((a, b) => a.worth - b.worth)
+                .map((x) => x.id)
+            : [u.id];
         const id = candidates.find((c) => have(g, c, stages) >= u.units * times) ?? u.id;
         uses.push({ id, units: u.units * times, stages });
     });
@@ -121,7 +154,9 @@ export function shortOf(g, uses) {
         const n = need.get(k);
         need.set(k, { id: u.id, units: (n?.units ?? 0) + u.units, stages: u.stages });
     }
-    return [...need.values()].filter((u) => have(g, u.id, u.stages) < u.units).map((u) => ({ id: u.id, units: u.units - have(g, u.id, u.stages), stages: u.stages }));
+    return [...need.values()]
+        .filter((u) => have(g, u.id, u.stages) < u.units)
+        .map((u) => ({ id: u.id, units: u.units - have(g, u.id, u.stages), stages: u.stages }));
 }
 /** The stages a dish takes one of its choices at (dishes.json), if it says. */
 export function optionStages(r, id) {
@@ -163,8 +198,11 @@ function planTake(g, uses) {
         let left = u.units;
         const wantsOld = !!u.stages && !u.stages.includes("fresh");
         const first = (l) => (u.prefer && stageOf(g, u.id, l).id === u.prefer ? 0 : 1);
-        const order = lotsOf(g, u.id).filter((l) => allowed(g, u.id, l, u.stages))
-            .sort((a, b) => first(a) - first(b) || (wantsOld ? 0 : stageOf(g, u.id, a).index - stageOf(g, u.id, b).index) || a.day - b.day);
+        const order = lotsOf(g, u.id)
+            .filter((l) => allowed(g, u.id, l, u.stages))
+            .sort((a, b) => first(a) - first(b) ||
+            (wantsOld ? 0 : stageOf(g, u.id, a).index - stageOf(g, u.id, b).index) ||
+            a.day - b.day);
         for (const l of order) {
             if (left <= 1e-9)
                 break;
@@ -213,8 +251,12 @@ export function applyTaken(tags, taken) {
 /** Throw out everything of one ingredient that's past fresh (on the turn, stale or spoiled). How much went. */
 export function throwOutPastFresh(g, id) {
     let n = 0;
-    g.lots[id] = lotsOf(g, id).filter((l) => { if (stageOf(g, id, l).index === 0)
-        return true; n += l.units; return false; });
+    g.lots[id] = lotsOf(g, id).filter((l) => {
+        if (stageOf(g, id, l).index === 0)
+            return true;
+        n += l.units;
+        return false;
+    });
     return n;
 }
 /** Clear out every spoiled batch. What went, by ingredient. */
@@ -222,8 +264,12 @@ export function clearSpoiled(g) {
     const gone = [];
     for (const id of Object.keys(g.lots)) {
         let n = 0;
-        g.lots[id] = lotsOf(g, id).filter((l) => { if (usable(g, id, l))
-            return true; n += l.units; return false; });
+        g.lots[id] = lotsOf(g, id).filter((l) => {
+            if (usable(g, id, l))
+                return true;
+            n += l.units;
+            return false;
+        });
         if (n > 0)
             gone.push({ id, units: n });
     }
@@ -231,7 +277,9 @@ export function clearSpoiled(g) {
 }
 /** Everything that's spoiled now, by ingredient. */
 export function spoiledNow(g) {
-    return Object.keys(g.lots).map((id) => ({ id, units: condition(g, id).spoiled })).filter((u) => u.units > 0);
+    return Object.keys(g.lots)
+        .map((id) => ({ id, units: condition(g, id).spoiled }))
+        .filter((u) => u.units > 0);
 }
 /** Past fresh is all that's left (no fresh batch): its stage. Null while there's fresh. */
 export function nextPastFresh(g, id) {
@@ -261,7 +309,7 @@ export function pantryNews(g) {
     }
     if (!byStage.size && !spoiled.length)
         return null;
-    const list = (xs) => (xs.length > 4 ? `${xs.slice(0, 4).join(", ")} and ${xs.length - 4} more` : xs.join(", "));
+    const list = (xs) => xs.length > 4 ? `${xs.slice(0, 4).join(", ")} and ${xs.length - 4} more` : xs.join(", ");
     const turned = [...byStage].map(([st, xs]) => `${st}: ${list(xs)}`).join("; ");
     return `🧺 In the pantry${turned ? `, ${turned}. Use it first.` : "."}${spoiled.length ? ` Spoiled: ${list(spoiled)}. Clear it out at the pantry.` : ""}`;
 }

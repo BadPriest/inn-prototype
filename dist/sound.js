@@ -9,7 +9,7 @@
 //   sound/bgm.ts        background music when the gramophone has been quiet a while
 // This file listens to game events and calls soundscape() every frame. M mutes; pause silences everything.
 import { BGM, DOOR_TUNING, OUTCOME_SOUND, SOUND_TUNING as T } from "./data.js";
-import { attach, dawn, enterAtmosphere, hasSound, hushAtmosphere, output, play, ready, resume, ringsOut, stop, suspend, updateVoices, vary } from "./sound/engine.js";
+import { attach, dawn, enterAtmosphere, hasSound, hushAtmosphere, output, play, ready, resume, ringsOut, stop, suspend, updateVoices, vary, } from "./sound/engine.js";
 import { cookingLoops } from "./sound/loops.js";
 import { footsteps } from "./sound/footsteps.js";
 import { crowd } from "./sound/crowd.js";
@@ -92,8 +92,10 @@ function coin(paid, tip, delight) {
     const at = Math.max(now + T.coinDelayMs, nextCoinAt);
     nextCoinAt = at + T.coinGapMs;
     const key = coinSound(paid, tip, delight);
-    setTimeout(() => { if (ready())
-        play(key, null); }, at - now);
+    setTimeout(() => {
+        if (ready())
+            play(key, null);
+    }, at - now);
 }
 // Paper: ticking the checklist, the bill of fare, a new journal note. Two at once sound as one.
 let lastPaper = 0;
@@ -125,15 +127,41 @@ function tone(freq, start, dur, vol, type = "sine") {
     osc.stop(t0 + dur + 0.05);
 }
 const synth = {
-    moment: () => { tone(659, 0, 0.6, 0.05); tone(880, 0.12, 0.8, 0.05); tone(1319, 0.24, 1.2, 0.04); },
+    moment: () => {
+        tone(659, 0, 0.6, 0.05);
+        tone(880, 0.12, 0.8, 0.05);
+        tone(1319, 0.24, 1.2, 0.04);
+    },
     leave: () => tone(330, 0, 0.25, 0.03, "sine"),
-    snap: () => { tone(1800, 0, 0.035, 0.035, "triangle"); tone(900, 0.012, 0.05, 0.03, "triangle"); },
+    snap: () => {
+        tone(1800, 0, 0.035, 0.035, "triangle");
+        tone(900, 0.012, 0.05, 0.03, "triangle");
+    },
 };
 // The in-world menus. Opening the desk is two sounds: you sit, then shuffle the papers.
 const MENU_KEY = {
-    tick: "menuTick", pageTurn: "menuPageTurn", journal: "menuJournal", paperOpen: "menuPaperOpen", paperClose: "menuPaperClose",
-    calendar: "menuCalendar", billOfFare: "menuBillOfFare", prices: "menuPrices", coins: "menuCoins", penClick: "menuPenClick", tableTap: "menuTableTap",
-    cardDealt: "cardDealt", cardsAsk: "cardsAsk", cardPlayed: "cardPlayed", cardChosen: "cardChosen", cardLanded: "cardLanded", cardSetDown: "cardSetDown", cardHover: "cardHover", cardRemoved: "cardRemoved", setting: "menuSetting", hover: "menuHover", hoverSpecial: "menuHoverSpecial",
+    tick: "menuTick",
+    pageTurn: "menuPageTurn",
+    journal: "menuJournal",
+    paperOpen: "menuPaperOpen",
+    paperClose: "menuPaperClose",
+    calendar: "menuCalendar",
+    billOfFare: "menuBillOfFare",
+    prices: "menuPrices",
+    coins: "menuCoins",
+    penClick: "menuPenClick",
+    tableTap: "menuTableTap",
+    cardDealt: "cardDealt",
+    cardsAsk: "cardsAsk",
+    cardPlayed: "cardPlayed",
+    cardChosen: "cardChosen",
+    cardLanded: "cardLanded",
+    cardSetDown: "cardSetDown",
+    cardHover: "cardHover",
+    cardRemoved: "cardRemoved",
+    setting: "menuSetting",
+    hover: "menuHover",
+    hoverSpecial: "menuHoverSpecial",
 };
 /** The first click switches sound on and starts decoding: a sound asked for then waits a moment for its file. */
 function once(key, fn, waited = 0) {
@@ -159,7 +187,10 @@ function menuSound(s) {
         return;
     }
     if (s === "openInn") {
-        once("newGameLatch", () => { play("newGameLatch", null); setTimeout(() => play("newGameChord", null), T.newGameChordAfterMs); });
+        once("newGameLatch", () => {
+            play("newGameLatch", null);
+            setTimeout(() => play("newGameChord", null), T.newGameChordAfterMs);
+        });
         return;
     }
     if (s === "desk") {

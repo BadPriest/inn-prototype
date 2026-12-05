@@ -18,11 +18,14 @@ function walk(dir) {
 const modules = {};
 for (const file of walk(dist)) {
   const name = relative(dist, file).split("\\").join("/"); // e.g. "ui/menu.js"
-  const src = readFileSync(file, "utf8").replace(/(from\s+|import\s*\(\s*|import\s+)(["'])(\.{1,2}\/[^"']+)\2/g, (_m, kw, q, spec) => {
-    // Turn relative imports into names the import map knows: "inn:ui/menu.js"
-    const target = posix.normalize(posix.join(posix.dirname(name), spec));
-    return `${kw}${q}inn:${target}${q}`;
-  });
+  const src = readFileSync(file, "utf8").replace(
+    /(from\s+|import\s*\(\s*|import\s+)(["'])(\.{1,2}\/[^"']+)\2/g,
+    (_m, kw, q, spec) => {
+      // Turn relative imports into names the import map knows: "inn:ui/menu.js"
+      const target = posix.normalize(posix.join(posix.dirname(name), spec));
+      return `${kw}${q}inn:${target}${q}`;
+    },
+  );
   modules[name] = src;
 }
 
@@ -31,7 +34,13 @@ for (const file of walk(dist)) {
 // game plays the smaller copies in sounds/gramophone and sounds/bgm).
 const assetsDir = join(root, "assets");
 const SKIP_DIRS = new Set(["questionable", "music", "originals"]);
-const MIME = { ".opus": "audio/ogg", ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4" };
+const MIME = {
+  ".opus": "audio/ogg",
+  ".ogg": "audio/ogg",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".m4a": "audio/mp4",
+};
 const assets = {};
 function packDir(dir, prefix) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -45,7 +54,11 @@ function packDir(dir, prefix) {
     assets[`${prefix}${f}`] = `data:${MIME[ext]};base64,${readFileSync(join(dir, f)).toString("base64")}`;
   }
 }
-try { packDir(assetsDir, "assets/"); } catch { /* no assets folder: fine */ }
+try {
+  packDir(assetsDir, "assets/");
+} catch {
+  /* no assets folder: fine */
+}
 
 const loader = `
 <script>window.__INN_ASSETS = ${JSON.stringify(assets)};</script>
@@ -69,6 +82,11 @@ const loader = `
 
 let html = readFileSync(join(root, "index.html"), "utf8");
 html = html.replace(/<script type="module" src="dist\/main\.js"><\/script>/, loader.trim());
-html = html.replace("<title>", "<!-- Built from index.html + dist/ by tools/standalone.mjs. Edit those, not this. -->\n<title>");
+html = html.replace(
+  "<title>",
+  "<!-- Built from index.html + dist/ by tools/standalone.mjs. Edit those, not this. -->\n<title>",
+);
 writeFileSync(join(root, "standalone.html"), html);
-console.log(`standalone.html: ${Object.keys(modules).length} modules, ${Object.keys(assets).length} sounds, ${(html.length / 1024).toFixed(0)} KB`);
+console.log(
+  `standalone.html: ${Object.keys(modules).length} modules, ${Object.keys(assets).length} sounds, ${(html.length / 1024).toFixed(0)} KB`,
+);

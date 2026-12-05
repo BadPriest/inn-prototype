@@ -181,6 +181,7 @@ In build order. Each waits on the one it builds on.
 ### Design sessions (an agenda)
 
 **#92 Graded Delights** (this week)
+
 - **What's there now:** one kind of Delight. A serve Delights when its score clears the guest's threshold and it hits one of their loves or tonight's craving (for a veiled guest, when their true self would have). It pays a tip of half the price (at least 2d), 3 experience and 2 familiarity, and can inspire guests nearby. Each visitor loves 1 tag, likes 2, dislikes 1; one in five loves a rare hardware taste instead. Autopilot: 12–30% of serves Delight.
 - How many grades: a small Delight, a Delight, a big one? What lands each: a like, a love, the craving they said out loud, a craving they never said, a rare hardware love?
 - What each grade pays: tip, experience, familiarity, a card, the room noticing.
@@ -189,6 +190,7 @@ In build order. Each waits on the one it builds on.
 - Tips, set again afterwards (they could come down).
 
 **#56 Staff**
+
 - **What's there now:** one keeper with two trays. The small tavern has 11 seats, the big one 43 and "needs staff". In the small tavern the keeper is busy about a third of opening hours.
 - Which roles, and which comes first: someone to serve, cook, pour, clear and wash up?
 - Hiring: where you find them (the desk, a notice, a regular asking for work), how many, a trial day?
@@ -200,47 +202,55 @@ In build order. Each waits on the one it builds on.
 - The smallest first version for the prototype.
 
 **#46 Economy and suppliers**: held Nov 17 ([journal](design-session-journal_economy_nov-17.md)), filed as #58–#69 (see "Next" above). Open from it:
+
 - How progression is gated ("earn the chance, then buy it" isn't agreed; alternatives to come).
 - Leftovers and reuse (its own session); room feel and reputation (its own spec); how Perks are structured.
 - When exactly the tinker first visits; drink brands per category; fuel, light and sundries costs by weather and season.
 - Still open from Nov 15: how many starter bundles and what's in them; which column of the equipment table the small start takes; bought or inherited.
 
 **From the Nov 15 game start session** (#36 done in the journal; open questions left)
+
 - #7 small start: built (builds 97, 100), in review. #11 starter set still open (kettle or coffee pot). #39 bill of fare marks: greyed with what's missing since build 97; filters not done.
 - #40 day one prologue: card tutorial at turn-in or on waking, or after a long stretch of plain service?
 - #44 permits and the inspector; #45 reputation and crowds.
 - #47 holds the smaller seeds (keeper eats, pipes, board games, skills found, bathrooms…).
 
 **#10 How patron schedules work** (unblocks #18 schedules, then #28 more regulars; snow was settled Nov 25, see #108)
+
 - Schedules: does a regular keep fixed days ("the ferryman every market day"), habits with exceptions, or both?
 - Calendar season absences ("the ferryman scarce when the river freezes").
 - How the keeper learns a regular's days, and how the calendar (#30) shows that.
 - Already decided (#12): 10 named regulars, learned slowly; a small share also turn up at random. Still open: how often each one comes (a core most days?).
 
 **#35 Songs have tags** (new idea)
+
 - Which tags a record carries (mood, tempo, origin, a song from home?).
 - How guests react: tap a foot, hum, ask for it again, complain, stay longer, leave sooner?
 - Is music taste personal, by race (#4), or both? Do regulars have favourites they ask for?
 - Does it change how long guests stay or what they order, or is it only for flavour?
 
 **#4 Races have tastes**
+
 - Which fantasy races are in the prototype?
 - Each race's baseline tag pool; how far individuals depart from it.
 - Which races are common in which location.
 - How a guest's race shows on screen before there's art.
 
 **#5 Mastery** (unblocks #16 skill slots; take after #36, which sets its direction: flavour comes from mastery, not from piling on ingredients)
+
 - The dish categories.
 - What practice changes: "early results a bit uncertain, later reliably better". Uncertain how?
 - What earns a star, and what a star does (reputation, prices, guests who come for it?).
 - Where you see skill and stars.
 
 **#6 Acquired taste**
+
 - "Oddness" isn't a value yet: what makes a dish odd to locals?
 - What counts as exposure, and how those who already enjoy it help.
 - Does it fade if the inn stops serving it?
 
 **#8 Stove and oven rework**
+
 - Which configurations: stove with an embedded oven, two stews at once, an extra hob for frying?
 - How upgrades are bought or earned.
 - Is the fuel (wood, coal, later electric) a system?

@@ -24,15 +24,15 @@ player reads it each morning. It should be worth reading even on a day when noth
 
 Use these headings, exactly. A batch needn't cover all of them.
 
-| Section | What goes in it | Length |
-| --- | --- | --- |
-| Around Town | Local news, happenings, curiosities | Headline + 30–80 words, one or two paragraphs |
-| Town Notices | Public announcements, by order, closures, lost and found | One sentence, up to 25 words |
-| The Hearth & Table | Cooking, brewing, keeping a house and a larder, hospitality | Headline + 60–110 words, two or three paragraphs |
-| Trade & Commerce | Prices, harvests, merchants, shortages, carters | Headline + 25–60 words |
-| Letters | Readers writing to the editor: complaints, opinions, replies | 15–60 words, starting "Sir," + who it's from |
-| Classifieds | Small ads: services, wanted, for sale, found | One or two lines, starting with a word in capitals |
-| The Almanac | Seasonal wisdom, sayings, customs, folklore | 20–40 words |
+| Section            | What goes in it                                              | Length                                             |
+| ------------------ | ------------------------------------------------------------ | -------------------------------------------------- |
+| Around Town        | Local news, happenings, curiosities                          | Headline + 30–80 words, one or two paragraphs      |
+| Town Notices       | Public announcements, by order, closures, lost and found     | One sentence, up to 25 words                       |
+| The Hearth & Table | Cooking, brewing, keeping a house and a larder, hospitality  | Headline + 60–110 words, two or three paragraphs   |
+| Trade & Commerce   | Prices, harvests, merchants, shortages, carters              | Headline + 25–60 words                             |
+| Letters            | Readers writing to the editor: complaints, opinions, replies | 15–60 words, starting "Sir," + who it's from       |
+| Classifieds        | Small ads: services, wanted, for sale, found                 | One or two lines, starting with a word in capitals |
+| The Almanac        | Seasonal wisdom, sayings, customs, folklore                  | 20–40 words                                        |
 
 Lengths matter: the page is a fixed size, and a piece that runs long is dropped from the page.
 
@@ -42,12 +42,14 @@ Lengths matter: the page is a fixed size, and a piece that runs long is dropped 
 ## Around Town
 
 ### The miller's wheel is mended
+
 when: any
 After three weeks of silence the mill is turning again, with a new paddle and a good deal of grease.
 
 Flour should be easier to come by from Monday.
 
 ### Ice on the mill pond
+
 when: winter
 where: town, hills
 The pond froze over in the night. It will not yet bear a person, whatever the boys of the town may think.
@@ -60,6 +62,7 @@ The pond froze over in the night. It will not yet bear a person, whatever the bo
 ## Letters
 
 ### On the second bench
+
 from: A. Ratcliffe, Mill Lane
 Sir, I read that the council proposes a second bench for the square. May I ask which way it is to face?
 
@@ -71,6 +74,7 @@ Sir, I read that the council proposes a second bench for the square. May I ask w
 ## The Almanac
 
 ### Winter
+
 Short days now, and the lamps lit by four. A hot dinner at midday and a fire by dusk keep a house cheerful.
 ```
 
@@ -85,6 +89,7 @@ A line under the headline says when or where a piece belongs. Leave it out and t
 anywhere.
 
 **`when:`** one or more of:
+
 - a season: `spring`, `summer`, `autumn`, `winter`
 - `market day` (the day of the local market) or `not market day`
 - weather: `after a storm`, `rain`, `snow`, `hot`, `cold`, read from the day's forecast: `rain` or `snow` when
@@ -94,6 +99,7 @@ anywhere.
 - `first day` (the morning the inn opens)
 
 **`where:`** one or more of the five places the inn can stand:
+
 - `town`: the town centre: high street, square, chapel, mill
 - `dockside`: the docks: ferry, quays, fish market, sailors
 - `mountainside`: high on a mountain: the pass road, snow, shepherds, miners
@@ -111,9 +117,11 @@ A story told over several days (the council and the bench, say) can be numbered:
 
 ```markdown
 ### The council considers a second bench
+
 story: bench 1
 
 ### Disagreement over the bench
+
 story: bench 2
 ```
 

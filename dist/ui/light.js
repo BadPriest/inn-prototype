@@ -69,14 +69,21 @@ export function initLight(g) {
 let shade = null;
 const LT = LIGHT.temperature;
 /** How cold the light looks, 0..1 (1 at freezing). */
-function coldness(g) { return clamp01((LT.coldBelow - g.weather.temp) / LT.coldBelow); }
+function coldness(g) {
+    return clamp01((LT.coldBelow - g.weather.temp) / LT.coldBelow);
+}
 /** How hot the light looks, 0..1 (1 at hot). */
-function heat(g) { return clamp01((g.weather.temp - LT.hotAbove) / (5 - LT.hotAbove)); }
+function heat(g) {
+    return clamp01((g.weather.temp - LT.hotAbove) / (5 - LT.hotAbove));
+}
 /** Snow at a window: flakes drifting past while it falls (by how hard), and a white sill while it falls and after. */
 export function snowAtWindow(g) {
     const w = g.weather;
     const falling = w.band && w.snow ? w.rain : 0;
-    return { flakes: falling > 0 ? Math.ceil(LIGHT.snow.flakes * (0.4 + falling)) : 0, sill: falling > 0 || w.afterSnow > 0 };
+    return {
+        flakes: falling > 0 ? Math.ceil(LIGHT.snow.flakes * (0.4 + falling)) : 0,
+        sill: falling > 0 || w.afterSnow > 0,
+    };
 }
 /** A flake's place on a pane, 0..1 across and down: drifting down and sideways, over and over. */
 export function flakeAt(i, seed) {
@@ -85,7 +92,9 @@ export function flakeAt(i, seed) {
     return { a: (((i * 0.29 + seed * 0.17) % 1) + Math.sin(t * 1.3 + i * 2) * 0.06 + 1) % 1, d };
 }
 /** Frost on the window panes, 0..1. */
-export function frost(g) { return clamp01((LT.frostBelow - g.weather.temp) / LT.frostBelow); }
+export function frost(g) {
+    return clamp01((LT.frostBelow - g.weather.temp) / LT.frostBelow);
+}
 function mix(a, b, t) {
     const x = a.split(",").map(Number), y = b.split(",").map(Number);
     return x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",");
@@ -109,7 +118,13 @@ export function windowColor(g) {
     if (day <= 0.05)
         return f > 0 ? `rgba(150,170,205,${0.35 + 0.3 * f})` : "rgba(20,30,60,0.35)";
     const w = g.weather;
-    const base = w.sky === "rain" ? (w.snow ? "232,238,246" : "170,185,200") : h > 0 ? mix("225,238,248", "255,232,180", h) : "225,238,248";
+    const base = w.sky === "rain"
+        ? w.snow
+            ? "232,238,246"
+            : "170,185,200"
+        : h > 0
+            ? mix("225,238,248", "255,232,180", h)
+            : "225,238,248";
     return `rgba(${f > 0 ? mix(base, "240,248,255", f) : base},${Math.min(0.9, a)})`;
 }
 /**
@@ -162,14 +177,26 @@ export function drawLight(ctx, g, P, unit, squash = 1, windows = true) {
     const fire = g.world.furniture.find((f) => f.kind === "fireplace")?.center;
     if (fire && g.fireLit) {
         const flicker = 1 + 0.06 * Math.sin(t * 7.3) + 0.04 * Math.sin(t * 13.1);
-        glows.push({ x: fire.x, y: fire.y, r: LIGHT.fire.reach * flicker, strength: LIGHT.fire.strength, warm: LIGHT.fire.warm });
+        glows.push({
+            x: fire.x,
+            y: fire.y,
+            r: LIGHT.fire.reach * flicker,
+            strength: LIGHT.fire.strength,
+            warm: LIGHT.fire.warm,
+        });
     }
     // Lit heaters glow a little.
     for (const f of g.world.furniture) {
         if (f.kind !== "heater" || !g.heatersLit.has(f.id))
             continue;
         const flicker = 1 + 0.04 * Math.sin(t * 6.1 + f.center.x);
-        glows.push({ x: f.center.x, y: f.center.y, r: LIGHT.heater.reach * flicker, strength: LIGHT.heater.strength, warm: LIGHT.heater.warm });
+        glows.push({
+            x: f.center.x,
+            y: f.center.y,
+            r: LIGHT.heater.reach * flicker,
+            strength: LIGHT.heater.strength,
+            warm: LIGHT.heater.warm,
+        });
     }
     // Lamps and table candles, when lit.
     if (g.lampsLit) {
@@ -177,14 +204,26 @@ export function drawLight(ctx, g, P, unit, squash = 1, windows = true) {
             glows.push({ x: l.x, y: l.y, r: l.r, strength: LIGHT.lampStrength, warm: LIGHT.lampWarm });
         for (const tb of g.world.tables) {
             const flicker = 1 + 0.05 * Math.sin(t * 9 + tb.tile.x * 3.1);
-            glows.push({ x: tb.tile.x + 0.5, y: tb.tile.y + 0.5, r: LIGHT.candle.reach * flicker, strength: LIGHT.candle.strength, warm: LIGHT.candle.warm });
+            glows.push({
+                x: tb.tile.x + 0.5,
+                y: tb.tile.y + 0.5,
+                r: LIGHT.candle.reach * flicker,
+                strength: LIGHT.candle.strength,
+                warm: LIGHT.candle.warm,
+            });
         }
     }
     // The keeper carries a candle: a small warm light wherever they go, once it's dim.
     if (dark > LIGHT.keeperCandle.from) {
         const k = g.keeper.pos;
         const flicker = 1 + 0.05 * Math.sin(t * 11.3) + 0.03 * Math.sin(t * 17.9);
-        glows.push({ x: k.x, y: k.y, r: LIGHT.keeperCandle.reach * flicker, strength: LIGHT.keeperCandle.strength, warm: LIGHT.keeperCandle.warm });
+        glows.push({
+            x: k.x,
+            y: k.y,
+            r: LIGHT.keeperCandle.reach * flicker,
+            strength: LIGHT.keeperCandle.strength,
+            warm: LIGHT.keeperCandle.warm,
+        });
     }
     if (dark > 0.01) {
         if (!shade)

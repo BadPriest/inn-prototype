@@ -1,0 +1,8 @@
+dist/
+data/
+src/gamedata.gen.ts
+standalone.html
+package-lock.json
+assets/
+tools/check/out/
+.vercel/

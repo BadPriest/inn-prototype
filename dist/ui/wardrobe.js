@@ -24,12 +24,17 @@ export function eyeColor(coat) {
 }
 let part = "coat";
 export function openWardrobe(g) {
-    const st = { focus: Math.max(0, COATS.findIndex((c) => c.id === g[part])) };
+    const st = {
+        focus: Math.max(0, COATS.findIndex((c) => c.id === g[part])),
+    };
     const build = () => {
         const worn = g[part];
         // Each swatch shows the whole keeper: the coat, and the head on top.
         const cards = COATS.map((c, i) => ({
-            pick: String(i), name: c.name, focus: i === st.focus, on: c.id === worn,
+            pick: String(i),
+            name: c.name,
+            focus: i === st.focus,
+            on: c.id === worn,
             icon: `<span class="coat-swatch" style="background:${part === "coat" ? c.color : coatColor(g)}"><i style="background:${part === "under" ? c.color : underColor(g)}"></i></span>`,
             status: c.id === worn ? "wearing it" : "",
             tone: "good",
@@ -46,14 +51,34 @@ export function openWardrobe(g) {
             }
             replaceMenu(build());
         };
-        const switchTab = (to) => { part = to; st.focus = Math.max(0, COATS.findIndex((c) => c.id === g[part])); g.bus.emit({ type: "MenuSound", sound: "pageTurn" }); replaceMenu(build()); };
+        const switchTab = (to) => {
+            part = to;
+            st.focus = Math.max(0, COATS.findIndex((c) => c.id === g[part]));
+            g.bus.emit({ type: "MenuSound", sound: "pageTurn" });
+            replaceMenu(build());
+        };
         return {
             title: "🧥 Wardrobe",
             subtitle: "Your good coat, your other coats, and what goes under · pick one to wear it",
-            tabs: { list: [{ id: "coat", label: "🧥 Coat" }, { id: "under", label: "👕 Under it" }], current: part, pick: (id) => switchTab(id) },
+            tabs: {
+                list: [
+                    { id: "coat", label: "🧥 Coat" },
+                    { id: "under", label: "👕 Under it" },
+                ],
+                current: part,
+                pick: (id) => switchTab(id),
+            },
             cards: grid(cards, { cols: 5, size: "s" }),
             onPick: (v) => pick(Number(v)),
-            nav: { count: () => cards.length, focus: () => st.focus, setFocus: (i) => { st.focus = i; replaceMenu(build()); }, use: pick },
+            nav: {
+                count: () => cards.length,
+                focus: () => st.focus,
+                setFocus: (i) => {
+                    st.focus = i;
+                    replaceMenu(build());
+                },
+                use: pick,
+            },
         };
     };
     openMenu(build());

@@ -26,14 +26,23 @@ export function bowlEffects(g: Game, p: Patron): DishEffect[] {
   return bowlFor(g, p)?.effects ?? [];
 }
 
-const sum = (effects: DishEffect[], k: "patience" | "hunger" | "thirst" | "openness") => effects.reduce((a, e) => a + (e[k] ?? 0), 0);
+const sum = (effects: DishEffect[], k: "patience" | "hunger" | "thirst" | "openness") =>
+  effects.reduce((a, e) => a + (e[k] ?? 0), 0);
 
 /** How long they'll wait, with the bowl's patience. */
-export const patienceOf = (g: Game, p: Patron): number => p.patience * (1 + sum(bowlEffects(g, p), "patience")) * (g.dark ? ECONOMY_DATA.upkeep.lampOil.darkPatience : 1) * (1 - TOO_HOT.patience * tooHot(g, p));
+export const patienceOf = (g: Game, p: Patron): number =>
+  p.patience *
+  (1 + sum(bowlEffects(g, p), "patience")) *
+  (g.dark ? ECONOMY_DATA.upkeep.lampOil.darkPatience : 1) *
+  (1 - TOO_HOT.patience * tooHot(g, p));
 /** Hunger and thirst the bowl adds, per game hour. */
-export const bowlNeeds = (g: Game, p: Patron) => { const e = bowlEffects(g, p); return { hunger: sum(e, "hunger"), thirst: sum(e, "thirst") }; };
+export const bowlNeeds = (g: Game, p: Patron) => {
+  const e = bowlEffects(g, p);
+  return { hunger: sum(e, "hunger"), thirst: sum(e, "thirst") };
+};
 /** Their openness: their own, the bowl's, and what they've drunk this visit. */
-export const opennessOf = (g: Game, p: Patron, base: number): number => Math.min(1, base + sum(bowlEffects(g, p), "openness") + (p.opennessBonus ?? 0));
+export const opennessOf = (g: Game, p: Patron, base: number): number =>
+  Math.min(1, base + sum(bowlEffects(g, p), "openness") + (p.opennessBonus ?? 0));
 
 /** A dish or drink they've been served: its own effects on them (ale loosens tongues). */
 export function servedEffects(p: Patron, recipeId: string): void {
@@ -42,8 +51,14 @@ export function servedEffects(p: Patron, recipeId: string): void {
 }
 
 /** Tags as this guest tastes them, with the bowl's flips; and the flips that happened. */
-export function flipTags(g: Game, p: Patron, tags: string[]): { tags: string[]; flips: { from: string; to: string }[] } {
-  const flips = bowlEffects(g, p).map((e) => e.flipTag).filter((f): f is { from: string; to: string } => !!f && tags.includes(f.from));
+export function flipTags(
+  g: Game,
+  p: Patron,
+  tags: string[],
+): { tags: string[]; flips: { from: string; to: string }[] } {
+  const flips = bowlEffects(g, p)
+    .map((e) => e.flipTag)
+    .filter((f): f is { from: string; to: string } => !!f && tags.includes(f.from));
   if (!flips.length) return { tags, flips };
   return { tags: [...new Set(tags.map((t) => flips.find((f) => f.from === t)?.to ?? t))], flips };
 }

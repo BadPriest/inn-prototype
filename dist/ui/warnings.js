@@ -18,7 +18,9 @@ export function updateWarnings(g) {
     const ws = upkeepWarnings(g, (item) => comingOf(g, item));
     const out = ws.filter((w) => w.out);
     const bare = (name) => name.split(" ").slice(1).join(" ").toLowerCase();
-    const rows = ws.map((w) => `<div class="w-row${w.out ? " out" : ""}"><b>${w.name}</b><span>${w.left}</span></div>${w.coming ? `<div class="w-coming">${w.coming}</div>` : ""}`).join("");
+    const rows = ws
+        .map((w) => `<div class="w-row${w.out ? " out" : ""}"><b>${w.name}</b><span>${w.left}</span></div>${w.coming ? `<div class="w-coming">${w.coming}</div>` : ""}`)
+        .join("");
     const waiting = ws.filter((w) => !w.coming);
     const text = rows + (waiting.length ? `<div class="w-act">Order more at the desk: 🧺 Buy Supplies</div>` : "");
     const kicker = out.length ? `Out of ${out.map((w) => bare(w.name)).join(" and ")}` : "Running low";

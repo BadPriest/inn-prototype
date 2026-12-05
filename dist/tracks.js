@@ -22,7 +22,13 @@ export function updateTracks(g, simDt) {
             continue;
         const angle = Math.atan2(p.pos.y - trail.last.y, p.pos.x - trail.last.x);
         const side = (trail.leftFoot ? -1 : 1) * TRACKS.side;
-        g.footprints.push({ x: p.pos.x - Math.sin(angle) * side, y: p.pos.y + Math.cos(angle) * side, angle, kind, age: 0 });
+        g.footprints.push({
+            x: p.pos.x - Math.sin(angle) * side,
+            y: p.pos.y + Math.cos(angle) * side,
+            angle,
+            kind,
+            age: 0,
+        });
         if (g.footprints.length > TRACKS.most)
             g.footprints.shift();
         trail.last = { ...p.pos };
@@ -39,11 +45,26 @@ function blowIn(g, simDt) {
     if (!chance(WEATHER.snow.doorFlakesPerMinute * w.rain * simDt))
         return;
     const d = g.world.frontDoor;
-    const spots = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => g.world.tile(d.x + dx, d.y + dy)).filter((t) => t && (t.def.kind === "floor" || t.def.kind === "front"));
+    const spots = [
+        [0, 0],
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+    ]
+        .map(([dx, dy]) => g.world.tile(d.x + dx, d.y + dy))
+        .filter((t) => t && (t.def.kind === "floor" || t.def.kind === "front"));
     const t = spots[Math.floor(Math.random() * spots.length)];
     if (!t)
         return;
-    g.footprints.push({ x: t.x + 0.15 + Math.random() * 0.7, y: t.y + 0.15 + Math.random() * 0.7, angle: 0, kind: "snow", age: 0, flake: true });
+    g.footprints.push({
+        x: t.x + 0.15 + Math.random() * 0.7,
+        y: t.y + 0.15 + Math.random() * 0.7,
+        angle: 0,
+        kind: "snow",
+        age: 0,
+        flake: true,
+    });
     if (g.footprints.length > TRACKS.most)
         g.footprints.shift();
 }

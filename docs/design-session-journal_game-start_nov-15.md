@@ -119,23 +119,23 @@ Patron bathrooms, to relieve the thirst need. Under consideration.
 
 Setting-aware: from the medieval hearth up to almost, but not quite, the point electricity is accepted. The icebox is the stretch at the top; no electric appliances. Each row runs from humble to grand. A draft by Claude, for Bruno to cut and add to.
 
-| Category | Humble | Middle | Grand |
-| --- | --- | --- | --- |
-| Cooking fire | Open hearth with a hanging pot and spit | Wood-fired stove with hobs | Cast-iron range with an embedded oven and a hot-water tank |
-| Baking | Bake kettle (Dutch oven) in the embers | Clay or brick bread oven | The range's oven, or a baker's oven |
-| Frying and grilling | Pan over the fire | Griddle on the stove | Extra hob, salamander grill |
-| Hot drinks | Kettle on the hearth | Copper kettle | Tea urn; coffee pot or percolator |
-| Ale and cider | One keg on a stand | Several kegs at the counter | Cellar barrels with beer-engine hand pumps |
-| Brewing (production) | None at first | Small brew kettle and fermenting crocks | A brewhouse in the cellar (permit) |
-| Cold storage | Cool pantry | Cellar | Icebox (stretch) |
-| Dry storage | Pantry shelves and crates | Larder, flour bin | Salt and smoke for curing |
-| Pie safe | Shelf by the counter | Pie safe (screened cupboard) | Glass display case on the bar |
-| Prep | Prep table and knives | Butcher's block, mortar and pestle | Bread trough, pastry marble |
-| Washing | Wash tub and buckets | Stone sink with a hand pump | Sink fed by the range's hot water |
-| Serving | Hatch, trays | Counter with a garnish spot | Bar with snack spots |
-| Waste | Scrap bin | Pig bin, hens out back | Compost for a kitchen garden |
-| Light | Candles, rushlights | Oil lamps | Gas lamps |
-| Music | The gifted gramophone | More records | Live music (later) |
+| Category             | Humble                                  | Middle                                  | Grand                                                      |
+| -------------------- | --------------------------------------- | --------------------------------------- | ---------------------------------------------------------- |
+| Cooking fire         | Open hearth with a hanging pot and spit | Wood-fired stove with hobs              | Cast-iron range with an embedded oven and a hot-water tank |
+| Baking               | Bake kettle (Dutch oven) in the embers  | Clay or brick bread oven                | The range's oven, or a baker's oven                        |
+| Frying and grilling  | Pan over the fire                       | Griddle on the stove                    | Extra hob, salamander grill                                |
+| Hot drinks           | Kettle on the hearth                    | Copper kettle                           | Tea urn; coffee pot or percolator                          |
+| Ale and cider        | One keg on a stand                      | Several kegs at the counter             | Cellar barrels with beer-engine hand pumps                 |
+| Brewing (production) | None at first                           | Small brew kettle and fermenting crocks | A brewhouse in the cellar (permit)                         |
+| Cold storage         | Cool pantry                             | Cellar                                  | Icebox (stretch)                                           |
+| Dry storage          | Pantry shelves and crates               | Larder, flour bin                       | Salt and smoke for curing                                  |
+| Pie safe             | Shelf by the counter                    | Pie safe (screened cupboard)            | Glass display case on the bar                              |
+| Prep                 | Prep table and knives                   | Butcher's block, mortar and pestle      | Bread trough, pastry marble                                |
+| Washing              | Wash tub and buckets                    | Stone sink with a hand pump             | Sink fed by the range's hot water                          |
+| Serving              | Hatch, trays                            | Counter with a garnish spot             | Bar with snack spots                                       |
+| Waste                | Scrap bin                               | Pig bin, hens out back                  | Compost for a kitchen garden                               |
+| Light                | Candles, rushlights                     | Oil lamps                               | Gas lamps                                                  |
+| Music                | The gifted gramophone                   | More records                            | Live music (later)                                         |
 
 Open: which column the small start takes per row (the starter set), and which items sit behind a permit (cellar, bigger kitchen).
 

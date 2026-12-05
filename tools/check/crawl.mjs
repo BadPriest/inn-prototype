@@ -10,8 +10,13 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 let bad = 0;
 for (const ui of ["1", "1.6", "2"]) {
-  const out = execFileSync(process.execPath, [join(here, "run.mjs"), join(here, "steps", "crawl.json"), "--pad", "--new-game", "--ui", ui], { encoding: "utf8" });
-  const report = out.split("\n").find((l) => l.startsWith("eval: NO PROBLEMS") || l.startsWith("eval: PROBLEMS")) ?? out;
+  const out = execFileSync(
+    process.execPath,
+    [join(here, "run.mjs"), join(here, "steps", "crawl.json"), "--pad", "--new-game", "--ui", ui],
+    { encoding: "utf8" },
+  );
+  const report =
+    out.split("\n").find((l) => l.startsWith("eval: NO PROBLEMS") || l.startsWith("eval: PROBLEMS")) ?? out;
   const problems = out.slice(out.indexOf("eval: ")).split("---")[0];
   console.log(`== UI ${ui}: ${report.startsWith("eval: NO PROBLEMS") ? "no problems" : problems}`);
   if (!report.startsWith("eval: NO PROBLEMS")) bad++;

@@ -3,7 +3,17 @@
 // order they were made for), pots on the station, whole pies in the pie safe. You pick them up there.
 // The hatch is for a hired cook, later.
 
-import { FRESH_TAG, applyTaken, describeUses, have, nameOf, shortOf, takeStockFrom, usesOf, type Taken } from "./stock.js";
+import {
+  FRESH_TAG,
+  applyTaken,
+  describeUses,
+  have,
+  nameOf,
+  shortOf,
+  takeStockFrom,
+  usesOf,
+  type Taken,
+} from "./stock.js";
 import { organic, uid } from "./core.js";
 import { BREAD_CASE_BATCHES, INGREDIENTS, RECIPES, TUNING, URN_CAPACITY, utensilFor, type Recipe } from "./data.js";
 import type { Game, Item, Job } from "./game.js";
@@ -54,8 +64,14 @@ export function ticketFor(g: Game, recipe: Recipe): { id: number; name: string }
 
 /** The tea urn: a batch version of tea, offered alongside the single cup once you have the upgrade. */
 export function urnTea(tea: Recipe): Recipe {
-  return { ...tea, name: "Tea for the urn", servings: [URN_CAPACITY, 0], minutes: [tea.minutes[0] * 2.5, tea.minutes[1]], storedIn: "urn",
-    blurb: "A whole pot of one tea, carried to the urn and kept hot there, poured by the cup all day." };
+  return {
+    ...tea,
+    name: "Tea for the urn",
+    servings: [URN_CAPACITY, 0],
+    minutes: [tea.minutes[0] * 2.5, tea.minutes[1]],
+    storedIn: "urn",
+    blurb: "A whole pot of one tea, carried to the urn and kept hot there, poured by the cup all day.",
+  };
 }
 
 /** How a job's recipe is made: as itself, or as a batch (the urn). */
@@ -63,22 +79,66 @@ export function effectiveRecipe(_g: Game, recipe: Recipe, batch = false): Recipe
   return batch && recipe.id === "tea" ? urnTea(recipe) : recipe;
 }
 
-export function startJob(g: Game, slot: Slot, recipeIn: Recipe, ingredients: string[], ticket: { id: number; name: string } | null, prefer: Record<string, string> = {}): boolean {
+export function startJob(
+  g: Game,
+  slot: Slot,
+  recipeIn: Recipe,
+  ingredients: string[],
+  ticket: { id: number; name: string } | null,
+  prefer: Record<string, string> = {},
+): boolean {
   const broken = brokenAt(g, slot.id);
-  if (broken) { g.say(`The ${broken.toLowerCase()} is broken: nothing cooks on it until it's mended. Call the tinker from its Manage tab.`); return false; }
+  if (broken) {
+    g.say(
+      `The ${broken.toLowerCase()} is broken: nothing cooks on it until it's mended. Call the tinker from its Manage tab.`,
+    );
+    return false;
+  }
   const batch = recipeIn.id === "tea" && !!recipeIn.servings;
-  const recipe = effectiveRecipe(g, RECIPES.find((r) => r.id === recipeIn.id)!, batch);
+  const recipe = effectiveRecipe(
+    g,
+    RECIPES.find((r) => r.id === recipeIn.id)!,
+    batch,
+  );
   const uses = usesOf(g, recipe, ingredients, prefer);
   const short = shortOf(g, uses);
-  if (short.length) { g.say(`Not enough in the pantry: short ${describeUses(short)}.`); return false; }
+  if (short.length) {
+    g.say(`Not enough in the pantry: short ${describeUses(short)}.`);
+    return false;
+  }
   const taken = takeStockFrom(g, uses);
   if (recipe.servings) ticket = null;
   let total = Math.max(1, organic(recipe.minutes));
   total /= slot.speed ?? slot.f.equip?.craftingSpeed ?? 1;
-  g.jobs.set(slot.id, { recipeId: recipe.id, ingredients, total, progress: 0, done: false, ticket: ticket?.id, ticketName: ticket?.name, batch, taken: taken ?? undefined });
-  const forWho = ticket ? ` for ${ticket.name}` : recipe.storedIn === "piesafe" ? " (a whole pie)" : recipe.storedIn === "urn" ? "" : recipe.batch ? ` (${recipe.batch})` : recipe.servings ? " (a whole pot)" : "";
-  if (recipe.id === "water") { g.say("You put the kettle on."); return true; }
-  g.say(`Started ${recipe.name.toLowerCase()}${forWho} at the ${slotName(slot)}${recipe.tended ? ". Stay with it" : ""}.`);
+  g.jobs.set(slot.id, {
+    recipeId: recipe.id,
+    ingredients,
+    total,
+    progress: 0,
+    done: false,
+    ticket: ticket?.id,
+    ticketName: ticket?.name,
+    batch,
+    taken: taken ?? undefined,
+  });
+  const forWho = ticket
+    ? ` for ${ticket.name}`
+    : recipe.storedIn === "piesafe"
+      ? " (a whole pie)"
+      : recipe.storedIn === "urn"
+        ? ""
+        : recipe.batch
+          ? ` (${recipe.batch})`
+          : recipe.servings
+            ? " (a whole pot)"
+            : "";
+  if (recipe.id === "water") {
+    g.say("You put the kettle on.");
+    return true;
+  }
+  g.say(
+    `Started ${recipe.name.toLowerCase()}${forWho} at the ${slotName(slot)}${recipe.tended ? ". Stay with it" : ""}.`,
+  );
   return true;
 }
 
@@ -90,7 +150,11 @@ export function updateCrafting(g: Game, simDt: number, target: { f: Furniture; p
   for (const [fid, job] of g.jobs) {
     const f = g.world.slot(fid)?.f;
     if (!f) continue;
-    const recipe = effectiveRecipe(g, RECIPES.find((r) => r.id === job.recipeId)!, job.batch);
+    const recipe = effectiveRecipe(
+      g,
+      RECIPES.find((r) => r.id === job.recipeId)!,
+      job.batch,
+    );
     if (!job.done) {
       const near = keeperNear(g, f);
       let rate = recipe.tended && !near ? 0 : 1;
@@ -98,16 +162,25 @@ export function updateCrafting(g: Game, simDt: number, target: { f: Furniture; p
       if (g.noFirewood && f.equip?.fuel === "wood") rate = 0;
       if (f.equip?.hearth && !g.fireLit) rate = 0;
       rate *= seasonedSpeed(g, fid);
-      if (near && (g.holdingSpace || g.hurrying) && target?.f.id === f.id && (!target.part || target.part.id === fid)) rate *= TUNING.speedUpFactor;
+      if (near && (g.holdingSpace || g.hurrying) && target?.f.id === f.id && (!target.part || target.part.id === fid))
+        rate *= TUNING.speedUpFactor;
       job.progress += simDt * rate;
       if (job.progress >= job.total) {
         job.done = true;
         job.item = makeItem(recipe, job.ingredients, job.taken);
         for (const t of seasonedTags(g, fid)) if (!job.item.tags.includes(t)) job.item.tags.push(t);
-        if (job.ticket) { job.item.ticket = job.ticket; job.item.ticketName = job.ticketName; }
+        if (job.ticket) {
+          job.item.ticket = job.ticket;
+          job.item.ticketName = job.ticketName;
+        }
         const batch = !!(recipe.storedIn || recipe.servings);
-        if (recipe.storedIn) job.servings = Math.max(2, Math.round(organic(recipe.servings ?? [6, 1]))) + seasonedServings(g, fid);
-        else if (recipe.servings) job.servings = Math.max(2, Math.round(organic(recipe.servings))) + (utensilFor(g.upgrades, recipe.station)?.servingsBonus ?? 0) + seasonedServings(g, fid);
+        if (recipe.storedIn)
+          job.servings = Math.max(2, Math.round(organic(recipe.servings ?? [6, 1]))) + seasonedServings(g, fid);
+        else if (recipe.servings)
+          job.servings =
+            Math.max(2, Math.round(organic(recipe.servings))) +
+            (utensilFor(g.upgrades, recipe.station)?.servingsBonus ?? 0) +
+            seasonedServings(g, fid);
         countMade(g, fid, job.servings ?? 1, batch);
         wearDown(g, fid, job.servings ?? 1);
         g.stats.crafted++;
@@ -122,11 +195,16 @@ function finish(g: Game, fid: string, job: Job, recipe: Recipe): void {
   // Whole pies and pots of tea for the urn wait on the shelf like any dish; the keeper carries them where they're kept.
   if (recipe.storedIn) job.item!.whole = job.servings ?? Math.max(2, Math.round(organic(recipe.servings ?? [6, 1])));
   else if (recipe.servings) {
-    const n = job.servings ?? Math.max(2, Math.round(organic(recipe.servings))) + (utensilFor(g.upgrades, recipe.station)?.servingsBonus ?? 0);
+    const n =
+      job.servings ??
+      Math.max(2, Math.round(organic(recipe.servings))) + (utensilFor(g.upgrades, recipe.station)?.servingsBonus ?? 0);
     g.pots.set(fid, { item: job.item!, left: n, total: n });
     g.jobs.delete(fid);
     const what = recipe.batch
-      ? `${recipe.batch[0].toUpperCase()}${recipe.batch.slice(1)} (${(job.item!.options ?? []).map((id) => INGREDIENTS.find((i) => i.id === id)?.name.toLowerCase()).filter(Boolean).join(", ")})`
+      ? `${recipe.batch[0].toUpperCase()}${recipe.batch.slice(1)} (${(job.item!.options ?? [])
+          .map((id) => INGREDIENTS.find((i) => i.id === id)?.name.toLowerCase())
+          .filter(Boolean)
+          .join(", ")})`
       : `A pot of ${job.item!.name.toLowerCase()}`;
     g.say(recipe.id === "water" ? `The kettle's boiled: hot water for ${n} cups.` : `${what} is ready: ${n} servings.`);
     return;
@@ -136,7 +214,8 @@ function finish(g: Game, fid: string, job: Job, recipe: Recipe): void {
   // A tended dish: the keeper's standing over it, so it goes straight onto a tray if there's room.
   if (recipe.tended && slot && keeperNear(g, slot.f)) {
     const item = job.item!;
-    item.from = fid; item.fromPot = false;
+    item.from = fid;
+    item.fromPot = false;
     if (addToTray(g, item)) {
       g.bus.emit({ type: "ItemCrafted", itemId: item.id });
       g.bus.emit({ type: "ItemPickedUp", itemId: item.id });
@@ -144,7 +223,8 @@ function finish(g: Game, fid: string, job: Job, recipe: Recipe): void {
       g.jobs.delete(fid);
       return;
     }
-    item.from = undefined; item.fromPot = undefined;
+    item.from = undefined;
+    item.fromPot = undefined;
   }
   const shelf = g.shelves.get(fid) ?? [];
   if (shelf.length >= TUNING.shelfCapacity) return; // stays on the fire until there's room on the shelf
@@ -165,14 +245,18 @@ export function collectShelf(g: Game, fid: string): number {
   if (!shelf?.length) return 0;
   let took = 0;
   for (const item of [...shelf]) {
-    item.from = fid; item.fromPot = false;
+    item.from = fid;
+    item.fromPot = false;
     if (!addToTray(g, item)) break;
     shelf.splice(shelf.indexOf(item), 1);
     g.bus.emit({ type: "ItemPickedUp", itemId: item.id });
     took++;
   }
   if (!shelf.length) g.shelves.delete(fid);
-  if (took) g.say(`Picked up ${took === 1 ? "one dish" : `${took} dishes`}${shelf.length ? ` (${shelf.length} still waiting)` : ""}.`);
+  if (took)
+    g.say(
+      `Picked up ${took === 1 ? "one dish" : `${took} dishes`}${shelf.length ? ` (${shelf.length} still waiting)` : ""}.`,
+    );
   else g.say("No room on your trays.");
   return took;
 }
@@ -189,16 +273,30 @@ export function stockOf(g: Game, recipeId: string): number {
 export function takeSlice(g: Game, pieId: number): void {
   const pie = g.pieSafe.find((p) => p.id === pieId);
   if (!pie) return;
-  const slice: Item = { ...pie.item, id: uid(), tags: [...pie.item.tags], name: `Slice of ${pie.item.name.toLowerCase()}` };
-  if (!addToTray(g, slice)) { g.say("No room on your trays."); return; }
+  const slice: Item = {
+    ...pie.item,
+    id: uid(),
+    tags: [...pie.item.tags],
+    name: `Slice of ${pie.item.name.toLowerCase()}`,
+  };
+  if (!addToTray(g, slice)) {
+    g.say("No room on your trays.");
+    return;
+  }
   pie.left--;
   g.say(`${slice.name} (${pie.left} left).`);
-  if (pie.left <= 0) { g.pieSafe = g.pieSafe.filter((p) => p !== pie); g.say("That pie's all gone."); }
+  if (pie.left <= 0) {
+    g.pieSafe = g.pieSafe.filter((p) => p !== pie);
+    g.say("That pie's all gone.");
+  }
 }
 
 /** Put a whole pie, carried from the oven, into the pie safe. False if the safe is full. */
 export function storePie(g: Game, pie: Item): boolean {
-  if (g.pieSafe.length >= g.pieSafeCapacity) { g.say("The pie safe is full."); return false; }
+  if (g.pieSafe.length >= g.pieSafeCapacity) {
+    g.say("The pie safe is full.");
+    return false;
+  }
   removeFromTray(g, pie);
   const n = pie.whole ?? 6;
   g.pieSafe.push({ id: uid(), item: { ...pie, whole: undefined }, left: n, total: n, bakedDay: pie.madeDay ?? g.day });
@@ -211,11 +309,24 @@ export function storePie(g: Game, pie: Item): boolean {
 export function returnSlice(g: Game, slice: Item): void {
   removeFromTray(g, slice);
   const baseName = slice.name.replace(/^(Day-old )?[Ss]lice of /, "");
-  const pie = g.pieSafe.find((p) => p.item.name.toLowerCase() === baseName.toLowerCase() || p.item.tags.join() === slice.tags.join());
-  if (pie) { pie.left = Math.min(pie.total, pie.left + 1); }
-  else if (g.pieSafe.length < g.pieSafeCapacity) {
-    g.pieSafe.push({ id: uid(), item: { ...slice, name: baseName.charAt(0).toUpperCase() + baseName.slice(1) }, left: 1, total: 1, bakedDay: slice.madeDay ?? g.day });
-  } else { addToTray(g, slice); g.say("The pie safe is full."); return; }
+  const pie = g.pieSafe.find(
+    (p) => p.item.name.toLowerCase() === baseName.toLowerCase() || p.item.tags.join() === slice.tags.join(),
+  );
+  if (pie) {
+    pie.left = Math.min(pie.total, pie.left + 1);
+  } else if (g.pieSafe.length < g.pieSafeCapacity) {
+    g.pieSafe.push({
+      id: uid(),
+      item: { ...slice, name: baseName.charAt(0).toUpperCase() + baseName.slice(1) },
+      left: 1,
+      total: 1,
+      bakedDay: slice.madeDay ?? g.day,
+    });
+  } else {
+    addToTray(g, slice);
+    g.say("The pie safe is full.");
+    return;
+  }
   g.say(`${slice.name} goes back in the pie safe.`);
 }
 
@@ -228,23 +339,37 @@ export function ageFood(g: Game): void {
   };
   let tossed = 0;
   g.pieSafe = g.pieSafe.filter((p) => {
-    if (g.day - p.bakedDay >= 2) { tossed++; return false; }
+    if (g.day - p.bakedDay >= 2) {
+      tossed++;
+      return false;
+    }
     if (g.day - p.bakedDay >= 1) stale(p.item);
     return true;
   });
   const keep = (i: Item) => {
-    if (i.kind === "food" && i.tags.includes(TUNING.staleTag)) { tossed++; g.accountedFor.add(i.id); return false; }
+    if (i.kind === "food" && i.tags.includes(TUNING.staleTag)) {
+      tossed++;
+      g.accountedFor.add(i.id);
+      return false;
+    }
     stale(i);
     return true;
   };
   g.hatch = g.hatch.filter(keep);
-  for (const [fid, shelf] of g.shelves) { const left = shelf.filter(keep); if (left.length) g.shelves.set(fid, left); else g.shelves.delete(fid); }
+  for (const [fid, shelf] of g.shelves) {
+    const left = shelf.filter(keep);
+    if (left.length) g.shelves.set(fid, left);
+    else g.shelves.delete(fid);
+  }
   for (const t of g.keeper.trays) t.items = t.items.filter(keep);
   for (const sd of g.setDown) sd.tray.items = sd.tray.items.filter(keep);
   g.setDown = g.setDown.filter((sd) => sd.tray.items.length);
   for (const [fid, pot] of g.pots) {
     if (RECIPES.find((r) => r.id === pot.item.recipeId)?.tableSnack) continue;
-    if (pot.item.tags.includes(TUNING.staleTag)) { g.pots.delete(fid); tossed++; } else stale(pot.item);
+    if (pot.item.tags.includes(TUNING.staleTag)) {
+      g.pots.delete(fid);
+      tossed++;
+    } else stale(pot.item);
   }
   if (tossed) g.say(`Food older than a day went to the hens (${tossed}).`);
 }
@@ -260,29 +385,58 @@ export function steepTea(g: Game, fid: string, leaf: string): void {
   const item = makeItem(tea, [leaf]);
   item.madeDay = g.day;
   const taken = new Set([...trayItems(g), ...shelfItems(g)].map((i) => i.ticket).filter(Boolean));
-  const waiting = g.orders.filter((o) => o.open && o.recipeId === "tea" && !taken.has(o.patronId)).sort((a, b) => a.placedAt - b.placedAt);
+  const waiting = g.orders
+    .filter((o) => o.open && o.recipeId === "tea" && !taken.has(o.patronId))
+    .sort((a, b) => a.placedAt - b.placedAt);
   const o = waiting.find((x) => x.wantOption === leaf) ?? waiting.find((x) => !x.wantOption) ?? waiting[0];
   const p = o ? g.patron(o.patronId) : undefined;
-  if (p) { item.ticket = p.id; item.ticketName = p.name; }
-  if (have(g, leaf) < 1) { g.say(`There's no ${nameOf(leaf).toLowerCase()} left in the pantry.`); return; }
-  if (!addToTray(g, item)) { g.say("No room on your trays."); return; }
+  if (p) {
+    item.ticket = p.id;
+    item.ticketName = p.name;
+  }
+  if (have(g, leaf) < 1) {
+    g.say(`There's no ${nameOf(leaf).toLowerCase()} left in the pantry.`);
+    return;
+  }
+  if (!addToTray(g, item)) {
+    g.say("No room on your trays.");
+    return;
+  }
   const leafTaken = takeStockFrom(g, [{ id: leaf, units: 1 }]);
   item.tags = applyTaken(item.tags, leafTaken);
   g.stats.crafted++;
   water.left--;
-  g.say(`${item.name}${p ? ` for ${p.name}` : ""} (${water.left} cup${water.left === 1 ? "" : "s"} of hot water left).`);
-  if (water.left <= 0) { g.pots.delete(fid); g.say("The kettle's empty."); }
+  g.say(
+    `${item.name}${p ? ` for ${p.name}` : ""} (${water.left} cup${water.left === 1 ? "" : "s"} of hot water left).`,
+  );
+  if (water.left <= 0) {
+    g.pots.delete(fid);
+    g.say("The kettle's empty.");
+  }
 }
 
 /** Take one serving from a communal pot onto a tray. */
 export function serveFromPot(g: Game, fid: string): void {
   const pot = g.pots.get(fid);
   if (!pot) return;
-  const serving: Item = { ...pot.item, id: uid(), tags: [...pot.item.tags], from: fid, fromPot: true, fromPotId: pot.item.id };
-  if (!addToTray(g, serving)) { g.say("No room on your trays."); return; }
+  const serving: Item = {
+    ...pot.item,
+    id: uid(),
+    tags: [...pot.item.tags],
+    from: fid,
+    fromPot: true,
+    fromPotId: pot.item.id,
+  };
+  if (!addToTray(g, serving)) {
+    g.say("No room on your trays.");
+    return;
+  }
   pot.left--;
   g.say(`A serving of ${pot.item.name.toLowerCase()} (${pot.left} left).`);
-  if (pot.left <= 0) { g.pots.delete(fid); g.say("The pot is empty."); }
+  if (pot.left <= 0) {
+    g.pots.delete(fid);
+    g.say("The pot is empty.");
+  }
 }
 
 /** The same dish made the same way: same recipe, same ingredients, same garnish. */
@@ -313,11 +467,17 @@ export function putBack(g: Game, fid: string, item: Item): boolean {
       // Its own pot's gone: it starts a pot again, with room for as many as a pot of it holds.
       const r = RECIPES.find((x) => x.id === item.recipeId);
       const room = r?.servings ? Math.round(r.servings[0] + r.servings[1]) : 1;
-      g.pots.set(fid, { item: { ...item, id: uid(), from: undefined, fromPot: undefined, fromPotId: undefined }, left: 1, total: Math.max(1, room) });
+      g.pots.set(fid, {
+        item: { ...item, id: uid(), from: undefined, fromPot: undefined, fromPotId: undefined },
+        left: 1,
+        total: Math.max(1, room),
+      });
     }
   } else g.shelves.set(fid, [...(g.shelves.get(fid) ?? []), item]);
   removeFromTray(g, item); // accounted for: it left the trays on purpose
-  item.from = undefined; item.fromPot = undefined; item.fromPotId = undefined;
+  item.from = undefined;
+  item.fromPot = undefined;
+  item.fromPotId = undefined;
   return true;
 }
 
@@ -326,13 +486,21 @@ export function emptyPot(g: Game, fid: string): void {
   const pot = g.pots.get(fid);
   if (!pot) return;
   g.pots.delete(fid);
-  g.say(pot.item.recipeId === "water" ? "You tip out the hot water." : `You scrape the last of the ${pot.item.name.toLowerCase()} into the scraps for the hens.`);
+  g.say(
+    pot.item.recipeId === "water"
+      ? "You tip out the hot water."
+      : `You scrape the last of the ${pot.item.name.toLowerCase()} into the scraps for the hens.`,
+  );
 }
 
 /** End of day: anything still cooking finishes and waits on its shelf. Nothing is ruined. */
 export function finishAllJobs(g: Game): void {
   for (const [fid, job] of g.jobs) {
-    const recipe = effectiveRecipe(g, RECIPES.find((r) => r.id === job.recipeId)!, job.batch);
+    const recipe = effectiveRecipe(
+      g,
+      RECIPES.find((r) => r.id === job.recipeId)!,
+      job.batch,
+    );
     if (!job.item) job.item = makeItem(recipe, job.ingredients, job.taken);
     job.item.ticket = undefined;
     job.item.ticketName = undefined;
@@ -347,14 +515,23 @@ export function finishAllJobs(g: Game): void {
     g.jobs.delete(fid);
   }
   // Tickets lapse overnight: yesterday's patrons have gone home.
-  for (const i of [...g.hatch, ...shelfItems(g), ...trayItems(g)]) { i.ticket = undefined; i.ticketName = undefined; }
+  for (const i of [...g.hatch, ...shelfItems(g), ...trayItems(g)]) {
+    i.ticket = undefined;
+    i.ticketName = undefined;
+  }
 }
 
 /** Pour a pot of tea, carried from the kettle, into the urn. It tops up the same tea; another tea waits until the urn is empty. */
 export function fillUrn(g: Game, urnId: string, item: Item): boolean {
   const pot = g.pots.get(urnId);
-  if (pot && !sameDish(pot.item, item)) { g.say(`The urn still has ${pot.item.name.toLowerCase()} in it.`); return false; }
-  if (pot && pot.left >= URN_CAPACITY) { g.say("The urn is full."); return false; }
+  if (pot && !sameDish(pot.item, item)) {
+    g.say(`The urn still has ${pot.item.name.toLowerCase()} in it.`);
+    return false;
+  }
+  if (pot && pot.left >= URN_CAPACITY) {
+    g.say("The urn is full.");
+    return false;
+  }
   removeFromTray(g, item);
   const cups = item.whole ?? URN_CAPACITY;
   const tea = { ...item, whole: undefined };
@@ -377,7 +554,10 @@ export function takeBatch(g: Game, fid: string): void {
   const pot = g.pots.get(fid);
   if (!pot) return;
   const batch: Item = { ...pot.item, id: uid(), tags: [...pot.item.tags], whole: pot.left };
-  if (!addToTray(g, batch)) { g.say("No room on your trays."); return; }
+  if (!addToTray(g, batch)) {
+    g.say("No room on your trays.");
+    return;
+  }
   g.pots.delete(fid);
   g.say(`You take the ${pot.item.name.toLowerCase()} out of the oven (${pot.left} slices).`);
 }
@@ -385,7 +565,10 @@ export function takeBatch(g: Game, fid: string): void {
 /** Put a batch of bread, carried from the oven, into the bread case. */
 export function storeBread(g: Game, caseId: string, batch: Item): boolean {
   const key = breadCaseKeys(caseId).find((k) => !g.pots.has(k));
-  if (!key) { g.say("The bread case is full."); return false; }
+  if (!key) {
+    g.say("The bread case is full.");
+    return false;
+  }
   removeFromTray(g, batch);
   const n = batch.whole ?? 1;
   g.pots.set(key, { item: { ...batch, whole: undefined }, left: n, total: n });
