@@ -7,3 +7,4 @@ assets/
 tools/check/out/
 .vercel/
 eslint-suppressions.json
+vercel.json
