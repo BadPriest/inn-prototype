@@ -131,7 +131,7 @@ function showGain(g, el) {
     const tag = el.querySelector(".st-gain");
     tag.innerHTML = `+${moneyHtml(gain)}`;
     tag.classList.remove("on");
-    void tag.offsetWidth;
+    tag.offsetWidth;
     tag.classList.add("on");
     clearTimeout(gainTimer);
     gainTimer = window.setTimeout(() => {
@@ -161,10 +161,7 @@ function updateObjectives(g) {
 }
 export function initDebug(g) {
     const sel = $("dbg-arch");
-    sel.innerHTML =
-        `<option value="">Random visitor</option>` +
-            ARCHETYPES.map((a) => `<option value="${a.id}">${a.name}</option>`).join("") +
-            REGULARS.map((r) => `<option value="reg:${r.id}">${r.name} (${r.schema})</option>`).join("");
+    sel.innerHTML = `<option value="">Random visitor</option>${ARCHETYPES.map((a) => `<option value="${a.id}">${a.name}</option>`).join("")}${REGULARS.map((r) => `<option value="reg:${r.id}">${r.name} (${r.schema})</option>`).join("")}`;
     $("dbg-spawn").onclick = () => {
         if (sel.value.startsWith("reg:")) {
             const def = REGULARS.find((r) => r.id === sel.value.slice(4));
@@ -255,13 +252,11 @@ export function initDebug(g) {
 }
 /** A patron's needs, 0 (met) to 1 (desperate). Unmet ones are marked, with how long so far. */
 function needsLine(g, p) {
-    return ("needs: " +
-        NEED_IDS.map((n) => {
-            const v = p.needs[n].toFixed(2);
-            const u = p.unmet[n];
-            return u ? `<b style="color:#ff7a6a">${n} ${v} (${Math.floor(g.minute - u.since)}m)</b>` : `${n} ${v}`;
-        }).join(" · ") +
-        (p.soaked > 0.01 ? ` · <span style="color:#7fb0e0">soaked ${p.soaked.toFixed(2)}</span>` : ""));
+    return `needs: ${NEED_IDS.map((n) => {
+        const v = p.needs[n].toFixed(2);
+        const u = p.unmet[n];
+        return u ? `<b style="color:#ff7a6a">${n} ${v} (${Math.floor(g.minute - u.since)}m)</b>` : `${n} ${v}`;
+    }).join(" · ")}${p.soaked > 0.01 ? ` · <span style="color:#7fb0e0">soaked ${p.soaked.toFixed(2)}</span>` : ""}`;
 }
 /** Count and average length per need, e.g. "hunger 4 × 23m · thirst 2 × 11m". */
 function unmetSummary(list, inline = false) {

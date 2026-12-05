@@ -307,7 +307,7 @@ export function serveUnasked(g: Game, p: Patron, item: Item): void {
 /** Serve whatever on the trays matches this patron's open order. Items made for them come first. */
 export function deliverTo(g: Game, p: Patron, quiet = false, extra: Item[] = []): boolean {
   const order = g.order(p.orderId);
-  if (!order || !order.open) {
+  if (!order?.open) {
     if (!quiet) g.say(`${p.name} isn't waiting on anything.`);
     return false;
   }

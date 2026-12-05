@@ -480,13 +480,19 @@ export function drawIso(
   // Blocks and people, back to front.
   const solid = solids(g, v);
   const byTile = new Map(solid.map((s) => [`${s.t.x},${s.t.y}`, s]));
-  type Item = { d: number; pri: number; draw: () => void };
+  interface Item {
+    d: number;
+    pri: number;
+    draw: () => void;
+  }
   const items: Item[] = solid.map((s) => ({
     d: turnedTile(v, s.t.x, s.t.y).d,
     pri: 0,
-    draw: () => drawSolid(ctx, g, v, s, byTile),
+    draw: () => {
+      drawSolid(ctx, g, v, s, byTile);
+    },
   }));
-  const guestBody = (p: (typeof g.patrons)[number]) =>
+  const guestBody = (p: (typeof g.patrons)[number]) => {
     personBody(
       ctx,
       v,
@@ -500,8 +506,15 @@ export function drawIso(
       p.snowy ?? 0,
       shiverOf(p),
     );
+  };
   for (const p of g.patrons) {
-    items.push({ d: depth(v, p.pos), pri: 1, draw: () => guestBody(p) });
+    items.push({
+      d: depth(v, p.pos),
+      pri: 1,
+      draw: () => {
+        guestBody(p);
+      },
+    });
   }
   const k = g.keeper;
   items.push({
@@ -532,7 +545,9 @@ export function drawIso(
   const layer = insightLayer(ctx.canvas);
   if (layer) {
     ctx = layer;
-    drawWarmthWash(ctx, g, (x, y) => floorPath(ctx, v, x, y, 1, 1));
+    drawWarmthWash(ctx, g, (x, y) => {
+      floorPath(ctx, v, x, y, 1, 1);
+    });
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (const p of [...g.patrons].sort((a, b) => depth(v, a.pos) - depth(v, b.pos))) guestBody(p);
@@ -562,9 +577,9 @@ export function drawIso(
     ctx.font = `${Math.floor(ts * 0.3)}px system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    tray.items.forEach((it, j) =>
-      ctx.fillText(iconFor(it.recipeId, it.garnish) || "🥣", tx + ts * 0.2 + j * ts * 0.32, ty + ts * 0.2),
-    );
+    tray.items.forEach((it, j) => {
+      ctx.fillText(iconFor(it.recipeId, it.garnish) || "🥣", tx + ts * 0.2 + j * ts * 0.32, ty + ts * 0.2);
+    });
   });
   if (g.keeperLine && g.minute < g.keeperLine.until)
     say(kh.x, kh.y - HEAD_R * ts - ts * 0.05, `“${g.keeperLine.text}”`, "#ffe08a");
@@ -845,9 +860,9 @@ function drawReadables(
         ctx.lineWidth = 1;
         ctx.font = `${Math.floor(ts * 0.42)}px system-ui, sans-serif`;
         const w = (shelf.length - 1) * ts * 0.42;
-        shelf.forEach((it, i) =>
-          ctx.fillText(iconFor(it.recipeId, it.garnish) || "🍽", sp.x - w / 2 + i * ts * 0.42, sp.y - ts * 0.55),
-        );
+        shelf.forEach((it, i) => {
+          ctx.fillText(iconFor(it.recipeId, it.garnish) || "🍽", sp.x - w / 2 + i * ts * 0.42, sp.y - ts * 0.55);
+        });
       }
     });
     if (f.kind === "breadcase") {
@@ -952,7 +967,9 @@ function drawReadables(
     ctx.lineWidth = 1;
     const c = P(v, sd.x + 0.5, sd.y + 0.5, z);
     ctx.fillStyle = "#2a1d14";
-    sd.tray.items.forEach((_, j) => ctx.fillRect(c.x - ts * 0.2 + j * ts * 0.15, c.y - ts * 0.1, ts * 0.1, ts * 0.2));
+    sd.tray.items.forEach((_, j) => {
+      ctx.fillRect(c.x - ts * 0.2 + j * ts * 0.15, c.y - ts * 0.1, ts * 0.1, ts * 0.2);
+    });
   }
 
   // What you're aiming at.

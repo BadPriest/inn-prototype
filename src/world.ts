@@ -130,7 +130,7 @@ export class World {
   }
 
   /** Every place to cook, by id. */
-  private slotIndex = new Map<string, Slot>();
+  private readonly slotIndex = new Map<string, Slot>();
   slot(id: string): Slot | undefined {
     return this.slotIndex.get(id);
   }
@@ -566,7 +566,7 @@ export function defaultLayout(inn: InnId = "medium"): Placed[] {
   const out: Placed[] = [];
   const gear: Placed[] = [];
   const seen = new Set<string>();
-  innOf(inn).map.forEach((row, y) =>
+  innOf(inn).map.forEach((row, y) => {
     [...row].forEach((ch, x) => {
       const type = EQUIPMENT_OF_TILE[ch];
       if (!type || seen.has(`${x},${y}`)) return;
@@ -582,8 +582,8 @@ export function defaultLayout(inn: InnId = "medium"): Placed[] {
       }
       for (let dy = 0; dy < eq.h; dy++) for (let dx = 0; dx < eq.w; dx++) seen.add(`${x + dx},${y + dy}`);
       out.push({ uid: `eq-${ch}${x},${y}`, type, x, y });
-    }),
-  );
+    });
+  });
   for (const q of gear) setOnStove(q, out);
   return out;
 }

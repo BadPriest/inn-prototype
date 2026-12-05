@@ -58,7 +58,9 @@ function snackSpec(g: Game, key: string, st: { focus: number }): CardScreen {
   const [kx, ky] = key.split(",").map(Number);
   const where = g.world.tile(kx, ky)?.def.interact === "snacks" ? "counter" : "table";
   const current = SNACKS.find((x) => x.id === bowl?.snack);
-  const refresh = () => replaceMenu(snackSpec(g, key, st));
+  const refresh = () => {
+    replaceMenu(snackSpec(g, key, st));
+  };
   const empty = !bowl || bowl.left < EMPTY_BOWL;
   const setOut = (i: number) => {
     const sn = SNACKS[i];
@@ -147,8 +149,10 @@ function snackSpec(g: Game, key: string, st: { focus: number }): CardScreen {
     title: where === "counter" ? "🥜 Snacks for the counter" : "🥜 Snacks for the table",
     subtitle: `On the house${where === "counter" ? ", for the stools beside it" : ""} · salty ones make guests thirsty, and thirsty guests order drinks`,
     summary: now,
-    cards: `${heading(`Snacks`, `${empty ? "choose one" : "the bowl can be filled once it's empty"}`)}${grid(cards)}`,
-    onPick: (v) => setOut(Number(v)),
+    cards: `${heading(`Snacks`, empty ? "choose one" : "the bowl can be filled once it's empty")}${grid(cards)}`,
+    onPick: (v) => {
+      setOut(Number(v));
+    },
     nav: {
       count: () => SNACKS.length,
       focus: () => st.focus,
@@ -277,8 +281,8 @@ function pieSpec(g: Game, st: { focus: number }): CardScreen {
     does: "Put it back in the pie",
   }));
   const html = `
-    ${store.length ? `${heading(`From the oven`, `${full ? "the safe is full" : "put it away"}`)}${grid(store)}` : ""}
-    ${boughtCard.length ? `${heading(`From the baker`, `${full ? "the safe is full" : "set one out"}`)}${grid(boughtCard)}` : ""}
+    ${store.length ? `${heading(`From the oven`, full ? "the safe is full" : "put it away")}${grid(store)}` : ""}
+    ${boughtCard.length ? `${heading(`From the baker`, full ? "the safe is full" : "set one out")}${grid(boughtCard)}` : ""}
     ${heading(`In the safe`, `${g.pieSafe.length} of ${g.pieSafeCapacity}${pies.length ? (room ? " · cut a slice" : " · no room on your trays") : ""}`)}
     ${pies.length ? grid(pies) : `<p class="lead">No pies. Bake one in the oven, then bring it here.</p>`}
     ${back.length ? `${heading(`On your tray`, `put a slice back`)}${grid(back)}` : ""}`;
@@ -295,7 +299,9 @@ function pieSpec(g: Game, st: { focus: number }): CardScreen {
         st.focus = i;
         refresh();
       },
-      use: (i) => use(picks[i]),
+      use: (i) => {
+        use(picks[i]);
+      },
     },
   };
 }
@@ -370,7 +376,9 @@ export function openPantryScreen(g: Game): void {
           g.say(`You throw out ${describeUses([{ id, units: n }])}.`);
           replaceMenu(build());
         },
-        onCancel: () => back(),
+        onCancel: () => {
+          back();
+        },
       });
     };
     const clear = () => {
@@ -386,7 +394,9 @@ export function openPantryScreen(g: Game): void {
         ? "What's on the shelves, and how it's keeping · order more at the desk (Supplies)"
         : "The shelves are bare · order supplies at the desk",
       cards: cards.length ? grid(cards) : `<div class="muted">Nothing left. Water from the pump is always there.</div>`,
-      onPick: (v) => throwOut(v),
+      onPick: (v) => {
+        throwOut(v);
+      },
       nav: {
         count: () => cards.length,
         focus: () => st.focus,
@@ -394,7 +404,9 @@ export function openPantryScreen(g: Game): void {
           st.focus = i;
           replaceMenu(build());
         },
-        use: (i) => throwOut(cards[i]?.pick ?? ""),
+        use: (i) => {
+          throwOut(cards[i]?.pick ?? "");
+        },
       },
       confirm: spoiled.length
         ? { label: "🗑️ Clear out the spoiled", sub: describeUses(spoiled), run: clear }

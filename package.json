@@ -8,10 +8,22 @@
     "build": "node tools/build.mjs",
     "start": "npx --yes serve .",
     "dev": "node tools/build.mjs && npx --yes serve .",
-    "deploy": "node tools/deploy.mjs"
+    "deploy": "node tools/deploy.mjs",
+    "check": "node tools/verify.mjs",
+    "check:full": "node tools/verify.mjs --full",
+    "fix": "node tools/verify.mjs --fix",
+    "prepare": "node tools/git-setup.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "ajv": "^8.20.0",
-    "typescript": "^5.6.0"
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "8.74.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

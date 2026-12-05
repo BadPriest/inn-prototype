@@ -100,7 +100,7 @@ const isScreen = (s: MenuSpec | CardScreen): s is CardScreen => "cards" in s;
 
 type Open =
   { list: MenuSpec; index: number; screen?: undefined } | { screen: CardScreen; list?: undefined; index: number };
-const specOf = (o: Open) => (o.screen ?? o.list)!;
+const specOf = (o: Open) => o.screen ?? o.list;
 
 const stack: Open[] = [];
 let root: HTMLElement;
@@ -457,6 +457,10 @@ function render(): void {
     });
     settleCards(root);
   }
-  root.querySelector<HTMLElement>('[data-act="back"]')?.addEventListener("click", () => back());
-  root.querySelector<HTMLElement>('[data-act="close"]')?.addEventListener("click", () => closeAll());
+  root.querySelector<HTMLElement>('[data-act="back"]')?.addEventListener("click", () => {
+    back();
+  });
+  root.querySelector<HTMLElement>('[data-act="close"]')?.addEventListener("click", () => {
+    closeAll();
+  });
 }

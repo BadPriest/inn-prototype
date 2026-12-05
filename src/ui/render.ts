@@ -350,9 +350,9 @@ export function draw(
         ctx.lineWidth = 1;
         ctx.font = `${Math.floor(ts * 0.42)}px system-ui, sans-serif`;
         ctx.textAlign = "center";
-        shelf.forEach((it, i) =>
-          ctx.fillText(iconFor(it.recipeId, it.garnish) || "🍽", sx + ts * 0.3 + i * ts * 0.42, py - ts * 0.18),
-        );
+        shelf.forEach((it, i) => {
+          ctx.fillText(iconFor(it.recipeId, it.garnish) || "🍽", sx + ts * 0.3 + i * ts * 0.42, py - ts * 0.18);
+        });
       }
     });
     if (f.kind === "breadcase") {
@@ -463,7 +463,9 @@ export function draw(
     ctx.strokeRect(x, y, ts * 0.7, ts * 0.5);
     ctx.lineWidth = 1;
     ctx.fillStyle = "#2a1d14";
-    sd.tray.items.forEach((_, j) => ctx.fillRect(x + ts * 0.06 + j * ts * 0.15, y + ts * 0.15, ts * 0.1, ts * 0.2));
+    sd.tray.items.forEach((_, j) => {
+      ctx.fillRect(x + ts * 0.06 + j * ts * 0.15, y + ts * 0.15, ts * 0.1, ts * 0.2);
+    });
   }
 
   if (clickDest) {
@@ -533,9 +535,9 @@ export function draw(
     ctx.font = `${Math.floor(ts * 0.3)}px system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    tray.items.forEach((it, j) =>
-      ctx.fillText(iconFor(it.recipeId, it.garnish) || "🥣", tx + ts * 0.2 + j * ts * 0.32, ty + ts * 0.2),
-    );
+    tray.items.forEach((it, j) => {
+      ctx.fillText(iconFor(it.recipeId, it.garnish) || "🥣", tx + ts * 0.2 + j * ts * 0.32, ty + ts * 0.2);
+    });
   });
   if (g.keeperLine && g.minute < g.keeperLine.until) {
     speech.push({ x: X(k.pos.x), anchor: Y(k.pos.y) - ts * 0.38, text: `“${g.keeperLine.text}”`, color: "#ffe08a" });
@@ -799,7 +801,9 @@ export function drawSpeech(ctx: CanvasRenderingContext2D, ts: number): void {
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = b.s.color;
-    b.lines.forEach((l, i) => ctx.fillText(l, b.x + b.w / 2, b.y + padY + lh * (i + 0.5) + 1));
+    b.lines.forEach((l, i) => {
+      ctx.fillText(l, b.x + b.w / 2, b.y + padY + lh * (i + 0.5) + 1);
+    });
   }
   speech.length = 0;
 }

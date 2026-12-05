@@ -7,7 +7,7 @@
 import { bowlNeeds } from "./snacks.js";
 import { organic } from "./core.js";
 import { orderable } from "./readymade.js";
-import { NEED_IDS, NEEDS, RECIPES, SNACKS, SOAKING, TOO_HOT, WEATHER, type NeedId, type NeedLevels } from "./data.js";
+import { NEED_IDS, NEEDS, RECIPES, SOAKING, TOO_HOT, WEATHER, type NeedId, type NeedLevels } from "./data.js";
 import type { Game, Patron, UnmetStretch } from "./game.js";
 import { byTheHeat, chillPerHour, cosyPerHour, isByTheDoor, roomName, tooHot } from "./warmth.js";
 

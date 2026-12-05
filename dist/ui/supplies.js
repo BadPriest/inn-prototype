@@ -64,7 +64,13 @@ function openDays(g, s, o, done) {
                     replaceMenu(spec(i));
                 },
             })),
-            { label: "Done", button: "primary", action: () => back() },
+            {
+                label: "Done",
+                button: "primary",
+                action: () => {
+                    back();
+                },
+            },
         ],
     });
     openMenu(spec());
@@ -93,7 +99,9 @@ export function openSupplies(g) {
         /** What the goods cards change: the slip, or the standing order being edited. */
         const target = ed ? ed.slip : slip;
         const ing = (id) => INGREDIENTS.find((x) => x.id === id);
-        const refresh = () => replaceMenu(build());
+        const refresh = () => {
+            replaceMenu(build());
+        };
         const change = (i, by) => {
             const l = lines[i];
             if (!l || (by > 0 && !inSeason(g, l.item)))
@@ -204,7 +212,7 @@ export function openSupplies(g) {
             ? `${heading(`For your bill of fare`, `what's on it uses these · lowest first`)}${grid(cards.slice(0, forBill))}`
             : "") +
             (cards.length > forBill
-                ? `${heading(`${forBill ? "Everything else" : "Their goods"}`, `${forBill ? "nothing on your bill uses these" : "nothing on your bill comes from here"}`)}${grid(cards.slice(forBill))}`
+                ? `${heading(forBill ? "Everything else" : "Their goods", forBill ? "nothing on your bill uses these" : "nothing on your bill comes from here")}${grid(cards.slice(forBill))}`
                 : "");
         const standingCards = mine.map((o, i) => ({
             pick: `so:${i}`,
@@ -234,9 +242,9 @@ export function openSupplies(g) {
             refresh();
         };
         const standingPage = `${heading(`Standing orders`, `each placed again for its days, paid as it's placed`)}${grid(standingCards)}`;
-        const comingPage = coming
+        const comingPage = `${coming
             .map((d) => `<div class="signed"><div class="sg-kicker">${d.standing ? "📌 Placed by your standing order · paid" : "🛻 Signed and sent · paid"}</div><div class="sg-when">${d.day === g.day + 1 ? "Tomorrow" : g.dateOfDay(d.day).weekday}</div><div class="meta">morning, with the carter · ${moneyHtml(slipTotal(s, d.slip))}</div>${lineList(d.slip)}</div>`)
-            .join("") + `<p class="muted">To cancel one, go to the desk: 🛻 Deliveries.</p>`;
+            .join("")}<p class="muted">To cancel one, go to the desk: 🛻 Deliveries.</p>`;
         // Editing a standing order: its days and stopping it, as cards before the goods.
         const edCards = ed
             ? [
@@ -325,7 +333,14 @@ export function openSupplies(g) {
                             }
                         },
                     },
-                    { label: "Not now", button: "secondary", cancel: true, action: () => back() },
+                    {
+                        label: "Not now",
+                        button: "secondary",
+                        cancel: true,
+                        action: () => {
+                            back();
+                        },
+                    },
                 ],
             };
             openMenu(how);

@@ -143,7 +143,7 @@ function showGain(g: Game, el: HTMLElement): void {
   const tag = el.querySelector(".st-gain") as HTMLElement;
   tag.innerHTML = `+${moneyHtml(gain)}`;
   tag.classList.remove("on");
-  void tag.offsetWidth;
+  tag.offsetWidth;
   tag.classList.add("on");
   clearTimeout(gainTimer);
   gainTimer = window.setTimeout(() => {
@@ -178,10 +178,9 @@ function updateObjectives(g: Game): void {
 
 export function initDebug(g: Game): void {
   const sel = $("dbg-arch") as HTMLSelectElement;
-  sel.innerHTML =
-    `<option value="">Random visitor</option>` +
-    ARCHETYPES.map((a) => `<option value="${a.id}">${a.name}</option>`).join("") +
-    REGULARS.map((r) => `<option value="reg:${r.id}">${r.name} (${r.schema})</option>`).join("");
+  sel.innerHTML = `<option value="">Random visitor</option>${ARCHETYPES.map(
+    (a) => `<option value="${a.id}">${a.name}</option>`,
+  ).join("")}${REGULARS.map((r) => `<option value="reg:${r.id}">${r.name} (${r.schema})</option>`).join("")}`;
   ($("dbg-spawn") as HTMLButtonElement).onclick = () => {
     if (sel.value.startsWith("reg:")) {
       const def = REGULARS.find((r) => r.id === sel.value.slice(4))!;
@@ -270,15 +269,11 @@ export function initDebug(g: Game): void {
 
 /** A patron's needs, 0 (met) to 1 (desperate). Unmet ones are marked, with how long so far. */
 function needsLine(g: Game, p: Patron): string {
-  return (
-    "needs: " +
-    NEED_IDS.map((n) => {
-      const v = p.needs[n].toFixed(2);
-      const u = p.unmet[n];
-      return u ? `<b style="color:#ff7a6a">${n} ${v} (${Math.floor(g.minute - u.since)}m)</b>` : `${n} ${v}`;
-    }).join(" · ") +
-    (p.soaked > 0.01 ? ` · <span style="color:#7fb0e0">soaked ${p.soaked.toFixed(2)}</span>` : "")
-  );
+  return `needs: ${NEED_IDS.map((n) => {
+    const v = p.needs[n].toFixed(2);
+    const u = p.unmet[n];
+    return u ? `<b style="color:#ff7a6a">${n} ${v} (${Math.floor(g.minute - u.since)}m)</b>` : `${n} ${v}`;
+  }).join(" · ")}${p.soaked > 0.01 ? ` · <span style="color:#7fb0e0">soaked ${p.soaked.toFixed(2)}</span>` : ""}`;
 }
 
 /** Count and average length per need, e.g. "hunger 4 × 23m · thirst 2 × 11m". */

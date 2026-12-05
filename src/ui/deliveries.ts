@@ -82,7 +82,7 @@ export function openDeliveries(g: Game): void {
     }));
     const all = [...comingCards, ...crateCards, ...pastCards];
     const section = (title: string, note: string, cards: CardSpec[]) =>
-      cards.length ? `${heading(`${title}`, `${note}`)}${grid(cards)}` : "";
+      cards.length ? `${heading(title, note)}${grid(cards)}` : "";
     const pick = (n: number) => {
       const d = coming[n];
       if (!d || n >= comingCards.length || !canCancel(g, d)) return;
@@ -100,7 +100,9 @@ export function openDeliveries(g: Game): void {
           st.focus = 0;
           replaceMenu(build());
         },
-        onCancel: () => back(),
+        onCancel: () => {
+          back();
+        },
       });
     };
     return {
@@ -112,7 +114,9 @@ export function openDeliveries(g: Game): void {
           section("In the kitchen", "waiting to be carried in", crateCards) +
           section("Past deliveries", "newest first", pastCards)
         : `<p class="muted">Nothing on its way, and nothing delivered yet. Order at the desk: 🧺 Buy Supplies.</p>`,
-      onPick: (v) => pick(Number(v.slice(2))),
+      onPick: (v) => {
+        pick(Number(v.slice(2)));
+      },
       nav: {
         count: () => all.length,
         focus: () => st.focus,

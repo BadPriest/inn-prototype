@@ -164,7 +164,11 @@ function lines(g: Game, p: Patron, debug: boolean): Row[] {
   return out;
 }
 
-type Row = { text: string; color?: string; bold?: boolean };
+interface Row {
+  text: string;
+  color?: string;
+  bold?: boolean;
+}
 const queued: { rows: Row[]; x: number; top: number; ts: number }[] = [];
 
 /** Queue a card; flushCards lays them all out so none overlap, then draws them. */

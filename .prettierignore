@@ -6,3 +6,4 @@ package-lock.json
 assets/
 tools/check/out/
 .vercel/
+eslint-suppressions.json

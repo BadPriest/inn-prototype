@@ -1,0 +1,4 @@
+# Mechanical changes for git blame to look past (npm install sets blame.ignoreRevsFile to this file)
+
+# Prettier formats the code and docs
+a2e5710a967b4bb2162ddf98e2c44955f371eaa4

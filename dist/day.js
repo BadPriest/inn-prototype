@@ -156,8 +156,8 @@ export function beginDay(g) {
 export function save(g) {
     try {
         const regulars = [...g.regulars.values()].map(({ arriveAt, visitedToday, ...rest }) => {
-            void arriveAt;
-            void visitedToday;
+            arriveAt;
+            visitedToday;
             return rest;
         });
         // The needs log is big: keep it for the last two weeks of days only, so the save stays small.

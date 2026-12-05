@@ -61,7 +61,9 @@ let tilting = false;
 let turned = false;
 export function initPad(h) {
     hooks = h;
-    window.addEventListener("gamepadconnected", () => setActive(true));
+    window.addEventListener("gamepadconnected", () => {
+        setActive(true);
+    });
     // Anything from the keyboard or mouse hands the prompts back to them.
     window.addEventListener("keydown", (e) => {
         if (e.isTrusted)

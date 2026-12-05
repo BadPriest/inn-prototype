@@ -6,7 +6,7 @@
 import { flipCard, gridKeys, settleCards } from "./cards.js";
 import { padActive, padGlyphs, padText } from "../gamepad.js";
 const isScreen = (s) => "cards" in s;
-const specOf = (o) => (o.screen ?? o.list);
+const specOf = (o) => o.screen ?? o.list;
 const stack = [];
 let root;
 let onModalChange = () => { };
@@ -358,6 +358,10 @@ function render() {
         });
         settleCards(root);
     }
-    root.querySelector('[data-act="back"]')?.addEventListener("click", () => back());
-    root.querySelector('[data-act="close"]')?.addEventListener("click", () => closeAll());
+    root.querySelector('[data-act="back"]')?.addEventListener("click", () => {
+        back();
+    });
+    root.querySelector('[data-act="close"]')?.addEventListener("click", () => {
+        closeAll();
+    });
 }

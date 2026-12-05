@@ -295,7 +295,7 @@ export function serveUnasked(g, p, item) {
 /** Serve whatever on the trays matches this patron's open order. Items made for them come first. */
 export function deliverTo(g, p, quiet = false, extra = []) {
     const order = g.order(p.orderId);
-    if (!order || !order.open) {
+    if (!order?.open) {
         if (!quiet)
             g.say(`${p.name} isn't waiting on anything.`);
         return false;

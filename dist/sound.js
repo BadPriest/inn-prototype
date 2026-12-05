@@ -132,7 +132,9 @@ const synth = {
         tone(880, 0.12, 0.8, 0.05);
         tone(1319, 0.24, 1.2, 0.04);
     },
-    leave: () => tone(330, 0, 0.25, 0.03, "sine"),
+    leave: () => {
+        tone(330, 0, 0.25, 0.03, "sine");
+    },
     snap: () => {
         tone(1800, 0, 0.035, 0.035, "triangle");
         tone(900, 0.012, 0.05, 0.03, "triangle");
@@ -170,13 +172,20 @@ function once(key, fn, waited = 0) {
         return;
     }
     if (waited < T.soundWaitMs)
-        setTimeout(() => once(key, fn, waited + 50), 50);
+        setTimeout(() => {
+            once(key, fn, waited + 50);
+        }, 50);
 }
 /** Resolves once these sounds are decoded and can play, or after `maxMs`, whichever comes first. */
 export function soundsReady(keys, maxMs) {
     return new Promise((done) => {
         const started = performance.now();
-        const check = () => (ready() && keys.every(hasSound)) || performance.now() - started >= maxMs ? done() : void setTimeout(check, 50);
+        const check = () => {
+            if ((ready() && keys.every(hasSound)) || performance.now() - started >= maxMs)
+                done();
+            else
+                setTimeout(check, 50);
+        };
         check();
     });
 }
@@ -226,7 +235,9 @@ export function initSound(g) {
                 const o = g.order(e.orderId);
                 const p = o && g.patrons.find((x) => x.id === o.patronId);
                 play("order", p ? { ...p.pos } : null);
-                setTimeout(() => synth.snap(), 60); // the ticket snapping into place up top
+                setTimeout(() => {
+                    synth.snap();
+                }, 60); // the ticket snapping into place up top
                 break;
             }
             case "ServeOutcome": {
@@ -274,7 +285,9 @@ export function initSound(g) {
                 break;
             case "Log":
                 if (e.text.startsWith("✦"))
-                    setTimeout(() => synth.moment(), 350);
+                    setTimeout(() => {
+                        synth.moment();
+                    }, 350);
                 break;
             case "Paused": {
                 const v = play("menuPause", null);

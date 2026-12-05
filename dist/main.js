@@ -53,8 +53,14 @@ beginDay(g);
 window.game = g;
 void document.fonts?.load('700 16px "Playfair Display"'); // the ticket numerals, on the canvas too // handy from the browser console
 window.__innView = () => view; // for tests: where tiles are on screen
-window.__innBill = () => openBillOfFare(g); // for tests: the bill of fare without walking to the desk
-window.__innDesk = () => openDeskScreen(g, () => openJournal(g)); // for tests: the desk
+window.__innBill = () => {
+    openBillOfFare(g);
+}; // for tests: the bill of fare without walking to the desk
+window.__innDesk = () => {
+    openDeskScreen(g, () => {
+        openJournal(g);
+    });
+}; // for tests: the desk
 const canvas = document.getElementById("view");
 const ctx = canvas.getContext("2d");
 let view = { ts: 24, ox: 0, oy: 0 };
@@ -90,7 +96,9 @@ let clickDest = null;
 initMenus(document.getElementById("menu"), (modal) => {
     g.modal = modal;
     document.getElementById("menu").classList.toggle("stops", modal);
-}, () => g.bus.emit({ type: "Confirmed" }));
+}, () => {
+    g.bus.emit({ type: "Confirmed" });
+});
 initDebug(g);
 initSound(g);
 initTalk(g);
@@ -313,7 +321,9 @@ function walkToPoint(p) {
     lastWalk = now;
     walkTo({ x: Math.floor(p.x), y: Math.floor(p.y) }, null);
 }
-canvas.addEventListener("contextmenu", (e) => e.preventDefault()); // right-click stops (see pointerdown)
+canvas.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+}); // right-click stops (see pointerdown)
 // Double-click (or double tap) on something: run there instead of walking.
 let lastClickAt = 0;
 let lastClickTile = "";
@@ -596,14 +606,18 @@ initPad({
         padWalk = v;
         padRun = run;
     },
-    zoomBy: (f) => setZoom(zoom() * f, false),
-    insight: (mode) => holdInsight("pad", mode),
+    zoomBy: (f) => {
+        setZoom(zoom() * f, false);
+    },
+    insight: (mode) => {
+        holdInsight("pad", mode);
+    },
     cardStep: (by) => {
         handIndex = (handIndex + by + HAND.length) % HAND.length;
         showHandPick();
         const el = document.getElementById(HAND[handIndex]);
         el?.classList.remove("nudge");
-        void el?.offsetWidth;
+        el?.offsetWidth;
         el?.classList.add("nudge");
     },
     playCard: () => {
@@ -639,8 +653,12 @@ document.getElementById("status")?.addEventListener("click", () => {
     if (!menuOpen() && !g.modal)
         openCalendar(g);
 });
-bindButton("tb-sound", () => g.say(toggleMute() ? "Sound off." : "Sound on."));
-bindButton("tb-debug", () => toggleDebug());
+bindButton("tb-sound", () => {
+    g.say(toggleMute() ? "Sound off." : "Sound on.");
+});
+bindButton("tb-debug", () => {
+    toggleDebug();
+});
 bindButton("tb-panel", () => document.body.classList.toggle("panel-open"));
 // ---------------------------------------------------------------------------
 // Tap or hold. Pressing on something that holding would clean (a dirty table, a spill) waits a moment:
@@ -1095,7 +1113,9 @@ let pauseTab = "game";
 let pauseFocus = -1;
 /** The options row or button last pointed at, by its label: a redraw under a still pointer stays quiet. */
 let pauseHovered = "";
-const hoverTick = () => g.bus.emit({ type: "MenuSound", sound: "hover" });
+const hoverTick = () => {
+    g.bus.emit({ type: "MenuSound", sound: "hover" });
+};
 let settingTickAt = 0;
 /** A setting changed: the castanet, spaced out while a slider is dragged. */
 const settingTick = () => {
@@ -1118,7 +1138,9 @@ function openPause(fromTitle = false) {
         g.bus.emit({ type: "Paused" });
     }
     const build = () => {
-        const redraw = () => replaceMenu(build());
+        const redraw = () => {
+            replaceMenu(build());
+        };
         let panel = "";
         if (pauseTab === "game") {
             panel = `<div class="set-list">
@@ -1177,13 +1199,24 @@ function openPause(fromTitle = false) {
                         cancel: "Keep playing",
                         danger: true,
                         onConfirm: resetAndReload,
-                        onCancel: () => back(),
+                        onCancel: () => {
+                            back();
+                        },
                     });
                 else if (k === "howto")
                     openMenu({
                         title: "How to play",
                         body: welcomeBody(),
-                        items: [{ label: "Back", button: "secondary", cancel: true, action: () => back() }],
+                        items: [
+                            {
+                                label: "Back",
+                                button: "secondary",
+                                cancel: true,
+                                action: () => {
+                                    back();
+                                },
+                            },
+                        ],
                     });
                 else if (k === "mute") {
                     toggleMute();
@@ -1216,7 +1249,9 @@ function openPause(fromTitle = false) {
                 const rows = [...root.querySelectorAll(".set-list > *")];
                 const row = rows[pauseFocus];
                 const slider = row?.querySelector("input[type=range]");
-                const show = () => rows.forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
+                const show = () => {
+                    rows.forEach((r, i) => r.classList.toggle("focus", i === pauseFocus));
+                };
                 switch (e.key) {
                     case "ArrowDown":
                     case "s":
@@ -1319,7 +1354,12 @@ function openPause(fromTitle = false) {
                         openTitle();
                     },
                 }
-                : { label: "Resume", run: () => resume() },
+                : {
+                    label: "Resume",
+                    run: () => {
+                        resume();
+                    },
+                },
             cancel: false,
         };
     };
@@ -1420,7 +1460,15 @@ function openKeys(fromPause = false) {
         subtitle: "Every key and button, in one place",
         holdsClock: true,
         cards: html,
-        cancel: { label: fromPause ? "Back" : "Close", run: () => (fromPause ? back() : closeAll()) },
+        cancel: {
+            label: fromPause ? "Back" : "Close",
+            run: () => {
+                if (fromPause)
+                    back();
+                else
+                    closeAll();
+            },
+        },
     });
 }
 // A welcome before anything moves. The clock starts when the player presses Start.
@@ -1528,7 +1576,9 @@ function enterTavern() {
     inTavern = true;
     document.body.classList.remove("starting");
 }
-setCardSound((sound) => g.bus.emit({ type: "MenuSound", sound }));
+setCardSound((sound) => {
+    g.bus.emit({ type: "MenuSound", sound });
+});
 /** The basics, as cards to keep: once the setup's done (here you go), or when the tutorial ends (well done). */
 function openBasics(afterTutorial) {
     g.modal = true;
@@ -1593,7 +1643,9 @@ function openAbout(dealAfterMs = 0) {
         ],
         hint: "Play the card to set up your inn",
         onBack: openTitle,
-        onPlay: () => openDeal(settle, openTitle),
+        onPlay: () => {
+            openDeal(settle, openTitle);
+        },
     });
 }
 /** The setup's done: the place, the inn, the season; the tutorial, or the basics straight away. */
@@ -1760,7 +1812,9 @@ function frame(now) {
         updateWorld(g);
         updateTinker(g);
         updateFrontDoor(g, now);
-        updateClock(g, sim, () => forcedTurnIn(g));
+        updateClock(g, sim, () => {
+            forcedTurnIn(g);
+        });
     }
     watchTrays();
     updateWalkthrough(g);

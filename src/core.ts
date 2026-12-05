@@ -105,7 +105,7 @@ export type Outcome = "DELIGHT" | "PLEASED" | "FULFILLED" | "UNFINISHED" | "COMP
 type Handler = (e: GameEvent) => void;
 
 export class EventBus {
-  private handlers: Handler[] = [];
+  private readonly handlers: Handler[] = [];
   on(h: Handler): void {
     this.handlers.push(h);
   }

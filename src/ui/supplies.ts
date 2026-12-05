@@ -6,14 +6,13 @@ import type { SupplierData } from "../gamedata.js";
 import { INGREDIENTS, RECIPES, garnishesFor } from "../data.js";
 import { knows } from "../skills.js";
 import { fmtMoney, moneyHtml } from "../money.js";
-import { amount, have, stageName, stagesInPantry, startingPantry } from "../stock.js";
+import { have, stageName, stagesInPantry, startingPantry } from "../stock.js";
 import {
   canFetchFrom,
   deliveryDaysText,
   fetchSlip,
   linesOf,
   nextDeliveryDay,
-  packContents,
   packPrice,
   sendSlip,
   slipEmpty,
@@ -98,7 +97,13 @@ function openDays(g: Game, s: SupplierData, o: StandingOrder, done: () => void):
           replaceMenu(spec(i));
         },
       })),
-      { label: "Done", button: "primary" as const, action: () => back() },
+      {
+        label: "Done",
+        button: "primary" as const,
+        action: () => {
+          back();
+        },
+      },
     ],
   });
   openMenu(spec());
@@ -130,7 +135,9 @@ export function openSupplies(g: Game): void {
     /** What the goods cards change: the slip, or the standing order being edited. */
     const target = ed ? ed.slip : slip;
     const ing = (id: string) => INGREDIENTS.find((x) => x.id === id)!;
-    const refresh = () => replaceMenu(build());
+    const refresh = () => {
+      replaceMenu(build());
+    };
     const change = (i: number, by: number) => {
       const l = lines[i];
       if (!l || (by > 0 && !inSeason(g, l.item))) return;
@@ -252,7 +259,7 @@ export function openSupplies(g: Game): void {
         ? `${heading(`For your bill of fare`, `what's on it uses these · lowest first`)}${grid(cards.slice(0, forBill))}`
         : "") +
       (cards.length > forBill
-        ? `${heading(`${forBill ? "Everything else" : "Their goods"}`, `${forBill ? "nothing on your bill uses these" : "nothing on your bill comes from here"}`)}${grid(cards.slice(forBill))}`
+        ? `${heading(forBill ? "Everything else" : "Their goods", forBill ? "nothing on your bill uses these" : "nothing on your bill comes from here")}${grid(cards.slice(forBill))}`
         : "");
     const standingCards: CardSpec[] = mine.map((o, i) => ({
       pick: `so:${i}`,
@@ -282,13 +289,12 @@ export function openSupplies(g: Game): void {
       refresh();
     };
     const standingPage = `${heading(`Standing orders`, `each placed again for its days, paid as it's placed`)}${grid(standingCards)}`;
-    const comingPage =
-      coming
-        .map(
-          (d) =>
-            `<div class="signed"><div class="sg-kicker">${d.standing ? "📌 Placed by your standing order · paid" : "🛻 Signed and sent · paid"}</div><div class="sg-when">${d.day === g.day + 1 ? "Tomorrow" : g.dateOfDay(d.day).weekday}</div><div class="meta">morning, with the carter · ${moneyHtml(slipTotal(s, d.slip))}</div>${lineList(d.slip)}</div>`,
-        )
-        .join("") + `<p class="muted">To cancel one, go to the desk: 🛻 Deliveries.</p>`;
+    const comingPage = `${coming
+      .map(
+        (d) =>
+          `<div class="signed"><div class="sg-kicker">${d.standing ? "📌 Placed by your standing order · paid" : "🛻 Signed and sent · paid"}</div><div class="sg-when">${d.day === g.day + 1 ? "Tomorrow" : g.dateOfDay(d.day).weekday}</div><div class="meta">morning, with the carter · ${moneyHtml(slipTotal(s, d.slip))}</div>${lineList(d.slip)}</div>`,
+      )
+      .join("")}<p class="muted">To cancel one, go to the desk: 🛻 Deliveries.</p>`;
 
     // Editing a standing order: its days and stopping it, as cards before the goods.
     const edCards: CardSpec[] = ed
@@ -379,7 +385,14 @@ export function openSupplies(g: Game): void {
               }
             },
           },
-          { label: "Not now", button: "secondary", cancel: true, action: () => back() },
+          {
+            label: "Not now",
+            button: "secondary",
+            cancel: true,
+            action: () => {
+              back();
+            },
+          },
         ],
       };
       openMenu(how);

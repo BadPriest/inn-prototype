@@ -74,7 +74,7 @@ function stagesOf(id: string): { id: string; at: number; effect: StageEffect }[]
         ...SPOILAGE_DATA.stageEffects[sid],
         ...profile.stageEffects?.[sid],
         ...ing?.spoilageOverrides?.[sid],
-      } as StageEffect,
+      },
     }));
 }
 

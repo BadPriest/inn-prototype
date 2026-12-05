@@ -5,7 +5,7 @@
 // counter wall, nothing else stands there, and the keeper can still reach everything.
 
 import { claimUsed, shelveWear, unplacedPaid } from "../used.js";
-import { EQUIPMENT, PIE_SAFE_CAPACITY, PLACEABLE_ON, TUNING } from "../data.js";
+import { EQUIPMENT, PIE_SAFE_CAPACITY, PLACEABLE_ON } from "../data.js";
 import { drawName } from "./labels.js";
 import type { Game } from "../game.js";
 import type { Placed, Vec } from "../world.js";
@@ -191,7 +191,14 @@ function chooseStoveOrGear(g: Game, stove: Placed, gear: Placed[], at: Vec): voi
           pickUp(g, q, { x: 0, y: 0 });
         },
       })),
-      { label: "Not now", button: "secondary", cancel: true as const, action: () => closeAll() },
+      {
+        label: "Not now",
+        button: "secondary",
+        cancel: true as const,
+        action: () => {
+          closeAll();
+        },
+      },
     ],
   });
 }
@@ -318,7 +325,14 @@ export function arrangeAnother(g: Game): void {
           },
         };
       }),
-      { label: "Not now", button: "secondary", cancel: true as const, action: () => closeAll() },
+      {
+        label: "Not now",
+        button: "secondary",
+        cancel: true as const,
+        action: () => {
+          closeAll();
+        },
+      },
     ],
   });
 }
@@ -357,7 +371,7 @@ function bar(g: Game): void {
   const what = h ? `${eqOf(h.type).name.toLowerCase()} (${wear!.short})` : "";
   const pad = padActive(); // a controller: name its buttons
   const k = pad
-    ? { esc: padText("○"), del: padText("L2"), buy: padText("□"), another: padText("△"), click: padText("✕") + " on" }
+    ? { esc: padText("○"), del: padText("L2"), buy: padText("□"), another: padText("△"), click: `${padText("✕")} on` }
     : { esc: "Esc", del: "Delete", buy: "B", another: "A", click: "click" };
   const waiting = g.toPlace.length;
   el.innerHTML = `<span>🛠 <b>Arranging the inn</b> · the clock's stopped · ${
@@ -370,12 +384,20 @@ function bar(g: Game): void {
       : ""
   }<button class="ghost" data-act="buy">🛒 Buy <small>${k.buy}</small></button><button data-act="done">Done${pad ? " <small>○</small>" : ""}</button>`;
   const act: Record<string, () => void> = {
-    done: () => stopArranging(g),
-    buy: () => arrangeBuy(g),
-    another: () => arrangeAnother(g),
+    done: () => {
+      stopArranging(g);
+    },
+    buy: () => {
+      arrangeBuy(g);
+    },
+    another: () => {
+      arrangeAnother(g);
+    },
   };
   el.querySelectorAll<HTMLButtonElement>("button[data-act]").forEach((b) => {
-    b.onclick = () => act[b.dataset.act!]();
+    b.onclick = () => {
+      act[b.dataset.act!]();
+    };
   });
 }
 

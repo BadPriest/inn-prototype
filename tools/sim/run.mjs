@@ -128,7 +128,7 @@ console.log(
 for (const r of results) {
   const o = r.outcomes;
   console.log(
-    `${r.wd} ${pad(r.day, 2)} ${pad(r.arrivals, 5)} ${pad(r.served, 6)} ${pad(r.leftEarly, 6)} ${pad(sh(r.taken), 7)} ${pad(sh(r.tips), 6)} ${pad(sh(r.supplies), 8)} ${pad(sh(r.upkeep), 6)} ${pad(sh(r.wear), 6)}(${pad(r.messy, 2)})  ${pad(sh(r.purse0), 6)}→${pad(sh(r.purse1), 7)} ${pad(Math.round((100 * o.DELIGHT) / Math.max(1, r.served)), 4)}%  ${pad(r.outside, 4)} ${pad(r.room, 4)} ${pad(r.shiver + "%", 6)}  ${pad(r.snow ? Math.round(r.snow / 60) + "h" : "", 4)}  ${r.roads ?? ""}`,
+    `${r.wd} ${pad(r.day, 2)} ${pad(r.arrivals, 5)} ${pad(r.served, 6)} ${pad(r.leftEarly, 6)} ${pad(sh(r.taken), 7)} ${pad(sh(r.tips), 6)} ${pad(sh(r.supplies), 8)} ${pad(sh(r.upkeep), 6)} ${pad(sh(r.wear), 6)}(${pad(r.messy, 2)})  ${pad(sh(r.purse0), 6)}→${pad(sh(r.purse1), 7)} ${pad(Math.round((100 * o.DELIGHT) / Math.max(1, r.served)), 4)}%  ${pad(r.outside, 4)} ${pad(r.room, 4)} ${pad(`${r.shiver}%`, 6)}  ${pad(r.snow ? `${Math.round(r.snow / 60)}h` : "", 4)}  ${r.roads ?? ""}`,
   );
 }
 if (results.length) {
@@ -147,7 +147,7 @@ if (results.length) {
     if (a((x) => x.inRoom + x.arrivals + x.turnedAway) === 0) continue;
     const sv = a((x) => x.served);
     console.log(
-      `${pad(hh, 2)}:00 ${pad(a((x) => x.arrivals).toFixed(1), 6)} ${pad(a((x) => x.turnedAway).toFixed(1), 5)} ${pad(a((x) => x.inRoom).toFixed(1), 8)} ${pad(sv ? Math.round((100 * a((x) => x.delights)) / sv) + "%" : "", 8)}`,
+      `${pad(hh, 2)}:00 ${pad(a((x) => x.arrivals).toFixed(1), 6)} ${pad(a((x) => x.turnedAway).toFixed(1), 5)} ${pad(a((x) => x.inRoom).toFixed(1), 8)} ${pad(sv ? `${Math.round((100 * a((x) => x.delights)) / sv)}%` : "", 8)}`,
     );
   }
   const dl = (r) => Math.round((100 * r.outcomes.DELIGHT) / Math.max(1, r.served));

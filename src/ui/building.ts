@@ -84,7 +84,14 @@ export function openBuildingWork(g: Game): void {
               }
             },
           },
-          { label: "Not now", button: "secondary", cancel: true, action: () => back() },
+          {
+            label: "Not now",
+            button: "secondary",
+            cancel: true,
+            action: () => {
+              back();
+            },
+          },
         ],
       });
     };
@@ -94,7 +101,9 @@ export function openBuildingWork(g: Game): void {
       summary: `<div class="desc">${moneyHtml(g.purse)} in the purse. A snugger building keeps the warmth of the fire and the heaters in, and the summer heat out. Open the windows to air the room.</div>`,
       holdsClock: true,
       cards: grid(cards),
-      onPick: (v) => book(BUILDING_WORK.findIndex((u) => u.id === v)),
+      onPick: (v) => {
+        book(BUILDING_WORK.findIndex((u) => u.id === v));
+      },
       nav: {
         count: () => cards.length,
         focus: () => st.focus,

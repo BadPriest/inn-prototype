@@ -55,7 +55,9 @@ function stamp(card) {
     s.style.left = `${card.offsetLeft + card.offsetWidth - 40}px`;
     s.style.top = `${card.offsetTop + card.offsetHeight / 2 - 19}px`;
     card.after(s);
-    setTimeout(() => s.remove(), 1300);
+    setTimeout(() => {
+        s.remove();
+    }, 1300);
 }
 /** A few coins from the card to the purse. */
 function flyCoins(from) {
@@ -80,7 +82,9 @@ function flyCoins(from) {
                 offset: 0.45,
             },
             { transform: `translate(${x1 - x0}px,${y1 - y0}px) scale(.8)`, opacity: 0.9 },
-        ], { duration: 750, delay: 250 + i * 70, easing: "cubic-bezier(.4,0,.3,1)", fill: "backwards" }).onfinish = () => c.remove();
+        ], { duration: 750, delay: 250 + i * 70, easing: "cubic-bezier(.4,0,.3,1)", fill: "backwards" }).onfinish = () => {
+            c.remove();
+        };
     }
 }
 /** Light up what the walkthrough wants pressed in the open menu. */

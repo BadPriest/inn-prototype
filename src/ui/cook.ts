@@ -220,7 +220,9 @@ export function openRecipeScreen(g: Game, slot: Slot): void {
       subtitle: "What will you make? Pick a dish to choose what goes in it",
       tabs,
       cards: `<div class="dishes">${grid(cards, { size: "l" })}</div>`,
-      onPick: (v) => pick(Number(v)),
+      onPick: (v) => {
+        pick(Number(v));
+      },
       nav: {
         count: () => cards.length,
         focus: () => st.focus,
@@ -288,7 +290,9 @@ export function openSteepScreen(g: Game, f: Slot): void {
           st.focus = i;
           replaceMenu(build());
         },
-        use: (i) => steep(leaves[i]),
+        use: (i) => {
+          steep(leaves[i]);
+        },
       },
     };
   };
@@ -325,7 +329,9 @@ function cookSpec(g: Game, f: Slot, r: Recipe, st: CookState): CardScreen {
   const short = shortOf(g, uses);
   const ready = groups.every((grp) => grp.chosen.length >= grp.choice.pick[0]) && !short.length;
   const ticket = ticketFor(g, r);
-  const refresh = () => replaceMenu(cookSpec(g, f, r, st));
+  const refresh = () => {
+    replaceMenu(cookSpec(g, f, r, st));
+  };
 
   const toggle = (i: number) => {
     const p = picks[i];
@@ -433,10 +439,10 @@ function cookSpec(g: Game, f: Slot, r: Recipe, st: CookState): CardScreen {
     });
     const [lo, hi] = grp.choice.pick;
     const rule = lo === hi ? `choose ${lo}` : lo === 0 ? `up to ${hi}` : `choose ${lo} to ${hi}`;
-    return `${heading(`${grp.title}`, `${rule}${grp.chosen.length ? ` · ${grp.chosen.length} chosen` : ""}`)}${grid(cards, { cols: Math.min(6, cards.length) })}`;
+    return `${heading(grp.title, `${rule}${grp.chosen.length ? ` · ${grp.chosen.length} chosen` : ""}`)}${grid(cards, { cols: Math.min(6, cards.length) })}`;
   });
-  const always = r.fundamental.length ? `${heading(`Always in it`, `${alwaysIn(r)}`)}` : "";
-  const shortNote = short.length ? `${heading(`Short`, `${describeUses(short)}: order more at the desk`)}` : "";
+  const always = r.fundamental.length ? heading(`Always in it`, alwaysIn(r)) : "";
+  const shortNote = short.length ? heading(`Short`, `${describeUses(short)}: order more at the desk`) : "";
   const missing = groups
     .filter((grp) => grp.chosen.length < grp.choice.pick[0])
     .map((grp) => `${grp.choice.pick[0] - grp.chosen.length} ${grp.title.toLowerCase()}`)
@@ -449,8 +455,7 @@ function cookSpec(g: Game, f: Slot, r: Recipe, st: CookState): CardScreen {
     closeAll();
   };
 
-  const verb =
-    r.id === "water" ? "Boil" : r.storedIn === "piesafe" || f.kinds.includes("oven" as never) ? "Bake" : "Cook";
+  const verb = r.id === "water" ? "Boil" : r.storedIn === "piesafe" || f.kinds.includes("oven") ? "Bake" : "Cook";
   return {
     title: `${r.icon} ${r.name}`,
     subtitle: `At the ${slotName(f)} · ${timeOf(r)} · pick what goes in it`,
@@ -466,7 +471,10 @@ function cookSpec(g: Game, f: Slot, r: Recipe, st: CookState): CardScreen {
     }),
     cards: always + shortNote + sections.join(""),
     keys: Object.values(picks).some((p) => deckOf(p.id).length > 1) ? "Tab shuffles the stage" : undefined,
-    onPick: (v) => (v.startsWith("shuffle:") ? shuffle(Number(v.slice(8))) : toggle(Number(v))),
+    onPick: (v) => {
+      if (v.startsWith("shuffle:")) shuffle(Number(v.slice(8)));
+      else toggle(Number(v));
+    },
     onKey: (e) => {
       if (e.key === "Tab") {
         e.preventDefault();
@@ -488,10 +496,18 @@ function cookSpec(g: Game, f: Slot, r: Recipe, st: CookState): CardScreen {
       label: ticket ? `${verb} it for ${ticket.name}` : verb,
       sub: short.length ? "not enough in the pantry" : !ready ? `choose ${missing}` : timeOf(r),
       disabled: !ready,
-      run: () => cook(true),
+      run: () => {
+        cook(true);
+      },
     },
     alt: ticket
-      ? { label: `${verb} it for nobody in particular`, disabled: !ready, run: () => cook(false) }
+      ? {
+          label: `${verb} it for nobody in particular`,
+          disabled: !ready,
+          run: () => {
+            cook(false);
+          },
+        }
       : undefined,
   };
 }

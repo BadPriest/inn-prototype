@@ -6,19 +6,8 @@ import { roomName, stepName, toggleWindow } from "./warmth.js";
 import { setOut } from "./readymade.js";
 import { organic } from "./core.js";
 import { knack } from "./skills.js";
-import { moneyHtml } from "./money.js";
 import { dayEndBody } from "./ui/dayend.js";
-import {
-  GARNISHES,
-  GRAMOPHONE,
-  INGREDIENTS,
-  RECIPES,
-  REGULARS,
-  SNACKS,
-  TUNING,
-  UPGRADES,
-  type Recipe,
-} from "./data.js";
+import { GRAMOPHONE, RECIPES, REGULARS, TUNING } from "./data.js";
 import type { Crate, Game, Patron, SetDownTray, Spill } from "./game.js";
 import { unpackCrate } from "./supplies.js";
 import { openWardrobe } from "./ui/wardrobe.js";
@@ -30,12 +19,7 @@ import {
   emptyPot,
   putBack,
   recipesFor,
-  returnSlice,
-  startJob,
-  makeItem,
   serveFromPot,
-  takeSlice,
-  ticketFor,
   fillUrn,
   breadCaseKeys,
   breadCaseWithRoom,
@@ -44,29 +28,21 @@ import {
 } from "./crafting.js";
 import { tableKey } from "./patrons.js";
 import {
-  applyGarnish,
   garnishKindAt,
-  removeFromTray,
   servePatron,
   serveTable,
-  garnishableDrinks,
   iconFor,
-  itemLabel,
-  serveUnasked,
   trayItems,
-  pickupFromHatch,
   pickUpTray,
   startPour,
   setTrayDown,
-  takeFromHatch,
 } from "./serving.js";
 import { endDay, startNextDay, toggleInn } from "./day.js";
 import { compactDate, longDate } from "./calendar.js";
 import { gramophoneChanged, gramophoneWound, recordsReady, springLeft } from "./sound/gramophone.js";
 import { openRecipeScreen, openSteepScreen } from "./ui/cook.js";
-import { closeAll, openMenu, replaceMenu, back, type CardScreen, type MenuSpec } from "./ui/menu.js";
+import { closeAll, openMenu, replaceMenu, back, type CardScreen } from "./ui/menu.js";
 import { grid, type CardSpec } from "./ui/cards.js";
-import { openCookScreen } from "./ui/cook.js";
 import { openPieSafeScreen, openSnackScreen, openPantryScreen } from "./ui/larder.js";
 import { openBinScreen, openGarnishScreen, openHatchScreen, openOfferScreen, openSetDownScreen } from "./ui/trays.js";
 import { openBillOfFare as openBillOfFareScreen, openDeskScreen } from "./ui/desk.js";
@@ -186,14 +162,14 @@ export function findTargets(g: Game): Target[] {
       (sl) => recipesFor(g, sl).length || g.pots.has(sl.id) || g.jobs.has(sl.id) || g.shelves.get(sl.id)?.length,
     );
     if ((f.kind === "station" && parts.length > 1) || (f.kind === "fireplace" && parts.length))
-      parts.forEach((part, i) =>
+      parts.forEach((part, i) => {
         consider(
           { type: "furniture", f, part },
           { x: near.x + 0.5, y: near.y + 0.5 },
           FURNITURE_RANGE,
           0.001 * (i + 1),
-        ),
-      );
+        );
+      });
   }
   for (const p of g.patrons) {
     if (p.state === "entering" || p.state === "leaving") continue;
@@ -285,7 +261,7 @@ export function promptFor(g: Game, t: Target | null): string {
       const slots = f.slots ?? [];
       const plan = stationPlan(g, f);
       const status =
-        slots.length === 1 ? "" : slots.map((sl) => `${sl.name}: ${slotStatus(g, sl)}`).join(" · ") + " · ";
+        slots.length === 1 ? "" : `${slots.map((sl) => `${sl.name}: ${slotStatus(g, sl)}`).join(" · ")} · `;
       const side = sideHint(g, f);
       const more = side ? ` · ${side}` : "";
       if (plan.direct && slots.length === 1) return slotPrompt(g, slots[0]) + more;
@@ -447,14 +423,21 @@ export function interact(g: Game, t: Target | null): void {
         title: "🥖 Bread case",
         items: [
           ...kept.map((k) => ({
-            label: `${g.pots.get(k)!.item.name}`,
+            label: g.pots.get(k)!.item.name,
             sub: `${g.pots.get(k)!.left} slices`,
             action: () => {
               closeAll();
               serveFromPot(g, k);
             },
           })),
-          { label: "Not now", button: "secondary", cancel: true as const, action: () => closeAll() },
+          {
+            label: "Not now",
+            button: "secondary",
+            cancel: true as const,
+            action: () => {
+              closeAll();
+            },
+          },
         ],
       });
       return;
@@ -574,7 +557,9 @@ function openBin(g: Game): void {
 // The desk: bill of fare, upgrades, journal
 
 export function openDesk(g: Game): void {
-  openDeskScreen(g, () => openJournal(g));
+  openDeskScreen(g, () => {
+    openJournal(g);
+  });
 }
 
 export function openBillOfFare(g: Game): void {
@@ -712,7 +697,9 @@ function slotActs(g: Game, sl: Slot, many: boolean): StationAct[] {
         sub: `${where}hot water for ${pot.left} more`,
         short: "steep",
         main: true,
-        run: () => openSteepScreen(g, sl),
+        run: () => {
+          openSteepScreen(g, sl);
+        },
       });
     else if (RECIPES.find((r) => r.id === pot.item.recipeId)?.tableSnack)
       acts.push({
@@ -720,7 +707,9 @@ function slotActs(g: Game, sl: Slot, many: boolean): StationAct[] {
         sub: `${where}set them out at a table`,
         short: "for the tables",
         main: true,
-        run: () => g.say(`The ${name} waits here: set it out from a table or the counter.`),
+        run: () => {
+          g.say(`The ${name} waits here: set it out from a table or the counter.`);
+        },
       });
     else
       acts.push({
@@ -728,7 +717,10 @@ function slotActs(g: Game, sl: Slot, many: boolean): StationAct[] {
         sub: `${where}${pot.left} left`,
         short: pot.item.kind === "drink" ? "pour" : "take a serving",
         main: true,
-        run: () => (pot.item.kind === "drink" ? startPour(g, sl.id) : serveFromPot(g, sl.id)),
+        run: () => {
+          if (pot.item.kind === "drink") startPour(g, sl.id);
+          else serveFromPot(g, sl.id);
+        },
       });
     if (pot.item.recipeId === "bread" && breadCaseWithRoom(g))
       acts.push({
@@ -736,14 +728,18 @@ function slotActs(g: Game, sl: Slot, many: boolean): StationAct[] {
         sub: `${where}${pot.left} slices · frees the oven`,
         short: "take the batch",
         main: false,
-        run: () => takeBatch(g, sl.id),
+        run: () => {
+          takeBatch(g, sl.id);
+        },
       });
     acts.push({
       label: `🗑️ Empty the ${pot.item.recipeId === "water" ? "kettle" : sl.kinds.includes("kettle") ? "urn" : "pot"}`,
       sub: `${where}${pot.left} ${pot.item.recipeId === "water" ? "cups of hot water" : `servings of ${name}`} · frees it to cook`,
       short: "empty it",
       main: false,
-      run: () => emptyPot(g, sl.id),
+      run: () => {
+        emptyPot(g, sl.id);
+      },
     });
   }
   if (!pot && !job && !shelf.length)
@@ -752,7 +748,9 @@ function slotActs(g: Game, sl: Slot, many: boolean): StationAct[] {
       sub: `${where}free`,
       short: "cook",
       main: true,
-      run: () => openCraftMenu(g, sl),
+      run: () => {
+        openCraftMenu(g, sl);
+      },
     });
   return acts;
 }
@@ -836,7 +834,7 @@ function openActCards(g: Game, f: Furniture, subtitle: string, acts: StationAct[
   const build = (): CardScreen => {
     const cards: CardSpec[] = acts.map((a, i) => {
       // A label may start with its own icon ("🍲 Take a serving of stew"); otherwise one by what it does.
-      const m = a.label.match(/^(\p{Extended_Pictographic}️?)\s+(.*)$/u);
+      const m = /^(\p{Extended_Pictographic}️?)\s+(.*)$/u.exec(a.label);
       return {
         pick: String(i),
         icon: m ? m[1] : (ACT_ICON[a.short] ?? "•"),
@@ -863,7 +861,9 @@ function openActCards(g: Game, f: Furniture, subtitle: string, acts: StationAct[
         },
         use: run,
       },
-      onPick: (v) => run(Number(v)),
+      onPick: (v) => {
+        run(Number(v));
+      },
     };
   };
   openMenu(build());
@@ -961,10 +961,18 @@ export function openJournal(g: Game): void {
         return {
           label: st.nameKnown || !d.role ? d.name : d.role,
           sub: `${st.visits} visit${st.visits === 1 ? "" : "s"}`,
-          action: () => journalPage(g, d.id),
+          action: () => {
+            journalPage(g, d.id);
+          },
         };
       }),
-      { label: "Passing visitors", sub: `${g.visitorNotes.length} notes`, action: () => visitorPage(g) },
+      {
+        label: "Passing visitors",
+        sub: `${g.visitorNotes.length} notes`,
+        action: () => {
+          visitorPage(g);
+        },
+      },
     ],
   });
 }
@@ -977,8 +985,17 @@ function journalPage(g: Game, id: string): void {
   openMenu({
     title: st.nameKnown || !d.role ? d.name : `${d.role} (name not known yet)`,
     body: `<div class="journal"><i>${d.blurb}</i>${entries.map((e) => `<div class="je ${e.kind ?? ""}"><span class="t">${compactDate(g.dateOfDay(e.day), g.date.year)} ${e.time}</span> ${e.text}</div>`).join("") || `<div class="muted">No notes yet. Serve them something.</div>`}</div>`,
-    items: [{ label: "Back", action: () => back() }],
-    onLeave: () => g.bus.emit({ type: "MenuSound", sound: "pageTurn" }), // back to the list
+    items: [
+      {
+        label: "Back",
+        action: () => {
+          back();
+        },
+      },
+    ],
+    onLeave: () => {
+      g.bus.emit({ type: "MenuSound", sound: "pageTurn" });
+    }, // back to the list
   });
 }
 
@@ -988,8 +1005,17 @@ function visitorPage(g: Game): void {
   openMenu({
     title: "Passing visitors",
     body: `<div class="journal">${entries.map((e) => `<div class="je ${e.kind ?? ""}"><span class="t">${compactDate(g.dateOfDay(e.day), g.date.year)} ${e.time}</span> ${e.text}</div>`).join("") || "Nothing yet."}</div>`,
-    items: [{ label: "Back", action: () => back() }],
-    onLeave: () => g.bus.emit({ type: "MenuSound", sound: "pageTurn" }), // back to the list
+    items: [
+      {
+        label: "Back",
+        action: () => {
+          back();
+        },
+      },
+    ],
+    onLeave: () => {
+      g.bus.emit({ type: "MenuSound", sound: "pageTurn" });
+    }, // back to the list
   });
 }
 
@@ -1009,7 +1035,14 @@ export function askTurnIn(g: Game): void {
     subtitle: "The day ends when you sleep",
     modal: true,
     items: [
-      { label: "Not yet", button: "secondary", cancel: true, action: () => closeAll() },
+      {
+        label: "Not yet",
+        button: "secondary",
+        cancel: true,
+        action: () => {
+          closeAll();
+        },
+      },
       {
         label: "Turn in",
         button: "primary",
@@ -1064,7 +1097,15 @@ function goToSleep(g: Game): void {
                 title: g.seasonNews,
                 modal: true,
                 body: `<p>${longDate(g.date)}.</p>`,
-                items: [{ label: "Get up", button: "primary", action: () => closeAll() }],
+                items: [
+                  {
+                    label: "Get up",
+                    button: "primary",
+                    action: () => {
+                      closeAll();
+                    },
+                  },
+                ],
               });
             }
           },

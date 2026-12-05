@@ -14,7 +14,7 @@ export const yearBar = (days: number[]): string =>
   ).join("")}</div>`;
 const dots = (v: number, max: number): string => {
   const n = Math.max(1, Math.min(4, Math.round((v / max) * 4)));
-  return "●".repeat(n) + `<span class="off">${"●".repeat(4 - n)}</span>`;
+  return `${"●".repeat(n)}<span class="off">${"●".repeat(4 - n)}</span>`;
 };
 /** Passing trade, and how much the rain drives in. */
 export const meters = (traffic: number, shelter: number): string =>

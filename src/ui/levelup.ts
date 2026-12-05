@@ -14,7 +14,9 @@ export function initLevelUp(g: Game): void {
   g.bus.on((e) => {
     if (e.type !== "LevelUp") return;
     waveAt = performance.now();
-    setTimeout(() => showBanner(e.level), BANNER_AFTER_MS);
+    setTimeout(() => {
+      showBanner(e.level);
+    }, BANNER_AFTER_MS);
   });
 }
 
@@ -24,8 +26,12 @@ function showBanner(level: number): void {
   el.className = "levelup";
   el.innerHTML = `<div class="lu-ribbon"><div class="lu-title">Level Up!</div><div class="lu-sub">Level ${level} · new skills at the desk</div></div>`;
   document.body.appendChild(el);
-  setTimeout(() => el.classList.add("out"), BANNER_MS);
-  setTimeout(() => el.remove(), BANNER_MS + 700);
+  setTimeout(() => {
+    el.classList.add("out");
+  }, BANNER_MS);
+  setTimeout(() => {
+    el.remove();
+  }, BANNER_MS + 700);
 }
 
 /** Seeded so each spark keeps its path from frame to frame. */

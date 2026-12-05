@@ -621,14 +621,14 @@ export function rampRate(v: Voice | null, toRate: number, seconds: number): void
   const t = ac.currentTime;
   src.playbackRate.cancelScheduledValues(t);
   src.playbackRate.setValueAtTime(src.playbackRate.value, t);
-  src.playbackRate.linearRampToValueAtTime(toRate * v!.rate, t + seconds);
+  src.playbackRate.linearRampToValueAtTime(toRate * v.rate, t + seconds);
 }
 
 /** Seconds into its file a voice has played, taking its speed as steady (`rampRate` changes it: allow for that). */
 export function position(v: Voice | null): number {
   const s = v?.current;
   if (!s || !ac) return 0;
-  return s.offset + Math.max(0, ac.currentTime - s.startedAt) * v!.rate;
+  return s.offset + Math.max(0, ac.currentTime - s.startedAt) * v.rate;
 }
 
 /** Seconds until a voice's current file ends (at its current speed). */

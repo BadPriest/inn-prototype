@@ -129,7 +129,7 @@ function report(file, label) {
   const warn = [];
   if (l.lead > 0.03) warn.push(`${l.lead.toFixed(2)} s of silence at the start`);
   if (l.tail > 0.3) warn.push(`${l.tail.toFixed(2)} s of silence at the end`);
-  console.log(`  ${warn.length ? "⚠ " + warn.join("; ") : "no long silence at either end"}`);
+  console.log(`  ${warn.length ? `⚠ ${warn.join("; ")}` : "no long silence at either end"}`);
   return { ...p, ...l, bytes };
 }
 
@@ -145,7 +145,7 @@ if (!inputAbs.startsWith(originals + sep)) {
   const stem = (name) => name.replace(/\.[^.]+$/, "");
   const dir = join(originals, folder);
   const kept = existsSync(dir) ? readdirSync(dir).find((n) => stem(n) === stem(basename(input))) : undefined;
-  const keep = join(dir, kept ?? stem(basename(input)) + ".opus");
+  const keep = join(dir, kept ?? `${stem(basename(input))}.opus`);
   const shown = keep.replace(resolve(".") + sep, "").replace(/\\/g, "/");
   if (existsSync(keep)) {
     if (inputAbs !== resolve(output)) {

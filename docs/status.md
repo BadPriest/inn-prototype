@@ -270,5 +270,5 @@ In build order. Each waits on the one it builds on.
 
 ## Picking up in a new session
 
-- **Building** (Claude Code, in this repo): [CLAUDE.md](../CLAUDE.md) loads by itself and holds the standing rules (git, building, shipping, menus, writing). Then read this page and the Kanzo board; everything else is in the code, the git log and the task comments. Headless checks (screenshots, the controller crawl) are in [tools/check](../tools/check/README.md).
+- **Building** (Claude Code, Codex or by hand, in this repo): [AGENTS.md](../AGENTS.md) holds the standing rules (code standards, git, building, shipping, menus, writing); Claude Code loads it through [CLAUDE.md](../CLAUDE.md), Codex reads it directly. `npm run check` must pass before every commit. Then read this page and the Kanzo board; everything else is in the code, the git log and the task comments. Headless checks (screenshots, the controller crawl) are in [tools/check](../tools/check/README.md).
 - **Designing** (the claude.ai Travelling Inn project): paste the agenda above for the topic, decide, and bring the result back as a journal like `design-session-journal.md` in `docs/`. Claude Code turns decisions into tasks from there.

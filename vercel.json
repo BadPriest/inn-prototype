@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm install",
-  "buildCommand": "node tools/build.mjs --no-bump",
+  "buildCommand": "node tools/verify.mjs && node tools/build.mjs --no-bump",
   "outputDirectory": "."
 }

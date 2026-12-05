@@ -112,7 +112,7 @@ Sounds that can stack up (a table paying at once, a whole table's reactions) sho
 ## 5. Check it builds
 
 ```bash
-npx --yes tsc -p . --noEmit
+npm run check
 ```
 
 Don't run `npm run build` here: it bumps the build number, and that belongs to shipping. To hear it, `npx --yes tsc -p .` then `npm start`, and trigger the moment (the debug view, the backtick key, can spawn guests and skip time). Tell Bruno how to trigger it, since he's the one listening.

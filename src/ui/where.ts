@@ -1,6 +1,6 @@
 // Where a dish is made, and what a kitchen needs to make it.
 
-import { EQUIPMENT, RECIPES } from "../data.js";
+import { EQUIPMENT, type RECIPES } from "../data.js";
 
 /** What a dish needs that this kitchen hasn't got (buy it at the desk). */
 const NEEDS: Record<string, string> = {

@@ -50,7 +50,10 @@ export function openSkills(g: Game, changed: () => void): void {
 
   const build = (): CardScreen => {
     const left = pointsLeft(g);
-    type Entry = { card: CardSpec; use: () => boolean };
+    interface Entry {
+      card: CardSpec;
+      use: () => boolean;
+    }
     let entries: Entry[];
     if (st.tab === "knacks") {
       entries = SKILLS.knacks.map((k: Knack) => {
@@ -163,7 +166,9 @@ export function openSkills(g: Game, changed: () => void): void {
           <div class="skill-bar"><span style="width:${Math.round((prog.have / prog.need) * 100)}%"></span></div>
         </div></div>`,
       cards: cards.length ? grid(cards, { size: "l" }) : `<p class="blurb">Nothing here yet.</p>`,
-      onPick: (v) => pick(Number(v)),
+      onPick: (v) => {
+        pick(Number(v));
+      },
       nav: {
         count: () => cards.length,
         focus: () => st.focus,

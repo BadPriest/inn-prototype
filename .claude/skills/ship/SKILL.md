@@ -34,6 +34,8 @@ The build number goes up once per build, not once per run of the build script:
 
 If the TypeScript compile fails, stop and fix it (or report it). Don't ship around it.
 
+Then `npm run check:full` (formatting, lint, types, game data, `dist/` matching `src/`, the controller crawl). It must pass; fix what it reports, or report it. Don't ship around it either, and don't touch the lint baseline to get past it.
+
 ## 3. Check the change actually made it in
 
 Build 105 shipped without its change ("meant to bring back the Delight coins, but the edit didn't make it in"). So before writing anything up, pick one or two distinctive strings from the `src/` change (a new constant, a sound key, a log line) and confirm that they're in the compiled output:
@@ -44,7 +46,7 @@ grep -c "theDistinctiveString" dist/<file>.js standalone.html
 
 `git diff --stat` should also show the matching `dist/` files changed. If the source change isn't in `dist/`, the build didn't see it: find out why before going on.
 
-After a build, `git status` lists every `dist/*.js` file as modified because tsc rewrites them all; most have no content change. Go by `git diff --stat`, which lists only real changes. The `LF will be replaced by CRLF` warnings on every git command are harmless here (`2>/dev/null` hides them). The Markdown files use CRLF line endings, so edit them with the Edit tool, not with scripts that search for `\n`.
+After a build, `git status` lists every `dist/*.js` file as modified because tsc rewrites them all; most have no content change. Go by `git diff --stat`, which lists only real changes.
 
 ## 4. CHANGELOG.md
 

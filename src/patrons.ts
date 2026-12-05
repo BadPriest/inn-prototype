@@ -911,7 +911,9 @@ export function initTalk(g: Game): void {
       (p) => (p.state === "seated" || p.state === "waiting" || p.state === "consuming") && p.schema !== "reserved",
     );
     const who = seated.sort(() => Math.random() - 0.5).slice(0, chance(0.5) ? 2 : 1);
-    who.forEach((p, i) => setTimeoutGame(g, p, pick(lines!), 0.5 + i * 1.5));
+    who.forEach((p, i) => {
+      setTimeoutGame(g, p, pick(lines), 0.5 + i * 1.5);
+    });
   });
 }
 

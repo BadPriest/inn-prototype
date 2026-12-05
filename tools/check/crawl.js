@@ -10,7 +10,7 @@
     P.timestamp++;
     await sl(160);
   };
-  const M = async (n) => import("inn:" + n + ".js");
+  const M = async (n) => import(`inn:${n}.js`);
   const menu = await M("ui/menu");
   const desk = await M("ui/desk");
   const cook = await M("ui/cook");
@@ -46,7 +46,7 @@
     try {
       open();
     } catch (e) {
-      bad.push(label + " OPEN ERROR " + e.message);
+      bad.push(`${label} OPEN ERROR ${e.message}`);
       return;
     }
     await sl(250);
@@ -55,8 +55,8 @@
     const glyphless = btns.filter((b) => !b.querySelector(".pad-glyph")).length;
     const n = cardsNow().length;
     const errs = [];
-    if (btns.length > 3 && document.querySelector(".menu.wide")) errs.push("BUTTONS " + btns.length);
-    if (glyphless && document.querySelector(".menu.wide")) errs.push("NOGLYPH " + glyphless);
+    if (btns.length > 3 && document.querySelector(".menu.wide")) errs.push(`BUTTONS ${btns.length}`);
+    if (glyphless && document.querySelector(".menu.wide")) errs.push(`NOGLYPH ${glyphless}`);
     // Down from the first card: each step lands lower, until it stays put
     if (n) {
       let f = focus();
@@ -79,7 +79,7 @@
       }
       // every card below the focus is reachable? check: is there a card lower than last that we didn't reach
       const lower = cardsNow().filter((c) => pos(c).y > last.y + 20).length;
-      if (lower) errs.push("STUCK above " + lower + " cards");
+      if (lower) errs.push(`STUCK above ${lower} cards`);
       let ups = 0;
       for (let i = 0; i < 30; i++) {
         const a = focus();
@@ -90,10 +90,10 @@
         ups++;
       }
       out.push(
-        `${label} [${t}] cards=${n} btns=${btns.length} down=${steps} up=${ups}${errs.length ? " !! " + errs.join("; ") : ""}`,
+        `${label} [${t}] cards=${n} btns=${btns.length} down=${steps} up=${ups}${errs.length ? ` !! ${errs.join("; ")}` : ""}`,
       );
-    } else out.push(`${label} [${t}] cards=0 btns=${btns.length}${errs.length ? " !! " + errs.join("; ") : ""}`);
-    if (errs.length) bad.push(label + ": " + errs.join("; "));
+    } else out.push(`${label} [${t}] cards=0 btns=${btns.length}${errs.length ? ` !! ${errs.join("; ")}` : ""}`);
+    if (errs.length) bad.push(`${label}: ${errs.join("; ")}`);
   };
   await test("desk", () => desk.openDeskScreen(g, () => {}));
   await test("bill", () => desk.openBillOfFare(g));
@@ -105,19 +105,19 @@
   await test("pantry", () => larder.openPantryScreen(g));
   await test("piesafe", () => larder.openPieSafeScreen(g));
   for (let t = 0; t < 5; t++) {
-    await test("skills tab" + t, () => {
+    await test(`skills tab${t}`, () => {
       sk.openSkills(g, () => {});
     });
     await press(5);
   }
   for (const id of ["stew", "soup", "porridge", "pie", "bread", "roast", "eggs", "fishcakes", "salad"]) g.known.add(id);
   for (const f of g.world.furniture) {
-    if ((f.equip?.hotSlots ?? 0) > 0) await test("manage " + f.name, () => stove.openManageStove(g, f.id));
+    if ((f.equip?.hotSlots ?? 0) > 0) await test(`manage ${f.name}`, () => stove.openManageStove(g, f.id));
     for (const s of f.slots ?? []) {
-      await test("recipes " + s.id, () => cook.openRecipeScreen(g, s));
-      for (const r of crafting.recipesFor(g, s)) await test("  cook " + r.id, () => cook.openCookScreen(g, s, r));
+      await test(`recipes ${s.id}`, () => cook.openRecipeScreen(g, s));
+      for (const r of crafting.recipesFor(g, s)) await test(`  cook ${r.id}`, () => cook.openCookScreen(g, s, r));
     }
   }
   menu.closeAll();
-  return (bad.length ? "PROBLEMS:\n" + bad.join("\n") : "NO PROBLEMS") + "\n---\n" + out.join("\n");
+  return `${bad.length ? `PROBLEMS:\n${bad.join("\n")}` : "NO PROBLEMS"}\n---\n${out.join("\n")}`;
 })();

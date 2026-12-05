@@ -114,7 +114,7 @@ const STEPS: Step[] = [
             name: s.name,
             fact: `${loc.days[i]} days at the ${loc.name.toLowerCase()}`,
             status: `🌡 ${temps} · ${wet}`,
-            body: desc(s.text) + `<div class="flav">Guests fancy: ${SEASONAL_TASTES.inSeason[s.id].join(", ")}</div>`,
+            body: `${desc(s.text)}<div class="flav">Guests fancy: ${SEASONAL_TASTES.inSeason[s.id].join(", ")}</div>`,
           },
         };
       });
@@ -235,10 +235,23 @@ let dealing: ReturnType<typeof setTimeout>[] = [];
 /** Each card's sound as it flies in (it lands as the card settles), one after another; then, if the hand asks something, the question. */
 function soundTheDeal(cards: number, asks: boolean, after = 0): void {
   hushTheDeal();
-  for (let i = 0; i < cards; i++) dealing.push(setTimeout(() => sound("cardDealt"), after + i * FLY.stagger));
+  for (let i = 0; i < cards; i++)
+    dealing.push(
+      setTimeout(
+        () => {
+          sound("cardDealt");
+        },
+        after + i * FLY.stagger,
+      ),
+    );
   if (asks)
     dealing.push(
-      setTimeout(() => sound("cardsAsk"), after + Math.max(0, cards - 1) * FLY.stagger + FLY.deal + FLY.formed),
+      setTimeout(
+        () => {
+          sound("cardsAsk");
+        },
+        after + Math.max(0, cards - 1) * FLY.stagger + FLY.deal + FLY.formed,
+      ),
     );
 }
 function hushTheDeal(): void {
@@ -302,7 +315,9 @@ function fly(cardEl: HTMLElement, f: Flight): Promise<void> {
   across.animate(fades, { duration: f.ms, fill: "forwards" });
   f.leave?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: f.ms * 0.3, easing: "ease-in-out", fill: "forwards" });
   f.becomes?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.62 }, { opacity: 1 }], { duration: f.ms });
-  return flown.then(() => across.remove());
+  return flown.then(() => {
+    across.remove();
+  });
 }
 
 /** A card touching its place on the table: a gold halo breathes out from the slot's edge while a sheen crosses the card. */
@@ -324,13 +339,17 @@ function shine(well: HTMLElement, pace: (ms: number) => number): void {
       ],
       { duration: pace(SHINE.halo), easing: "cubic-bezier(.2,.6,.35,1)", fill: "forwards" },
     )
-    .finished.then(() => halo.remove());
+    .finished.then(() => {
+      halo.remove();
+    });
   sheen
     .firstElementChild!.animate(
       [{ transform: "translateX(-120%) skewX(-18deg)" }, { transform: "translateX(240%) skewX(-18deg)" }],
       { duration: pace(SHINE.sheen), delay: pace(SHINE.sheenAfter), easing: "cubic-bezier(.45,0,.3,1)", fill: "both" },
     )
-    .finished.then(() => sheen.remove());
+    .finished.then(() => {
+      sheen.remove();
+    });
 }
 
 let root: HTMLElement | null = null;
@@ -550,9 +569,21 @@ export function openDeal(onDone: (d: Dealt) => void, onBack?: () => void): void 
     chosen.style.visibility = "hidden";
     sound("cardPlayed");
     const glide = pace(FLY.glide);
-    dealing.push(setTimeout(() => sound("cardSetDown"), Math.max(0, glide - SET_DOWN.contact)));
+    dealing.push(
+      setTimeout(
+        () => {
+          sound("cardSetDown");
+        },
+        Math.max(0, glide - SET_DOWN.contact),
+      ),
+    );
     await fly(chosen, { from, to: placed.getBoundingClientRect(), ms: glide, up: true, becomes: placed });
-    if (!hurrying) dealing.push(setTimeout(() => sound("cardLanded"), SET_DOWN.bellAfter));
+    if (!hurrying)
+      dealing.push(
+        setTimeout(() => {
+          sound("cardLanded");
+        }, SET_DOWN.bellAfter),
+      );
     shine(placed.parentElement!, pace);
     await placed.animate([{ transform: "scale(1.04)" }, { transform: "none" }], {
       duration: pace(FLY.settle),
@@ -669,7 +700,10 @@ export function openDeal(onDone: (d: Dealt) => void, onBack?: () => void): void 
   root.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     const act = t.closest<HTMLElement>("[data-act]")?.dataset.act;
-    if (act === "open") return finish(e.detail ? { x: e.clientX, y: e.clientY } : null);
+    if (act === "open") {
+      finish(e.detail ? { x: e.clientX, y: e.clientY } : null);
+      return;
+    }
     if (act === "back") return void takeBack();
     if (act === "quick") return void quick();
     const slot = t.closest<HTMLElement>(".dl-slot");
@@ -690,7 +724,9 @@ export function openDeal(onDone: (d: Dealt) => void, onBack?: () => void): void 
     sound("hover");
     sound("hoverSpecial");
   });
-  $("[data-act=back]").addEventListener("pointerenter", () => sound("hover"));
+  $("[data-act=back]").addEventListener("pointerenter", () => {
+    sound("hover");
+  });
   root.addEventListener("pointerover", (e) => {
     const c = (e.target as HTMLElement).closest<HTMLElement>(".dl-c");
     if (!c || busy || carousel()) return;
@@ -945,16 +981,14 @@ async function goldWave(
     ],
     { duration: WAVE.ring, easing: "cubic-bezier(.3,.45,.4,1)", fill: "forwards" },
   );
-  screen
-    .querySelectorAll<HTMLElement>(others)
-    .forEach((el) =>
-      el.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: WAVE.others,
-        delay: WAVE.othersAfter,
-        easing: "ease-out",
-        fill: "forwards",
-      }),
-    );
+  screen.querySelectorAll<HTMLElement>(others).forEach((el) =>
+    el.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: WAVE.others,
+      delay: WAVE.othersAfter,
+      easing: "ease-out",
+      fill: "forwards",
+    }),
+  );
   await new Promise((res) => setTimeout(res, WAVE.hold));
   await screen.animate([{ opacity: 1 }, { opacity: 0 }], {
     duration: WAVE.leave,
@@ -1022,8 +1056,12 @@ export function openTitleScreen(s: {
     void goldWave(screen, btns[i], at, ".dl-head, .tt-btn:not(.pressed), .dl-hint").then(leave);
   };
   btns.forEach((b, i) => {
-    b.addEventListener("click", (e) => pick(i, e.detail ? { x: e.clientX, y: e.clientY } : null));
-    b.addEventListener("pointerenter", () => focusOn(i));
+    b.addEventListener("click", (e) => {
+      pick(i, e.detail ? { x: e.clientX, y: e.clientY } : null);
+    });
+    b.addEventListener("pointerenter", () => {
+      focusOn(i);
+    });
   });
   onKey = (e) => {
     const k = e.key;
@@ -1061,12 +1099,13 @@ export function openFrontPage(s: { editions: string[][]; foldTo: string; onDone:
     gone = false,
     edition = 0,
     showing = 0;
-  const fitColumns = () =>
+  const fitColumns = () => {
     side.querySelectorAll<HTMLElement>(".fp-col").forEach((c) => {
       let extra: HTMLElement | undefined;
       while (c.scrollHeight > c.clientHeight + 1 && (extra = [...c.querySelectorAll<HTMLElement>(".fp-fill")].pop()))
         extra.remove();
     });
+  };
   fitColumns();
   const view = { z: 1, zoomTo: 1, x: 0, y: 0, toX: 0, toY: 0, stickX: 0, stickY: 0 };
   const fitScale = () => Math.min(1, (window.innerHeight - 60) / PAPER.sheetH, (window.innerWidth - 40) / PAPER.sheetW);
@@ -1215,10 +1254,22 @@ export function openFrontPage(s: { editions: string[][]; foldTo: string; onDone:
   onKey = (e) => {
     const k = e.key;
     if (zoomed()) {
-      if (k === "ArrowLeft" || k === "a" || k === "A") return nudge(-1, 0);
-      if (k === "ArrowRight" || k === "d" || k === "D") return nudge(1, 0);
-      if (k === "ArrowUp" || k === "w" || k === "W") return nudge(0, -1);
-      if (k === "ArrowDown" || k === "s" || k === "S") return nudge(0, 1);
+      if (k === "ArrowLeft" || k === "a" || k === "A") {
+        nudge(-1, 0);
+        return;
+      }
+      if (k === "ArrowRight" || k === "d" || k === "D") {
+        nudge(1, 0);
+        return;
+      }
+      if (k === "ArrowUp" || k === "w" || k === "W") {
+        nudge(0, -1);
+        return;
+      }
+      if (k === "ArrowDown" || k === "s" || k === "S") {
+        nudge(0, 1);
+        return;
+      }
     }
     if (e.repeat) return;
     if (k === "f" || k === "F") void turnOver();
@@ -1258,8 +1309,9 @@ export function openPressAnyKey(s: {
     </div>`;
   document.body.appendChild(root);
   const screen = root;
-  const fit = () =>
+  const fit = () => {
     screen.style.setProperty("--s", String(Math.min(1, window.innerHeight / 860, window.innerWidth / 1000)));
+  };
   fit();
   window.addEventListener("resize", fit);
   const prompt = screen.querySelector<HTMLElement>(".pk-prompt")!;

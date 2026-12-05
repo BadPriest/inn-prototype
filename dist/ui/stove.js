@@ -53,12 +53,16 @@ export function manageStoveSpec(g, stoveId, own, leave, st = { focus: 0, holding
     const shelf = gearShelf(g).filter((s) => hearth || !gearOf(s.type)?.hearthOnly);
     const spotWord = hearth ? "hook" : "spot";
     const Spot = hearth ? "Hook" : "Spot";
-    const redraw = () => replaceMenu(manageStoveSpec(g, stoveId, own, leave, st));
+    const redraw = () => {
+        replaceMenu(manageStoveSpec(g, stoveId, own, leave, st));
+    };
     const rebuild = () => {
         g.rebuildWorld();
         redraw();
     };
-    const tick = () => g.bus.emit({ type: "MenuSound", sound: "tick" });
+    const tick = () => {
+        g.bus.emit({ type: "MenuSound", sound: "tick" });
+    };
     const H = EQUIPMENT_DATA.health;
     /** What's keeping a spot busy, if anything. */
     const busy = (uid) => {
@@ -98,7 +102,9 @@ export function manageStoveSpec(g, stoveId, own, leave, st = { focus: 0, holding
                 back();
                 remove();
             },
-            onCancel: () => back(),
+            onCancel: () => {
+                back();
+            },
         });
     };
     const putOn = (item) => {
@@ -179,7 +185,14 @@ export function manageStoveSpec(g, stoveId, own, leave, st = { focus: 0, holding
                             },
                         },
                     ]),
-                { label: "Not now", button: "secondary", cancel: true, action: () => back() },
+                {
+                    label: "Not now",
+                    button: "secondary",
+                    cancel: true,
+                    action: () => {
+                        back();
+                    },
+                },
             ],
         });
     };
@@ -344,7 +357,9 @@ export function manageStoveSpec(g, stoveId, own, leave, st = { focus: 0, holding
                 st.focus = i;
                 redraw();
             },
-            use: (i) => pick(cards[i].pick),
+            use: (i) => {
+                pick(cards[i].pick);
+            },
         },
         onPick: pick,
         cancel: st.holding

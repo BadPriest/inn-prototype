@@ -22,7 +22,6 @@ import { seasonLevel, toNextLevel, traitById } from "../seasoning.js";
 import {
   callTinker,
   canLookOver,
-  healthOf,
   isBrokenPiece,
   mostHealth,
   startMending,
@@ -41,7 +40,10 @@ export const hasBackSpots = (f: Furniture): boolean => (f.equip?.hotSlots ?? 0) 
 /** Anything that cooks has a Manage tab: how it's wearing in, and its back spots or hooks if it has them. */
 export const hasManage = (f: Furniture): boolean => (f.kind === "station" || f.kind === "fireplace") && !!f.equip;
 
-export type StoveTab = { id: string; name: string };
+export interface StoveTab {
+  id: string;
+  name: string;
+}
 /** The tabs on a stove's screens: whatever its own tabs are, then Manage. */
 export function stoveTabs(own: StoveTab[], current: string, pick: (id: string) => void): TabSet {
   return {
@@ -51,7 +53,12 @@ export function stoveTabs(own: StoveTab[], current: string, pick: (id: string) =
   };
 }
 
-type Wear = { made: number; traits: string[]; health?: number; broken?: boolean };
+interface Wear {
+  made: number;
+  traits: string[];
+  health?: number;
+  broken?: boolean;
+}
 
 /** A piece's wear, in words: new or used, level, health, and what it has picked up. */
 export function wearWords(
@@ -69,9 +76,9 @@ export function wearWords(
     age: made ? `Used, level ${level}` : "New",
     health: w?.broken ? "broken" : `health ${health} of ${most}`,
     traits: traits.length
-      ? traits.map((t) => `<div class="desc"><b>${t!.name}</b>: ${t!.text}</div>`).join("")
+      ? traits.map((t) => `<div class="desc"><b>${t.name}</b>: ${t.text}</div>`).join("")
       : `<div class="desc">${made ? "Nothing picked up yet." : "Fresh from the shop: it picks something up at each level."}</div>`,
-    short: [age, `health ${health}`, ...traits.map((t) => t!.name.toLowerCase())].join(" · "),
+    short: [age, `health ${health}`, ...traits.map((t) => t.name.toLowerCase())].join(" · "),
   };
 }
 
@@ -91,12 +98,16 @@ export function manageStoveSpec(
   const shelf = gearShelf(g).filter((s) => hearth || !gearOf(s.type)?.hearthOnly);
   const spotWord = hearth ? "hook" : "spot";
   const Spot = hearth ? "Hook" : "Spot";
-  const redraw = () => replaceMenu(manageStoveSpec(g, stoveId, own, leave, st));
+  const redraw = () => {
+    replaceMenu(manageStoveSpec(g, stoveId, own, leave, st));
+  };
   const rebuild = () => {
     g.rebuildWorld();
     redraw();
   };
-  const tick = () => g.bus.emit({ type: "MenuSound", sound: "tick" });
+  const tick = () => {
+    g.bus.emit({ type: "MenuSound", sound: "tick" });
+  };
   const H = EQUIPMENT_DATA.health;
 
   /** What's keeping a spot busy, if anything. */
@@ -135,7 +146,9 @@ export function manageStoveSpec(
         back();
         remove();
       },
-      onCancel: () => back(),
+      onCancel: () => {
+        back();
+      },
     });
   };
   const putOn = (item: ShelfItem) => {
@@ -219,7 +232,14 @@ export function manageStoveSpec(
                 },
               },
             ]),
-        { label: "Not now", button: "secondary", cancel: true, action: () => back() },
+        {
+          label: "Not now",
+          button: "secondary",
+          cancel: true,
+          action: () => {
+            back();
+          },
+        },
       ],
     });
   };
@@ -389,7 +409,9 @@ export function manageStoveSpec(
         st.focus = i;
         redraw();
       },
-      use: (i) => pick(cards[i].pick),
+      use: (i) => {
+        pick(cards[i].pick);
+      },
     },
     onPick: pick,
     cancel: st.holding

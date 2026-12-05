@@ -57,7 +57,9 @@ function garnishSpec(g, st) {
     const drinks = garnishableDrinks(g, st.kind);
     st.drink = Math.min(st.drink, drinks.length - 1);
     const drink = drinks[st.drink];
-    const refresh = () => replaceMenu(garnishSpec(g, st));
+    const refresh = () => {
+        replaceMenu(garnishSpec(g, st));
+    };
     // One list for the keyboard: the drinks (when there's a choice), then the garnishes.
     const showDrinks = drinks.length > 1;
     const suits = garnishesFor(drink.recipeId);
@@ -157,7 +159,9 @@ function garnishSpec(g, st) {
                 st.focus = i;
                 refresh();
             },
-            use: (i) => use(picks[i]),
+            use: (i) => {
+                use(picks[i]);
+            },
         },
         confirm: {
             label: "Garnish it",
@@ -187,7 +191,9 @@ export function openOfferScreen(g, p) {
             flavour: "It might be exactly what they needed.",
             cards: `${heading(`On your trays`, `choose one to give`)}
           ${grid(items.map((it, i) => itemCard(it, String(i), i === st.focus, { does: `Give it to ${p.name}` })))}`,
-            onPick: (v) => give(Number(v)),
+            onPick: (v) => {
+                give(Number(v));
+            },
             nav: {
                 count: () => items.length,
                 focus: () => st.focus,
@@ -229,7 +235,9 @@ export function openBinScreen(g) {
             subtitle: "Throw away something on your trays · pick it",
             flavour: "Nothing's wasted here: what goes in the bin goes to the hens.",
             cards: `${heading(`On your trays`, `choose what to throw away`)}${grid(items.map((it, i) => itemCard(it, String(i), i === st.focus, { does: "Throw it away" })))}`,
-            onPick: (v) => toss(Number(v)),
+            onPick: (v) => {
+                toss(Number(v));
+            },
             nav: {
                 count: () => items.length,
                 focus: () => st.focus,
@@ -279,7 +287,9 @@ export function openHatchScreen(g) {
             title: "🪟 Kitchen hatch",
             subtitle: "Dishes ready to take out · pick one, or take everything that fits",
             cards: `${heading(`Ready`, `choose one to take`)}${grid(g.hatch.map((it, i) => itemCard(it, String(i), i === st.focus, { does: "Put it on your tray" })))}`,
-            onPick: (v) => take(Number(v)),
+            onPick: (v) => {
+                take(Number(v));
+            },
             nav: {
                 count: () => g.hatch.length,
                 focus: () => st.focus,
@@ -325,7 +335,9 @@ export function openSetDownScreen(g) {
             title: "Set down which tray?",
             subtitle: "On the counter or a nearby table, to free your hands",
             cards: grid(cards, { cols: 2 }),
-            onPick: (v) => put(Number(v)),
+            onPick: (v) => {
+                put(Number(v));
+            },
             nav: {
                 count: () => 2,
                 focus: () => st.focus,

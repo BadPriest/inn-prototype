@@ -16,8 +16,10 @@ export const bannerHtml = (b: BannerSpec): string =>
 export function showBanner(el: HTMLElement, b: BannerSpec): void {
   el.innerHTML = bannerHtml(b);
   el.classList.remove("hidden", "enter");
-  void el.offsetWidth;
+  el.offsetWidth;
   el.classList.add("enter");
 }
 
-export const hideBanner = (el: HTMLElement): void => el.classList.add("hidden");
+export const hideBanner = (el: HTMLElement): void => {
+  el.classList.add("hidden");
+};

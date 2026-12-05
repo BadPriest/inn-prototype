@@ -19,7 +19,7 @@ import {
   type MealId,
 } from "../data.js";
 import type { Game } from "../game.js";
-import { back, closeAll, confirmed, openMenu, replaceMenu, type CardScreen, type MenuSpec } from "./menu.js";
+import { back, closeAll, openMenu, replaceMenu, type CardScreen } from "./menu.js";
 import { startArranging } from "./arrange.js";
 import { grid, type CardSpec } from "./cards.js";
 import { openNewspaper } from "./newspaper.js";
@@ -29,7 +29,6 @@ import { openDeliveries } from "./deliveries.js";
 import { openBuildingWork } from "./building.js";
 import { insulationName, nextWork } from "../building.js";
 import { whenText } from "../supplies.js";
-import { SUPPLIERS_DATA } from "../gamedata.gen.js";
 import { ingredientsHtml } from "./cook.js";
 import { knows, levelOf, levelProgress, pointsLeft } from "../skills.js";
 import { openSkills, ROMAN } from "./skills.js";
@@ -111,7 +110,7 @@ export function openDeskScreen(g: Game, openJournal: () => void): void {
         pick: "supplies",
         icon: "🧺",
         name: "Buy Supplies",
-        fact: openSlips ? `${n(openSlips, "open order")}` : "No open orders",
+        fact: openSlips ? n(openSlips, "open order") : "No open orders",
         status: openSlips ? "Pencilled in, not sent yet" : undefined,
         tone: openSlips ? "warn" : undefined,
         body: `<div class="desc">Order food and fuel from town.</div>`,
@@ -200,11 +199,7 @@ export function openDeskScreen(g: Game, openJournal: () => void): void {
         pick: "journal",
         icon: "📖",
         name: "Journal",
-        fact: g.journalUnread
-          ? `${n(g.journalUnread, "new note")}`
-          : known
-            ? `${n(known, "regular")} met`
-            : "No notes yet",
+        fact: g.journalUnread ? n(g.journalUnread, "new note") : known ? `${n(known, "regular")} met` : "No notes yet",
         tone: g.journalUnread ? "good" : undefined,
         body: `<div class="desc">What your guests said and liked.</div>`,
         detail: `What your guests said and liked. Regulars reward getting to know them.`,
@@ -215,7 +210,9 @@ export function openDeskScreen(g: Game, openJournal: () => void): void {
       if (v === "fare") openBillOfFare(g);
       else if (v === "prices") {
         g.bus.emit({ type: "MenuSound", sound: "penClick" });
-        openHousePrices(g, () => replaceMenu(build()));
+        openHousePrices(g, () => {
+          replaceMenu(build());
+        });
       } else if (v === "paper") openNewspaper(g);
       else if (v === "calendar") openCalendar(g);
       else if (v === "shop") {
@@ -235,7 +232,9 @@ export function openDeskScreen(g: Game, openJournal: () => void): void {
         openBuildingWork(g);
       } else if (v === "skills") {
         g.bus.emit({ type: "MenuSound", sound: "penClick" });
-        openSkills(g, () => replaceMenu(build()));
+        openSkills(g, () => {
+          replaceMenu(build());
+        });
       } else openJournal();
     };
     return {
@@ -254,7 +253,9 @@ export function openDeskScreen(g: Game, openJournal: () => void): void {
           st.focus = i;
           replaceMenu(build());
         },
-        use: (i) => go(cards[i].pick),
+        use: (i) => {
+          go(cards[i].pick);
+        },
       },
     };
   };
@@ -288,7 +289,7 @@ function openHousePrices(g: Game, changed: () => void): void {
           : l.factor < 1
             ? `${Math.round((1 - l.factor) * 100)}% off everything`
             : `${Math.round((l.factor - 1) * 100)}% on everything`,
-      detail: FLOW[l.id as keyof typeof FLOW] + ".",
+      detail: `${FLOW[l.id]}.`,
       does: g.priceLevel === l.id ? "The price now" : `Set prices to ${l.name.toLowerCase()}`,
       on: g.priceLevel === l.id,
       focus: i === st.focus,
@@ -317,7 +318,9 @@ function openHousePrices(g: Game, changed: () => void): void {
           st.focus = i;
           replaceMenu(build());
         },
-        use: (i) => pick(cards[i].pick),
+        use: (i) => {
+          pick(cards[i].pick);
+        },
       },
     };
   };
@@ -328,17 +331,6 @@ function openHousePrices(g: Game, changed: () => void): void {
 // The bill of fare: cards to put on the board or take off it.
 // Two modes: one all-day bill (the default), or meal times, where each meal has its own bill (a tab
 // each) and between meals there are only drinks. Bills carry over from day to day.
-
-/** What can go on the bill of fare (not the kettle's hot water). */
-/** Whose order comes next: "Your order from Hollin's Farm". */
-function expected(g: Game): string {
-  const day = Math.min(...g.deliveries.map((d) => d.day));
-  const next = g.deliveries.filter((d) => d.day === day);
-  const from = [
-    ...new Set(next.map((d) => SUPPLIERS_DATA.suppliers.find((s) => s.id === d.supplierId)?.name ?? d.supplierId)),
-  ];
-  return `${next.every((d) => d.standing) ? "📌 Your standing order" : "Your order"} from ${from.join(" and ")}`;
-}
 
 const MENU = RECIPES.filter((r) => !r.internal && !r.tableSnack);
 const DRINKS = MENU.filter((r) => r.kind === "drink");
@@ -382,7 +374,9 @@ export function openBillOfFare(g: Game): void {
   const build = (): CardScreen => {
     const list = choices();
     const set = bill();
-    const redraw = () => replaceMenu(build());
+    const redraw = () => {
+      replaceMenu(build());
+    };
     const toggle = (i: number) => {
       const r = list[i];
       if (!r) return;
@@ -530,7 +524,9 @@ export function openBillOfFare(g: Game): void {
           { id: "meals", label: "Meal times" },
         ],
         current: g.mealMode ? "meals" : "all",
-        pick: (id) => setMode(id === "meals"),
+        pick: (id) => {
+          setMode(id === "meals");
+        },
       },
       modes: g.mealMode
         ? {
@@ -547,7 +543,9 @@ export function openBillOfFare(g: Game): void {
               };
             }),
             current: st.tab,
-            pick: (id) => setTab(id as Tab),
+            pick: (id) => {
+              setTab(id as Tab);
+            },
           }
         : undefined,
       summary: head || undefined,
@@ -672,7 +670,7 @@ export function openShop(g: Game): void {
       name: x.name,
       blurb: x.text?.shopCard ?? "",
       goods: true,
-      group: x.shopTab as EquipGroup,
+      group: x.shopTab,
       fuel: undefined,
       line: x.line,
       tier: x.tier,
@@ -692,7 +690,7 @@ export function openShop(g: Game): void {
     list: [
       ...EQUIP_GROUPS.map((t) => {
         const n = all.filter((it) => it.group === t.id).reduce((a, it) => a + (it.goods ? 0 : ownedOf(it)), 0);
-        return { id: t.id as string, label: `${t.icon} ${t.name}${n ? ` <small>${n}</small>` : ""}` };
+        return { id: t.id, label: `${t.icon} ${t.name}${n ? ` <small>${n}</small>` : ""}` };
       }),
       { id: "used", label: `🛠️ Tinker's cart${g.tinkerStock.length ? ` <small>${g.tinkerStock.length}</small>` : ""}` },
     ],
@@ -732,7 +730,14 @@ export function openShop(g: Game): void {
               }
             },
           },
-          { label: "Not now", button: "secondary", cancel: true, action: () => back() },
+          {
+            label: "Not now",
+            button: "secondary",
+            cancel: true,
+            action: () => {
+              back();
+            },
+          },
         ],
       });
     };
@@ -752,7 +757,7 @@ export function openShop(g: Game): void {
             : `level ${seasonLevel(it.state.made)} · health ${it.state.health} of ${mostHealth(it.type)}`,
         tone: short > 0 ? "warn" : undefined,
         off: short > 0,
-        body: `<div class="desc">📍 ${whereItGoes(it.type).short}</div>${traits.length ? traits.map((t) => `<div class="desc"><b>${t!.name}</b>: ${t!.text}</div>`).join("") : `<div class="desc">Nothing it's picked up yet.</div>`}`,
+        body: `<div class="desc">📍 ${whereItGoes(it.type).short}</div>${traits.length ? traits.map((t) => `<div class="desc"><b>${t.name}</b>: ${t.text}</div>`).join("") : `<div class="desc">Nothing it's picked up yet.</div>`}`,
         detail: `${p.text?.shopCard ?? ""} ${whereItGoes(it.type).long} Made ${it.state.made} servings before it came to the cart. New, it's ${fmtMoney(p.price)}. Worn things break down more often.`,
         does: short > 0 ? `You need ${fmtMoney(short)} more` : "Buy it off the cart",
       };
@@ -763,7 +768,9 @@ export function openShop(g: Game): void {
       holdsClock: true,
       tabs: tabs(),
       cards: cards.length ? grid(cards) : `<p class="empty">The cart's empty until ${EQUIPMENT_DATA.used.weekday}.</p>`,
-      onPick: (v) => buyUsedAt(Number(v)),
+      onPick: (v) => {
+        buyUsedAt(Number(v));
+      },
       nav: {
         count: () => stock.length,
         focus: () => st.focus,
@@ -827,7 +834,14 @@ export function openShop(g: Game): void {
               startArranging(g, it.id); // straight to placing it
             },
           },
-          { label: "Not now", button: "secondary", cancel: true, action: () => back() },
+          {
+            label: "Not now",
+            button: "secondary",
+            cancel: true,
+            action: () => {
+              back();
+            },
+          },
         ],
       });
     };
@@ -891,7 +905,9 @@ export function openShop(g: Game): void {
       holdsClock: true,
       tabs: tabs(),
       cards: grid(cards),
-      onPick: (v) => buy(Number(v)),
+      onPick: (v) => {
+        buy(Number(v));
+      },
       nav: {
         count: () => items.length,
         focus: () => st.focus,

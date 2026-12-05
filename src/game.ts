@@ -785,6 +785,6 @@ export class Game {
   }
 }
 
-import { REGULARS, DEFAULT_MENU, LOCATIONS, PIE_SAFE_CAPACITY, bestInLine, TUNING as T2 } from "./data.js";
+import { REGULARS, DEFAULT_MENU, LOCATIONS, PIE_SAFE_CAPACITY, bestInLine } from "./data.js";
 const LOCATION_LOOKUP = new Map(LOCATIONS.map((l) => [l.id, l]));
 const REGULAR_LOOKUP = new Map(REGULARS.map((r) => [r.id, r]));

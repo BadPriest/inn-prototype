@@ -86,7 +86,9 @@ let turned = false;
 
 export function initPad(h: PadHooks): void {
   hooks = h;
-  window.addEventListener("gamepadconnected", () => setActive(true));
+  window.addEventListener("gamepadconnected", () => {
+    setActive(true);
+  });
   // Anything from the keyboard or mouse hands the prompts back to them.
   window.addEventListener(
     "keydown",

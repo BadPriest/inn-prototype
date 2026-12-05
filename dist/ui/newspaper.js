@@ -106,12 +106,12 @@ function back(g, rest) {
     const [, notice] = lines(g, PAPER_PIECES.notices, g.day, 2);
     const first = (rest.length ? section("Around Town") + rest.map((s) => story(s, 3)).join("") : "") +
         (notice
-            ? fill((rest.length ? ORNAMENT : "") + section("Town Notices") + `<ul class="fp-briefs"><li>${notice}</li></ul>`)
+            ? fill(`${(rest.length ? ORNAMENT : "") + section("Town Notices")}<ul class="fp-briefs"><li>${notice}</li></ul>`)
             : "");
     return `<header class="fp-run"><span>${paperTitle(g)}</span><span>${longDate(g.date)}</span><span>Page 2</span></header>
     ${weatherBand(g)}
     <div class="fp-grid">
-      ${col(first + fill(ORNAMENT + section("The Almanac") + `<p class="fp-alm">${almanac}</p>`))}
+      ${col(first + fill(`${ORNAMENT + section("The Almanac")}<p class="fp-alm">${almanac}</p>`))}
       ${col(section("The Hearth & Table") +
         article({
             head: hearth.head,
@@ -122,12 +122,11 @@ function back(g, rest) {
         }) +
         section("Trade & Commerce") +
         article({ head: trade.head, body: trade.body, level: 3 }))}
-      ${col(section("Letters to the Editor") +
+      ${col(`${section("Letters to the Editor") +
         letters
             .map((l, i) => (i ? fill : (h) => h)(`<blockquote class="fp-letter">${l.body}<cite>${l.from}</cite></blockquote>`))
             .join("") +
-        section("The Classifieds") +
-        `<div class="fp-ads">${ads.map((a, i) => (i < 3 ? `<p>${a}</p>` : fill(`<p>${a}</p>`))).join("")}</div>`)}
+        section("The Classifieds")}<div class="fp-ads">${ads.map((a, i) => (i < 3 ? `<p>${a}</p>` : fill(`<p>${a}</p>`))).join("")}</div>`)}
     </div>`;
 }
 function frontNotice(g) {

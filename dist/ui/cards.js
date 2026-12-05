@@ -81,7 +81,9 @@ export function followPointer(el) {
         const r = el.getBoundingClientRect();
         tilt(el, ((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
     });
-    el.addEventListener("pointerleave", () => untilt(el));
+    el.addEventListener("pointerleave", () => {
+        untilt(el);
+    });
 }
 /** The card picked up now, if any. */
 const pickedUp = () => document.querySelector(".icard.zoomed");
@@ -257,14 +259,16 @@ export function settleCards(root) {
             el.style.height = `${hh / z}px`;
         };
         const heightNow = () => (el.classList.contains("flipped") ? Math.max(frontH, backH) : frontH);
-        fitters.set(el, () => place(left, topFor(heightNow()), w, heightNow()));
+        fitters.set(el, () => {
+            place(left, topFor(heightNow()), w, heightNow());
+        });
         if (!animate) {
             place(left, topFor(heightNow()), w, heightNow());
             el.classList.add("grown");
         }
         else {
             place(r.left - box.left, r.top - box.top, r.width, r.height); // from the card itself...
-            void el.offsetWidth;
+            el.offsetWidth;
             el.classList.add("grown");
             place(left, topFor(heightNow()), w, heightNow()); // ...to its grown size
         }

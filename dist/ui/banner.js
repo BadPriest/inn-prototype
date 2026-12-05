@@ -6,7 +6,9 @@ export const bannerHtml = (b) => `<div class="b-kicker">${b.kicker}</div><div cl
 export function showBanner(el, b) {
     el.innerHTML = bannerHtml(b);
     el.classList.remove("hidden", "enter");
-    void el.offsetWidth;
+    el.offsetWidth;
     el.classList.add("enter");
 }
-export const hideBanner = (el) => el.classList.add("hidden");
+export const hideBanner = (el) => {
+    el.classList.add("hidden");
+};

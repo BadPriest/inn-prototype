@@ -452,7 +452,6 @@ export const INGREDIENTS: Ingredient[] = INGREDIENTS_DATA.ingredients.map((x) =>
   roles: x.roles,
   unit: x.unit,
 }));
-const ingredientById = (id: string) => INGREDIENTS.find((x) => x.id === id);
 /** The cheapest ingredient that fills a role (a liquid: water). */
 export const defaultForRole = (role: string) =>
   INGREDIENTS.filter((x) => x.roles.includes(role)).sort((a, b) => a.worth - b.worth)[0];
@@ -2291,36 +2290,36 @@ export const SETUP_SOUNDS = [
 ];
 
 export const SOUNDS: Record<string, SoundDef> = {
-  doorOpens: { files: [SND + "foley/door-opens-1.opus"], volume: 0.8, pitch: 0.05 },
-  doorCloses: { files: [SND + "foley/door-closes.opus"], volume: 0.8, pitch: 0.05 },
+  doorOpens: { files: [`${SND}foley/door-opens-1.opus`], volume: 0.8, pitch: 0.05 },
+  doorCloses: { files: [`${SND}foley/door-closes.opus`], volume: 0.8, pitch: 0.05 },
   bell: {
     bus: "cue",
-    files: [SND + "foley/shopkeeper-bell-1.opus", SND + "foley/shopkeeper-bell-2.opus"],
+    files: [`${SND}foley/shopkeeper-bell-1.opus`, `${SND}foley/shopkeeper-bell-2.opus`],
     volume: 0.55,
     pitch: 0.05,
     heardEverywhere: true,
   },
   pour: {
-    files: [SND + "foley/drink-pouring-1.opus", SND + "foley/drink-pouring-2.opus", SND + "foley/drink-pouring-3.opus"],
+    files: [`${SND}foley/drink-pouring-1.opus`, `${SND}foley/drink-pouring-2.opus`, `${SND}foley/drink-pouring-3.opus`],
     volume: 0.7,
     pitch: 0.07,
   },
   // A cup from the urn (TUNING.urnPourSeconds long, about 2 s).
-  urnPour: { files: [SND + "foley/tea-pouring.opus"], volume: 0.6, pitch: 0.06 },
-  kettle: { files: [SND + "cooking/kettle-water-boiling-looping.opus"], volume: 0.45, pitch: 0.04, loop: true },
-  stewCooking: { files: [SND + "cooking/stew-cooking-loop.opus"], volume: 0.5, pitch: 0.04, loop: true },
-  stewSimmering: { files: [SND + "cooking/stew-simmering-loop.opus"], volume: 0.4, pitch: 0.04, loop: true },
-  frying: { files: [SND + "cooking/frying-loop.opus"], volume: 0.5, pitch: 0.05, loop: true }, // a pan on the hob: while anything made at a griddle cooks
+  urnPour: { files: [`${SND}foley/tea-pouring.opus`], volume: 0.6, pitch: 0.06 },
+  kettle: { files: [`${SND}cooking/kettle-water-boiling-looping.opus`], volume: 0.45, pitch: 0.04, loop: true },
+  stewCooking: { files: [`${SND}cooking/stew-cooking-loop.opus`], volume: 0.5, pitch: 0.04, loop: true },
+  stewSimmering: { files: [`${SND}cooking/stew-simmering-loop.opus`], volume: 0.4, pitch: 0.04, loop: true },
+  frying: { files: [`${SND}cooking/frying-loop.opus`], volume: 0.5, pitch: 0.05, loop: true }, // a pan on the hob: while anything made at a griddle cooks
   // Footsteps: one step per stride (see SOUND_TUNING), so the pace always matches the walking.
   keeperWalk: {
-    files: [SND + "foley/indoors-walk-step-loop.opus", SND + "foley/indoors-walk-cycle-4-step-loop.opus"],
+    files: [`${SND}foley/indoors-walk-step-loop.opus`, `${SND}foley/indoors-walk-cycle-4-step-loop.opus`],
     volume: 0.4,
     pitch: 0.06,
     slice: true,
   },
-  keeperRun: { files: [SND + "foley/indoors-run-cycle-loop.opus"], volume: 0.45, pitch: 0.06, slice: true },
+  keeperRun: { files: [`${SND}foley/indoors-run-cycle-loop.opus`], volume: 0.45, pitch: 0.06, slice: true },
   patronStep: {
-    files: [SND + "foley/indoors-walk-step-loop.opus", SND + "foley/indoors-walk-cycle-4-step-loop.opus"],
+    files: [`${SND}foley/indoors-walk-step-loop.opus`, `${SND}foley/indoors-walk-cycle-4-step-loop.opus`],
     volume: 0.16,
     pitch: 0.1,
     slice: true,
@@ -2328,122 +2327,122 @@ export const SOUNDS: Record<string, SoundDef> = {
   // Cues: the game telling you something. Chords barely vary in pitch, so they stay in tune.
   order: {
     bus: "cue",
-    files: [SND + "cues/order-two-taps.opus", SND + "cues/order-three-taps.opus"],
+    files: [`${SND}cues/order-two-taps.opus`, `${SND}cues/order-three-taps.opus`],
     volume: 0.5,
     pitch: 0.05,
     trim: true,
     heardEverywhere: true,
   },
-  paper: { bus: "cue", files: [SND + "cues/check-sound.opus"], volume: 0.45, pitch: 0.04, trim: true },
+  paper: { bus: "cue", files: [`${SND}cues/check-sound.opus`], volume: 0.45, pitch: 0.04, trim: true },
   // Confirming a decision: putting up the bill of fare, taking an upgrade. Not routine work (cooking,
   // garnishing). Which buttons play it: confirmSound on a MenuItem, or confirmed() in menu.ts.
   // Switch off with SOUND_TUNING.confirmSound.
-  confirm: { bus: "cue", files: [SND + "cues/piano-confirm.opus"], volume: 0.45, pitch: 0.01, trim: true },
+  confirm: { bus: "cue", files: [`${SND}cues/piano-confirm.opus`], volume: 0.45, pitch: 0.01, trim: true },
   // The in-world menus (sound.ts menuSound, on MenuSound events): the desk, its papers and books.
-  menuSit: { bus: "cue", files: [SND + "menus/sfx-sitting-down.opus"], volume: 0.45, pitch: 0.03, trim: true }, // opening the desk...
-  menuShuffle: { bus: "cue", files: [SND + "menus/sfx-paper-shuffling.opus"], volume: 0.4, pitch: 0.04, trim: true }, // ...then its papers
-  menuSetting: { bus: "cue", files: [SND + "menus/sfx-castanet.opus"], volume: 0.18, pitch: 0.04 }, // a setting changed in Options: a button, a slider's step
-  menuHover: { bus: "cue", files: [SND + "menus/sfx-button-hover.opus"], volume: 0.37, pitch: 0.04 }, // a title button gets the focus
-  menuHoverSpecial: { bus: "cue", files: [SND + "menus/sfx-special-button-hover.opus"], volume: 0.05, pitch: 0.01 }, // ...and New game rings as well
+  menuSit: { bus: "cue", files: [`${SND}menus/sfx-sitting-down.opus`], volume: 0.45, pitch: 0.03, trim: true }, // opening the desk...
+  menuShuffle: { bus: "cue", files: [`${SND}menus/sfx-paper-shuffling.opus`], volume: 0.4, pitch: 0.04, trim: true }, // ...then its papers
+  menuSetting: { bus: "cue", files: [`${SND}menus/sfx-castanet.opus`], volume: 0.18, pitch: 0.04 }, // a setting changed in Options: a button, a slider's step
+  menuHover: { bus: "cue", files: [`${SND}menus/sfx-button-hover.opus`], volume: 0.37, pitch: 0.04 }, // a title button gets the focus
+  menuHoverSpecial: { bus: "cue", files: [`${SND}menus/sfx-special-button-hover.opus`], volume: 0.05, pitch: 0.01 }, // ...and New game rings as well
   newGameLatch: {
     bus: "cue",
-    files: [SND + "menus/sfx-wooden-latch-open-new-game.opus"],
+    files: [`${SND}menus/sfx-wooden-latch-open-new-game.opus`],
     volume: 0.45,
     pitch: 0.02,
     trim: true,
   }, // Open the inn, the setup done...
   newGameChord: {
     bus: "cue",
-    files: [SND + "menus/cue-short-guitar-warm-promising-chord.opus"],
+    files: [`${SND}menus/cue-short-guitar-warm-promising-chord.opus`],
     volume: 0.4,
     pitch: 0.01,
   }, // ...and as the latch opens; alone, on pressing New game
-  menuPause: { bus: "cue", files: [SND + "menus/sfx-wooden-latch-open.opus"], volume: 0.45, pitch: 0.03, trim: true }, // the pause screen
+  menuPause: { bus: "cue", files: [`${SND}menus/sfx-wooden-latch-open.opus`], volume: 0.45, pitch: 0.03, trim: true }, // the pause screen
   menuTick: {
     bus: "cue",
-    files: [SND + "menus/sfx-pen-checkbox-1.opus", SND + "menus/sfx-pen-checkbox-2.opus"],
+    files: [`${SND}menus/sfx-pen-checkbox-1.opus`, `${SND}menus/sfx-pen-checkbox-2.opus`],
     volume: 0.45,
     pitch: 0.04,
   }, // confirming in an in-world menu
   menuPageTurn: {
     bus: "cue",
-    files: [SND + "menus/sfx-page-turn-1.opus", SND + "menus/sfx-page-turn-2.opus"],
+    files: [`${SND}menus/sfx-page-turn-1.opus`, `${SND}menus/sfx-page-turn-2.opus`],
     volume: 0.4,
     pitch: 0.05,
   }, // journal pages, menu tabs
-  menuJournal: { bus: "cue", files: [SND + "menus/sfx-journal-opening.opus"], volume: 0.45, pitch: 0.03, trim: true },
-  menuPaperOpen: { bus: "cue", files: [SND + "menus/sfx-newspaper-opening.opus"], volume: 0.4, pitch: 0.03 },
+  menuJournal: { bus: "cue", files: [`${SND}menus/sfx-journal-opening.opus`], volume: 0.45, pitch: 0.03, trim: true },
+  menuPaperOpen: { bus: "cue", files: [`${SND}menus/sfx-newspaper-opening.opus`], volume: 0.4, pitch: 0.03 },
   menuPaperClose: {
     bus: "cue",
-    files: [SND + "menus/sfx-newspaper-closing.opus"],
+    files: [`${SND}menus/sfx-newspaper-closing.opus`],
     volume: 0.4,
     pitch: 0.03,
     trim: true,
   },
-  menuCalendar: { bus: "cue", files: [SND + "menus/sfx-calendar-flipbook.opus"], volume: 0.45, pitch: 0.03 },
-  menuBillOfFare: { bus: "cue", files: [SND + "menus/sfx-pickup-paper.opus"], volume: 0.4, pitch: 0.03, trim: true },
-  menuPrices: { bus: "cue", files: [SND + "menus/sfx-house-prices.opus"], volume: 0.45, pitch: 0.03, trim: true },
-  menuCoins: { bus: "cue", files: [SND + "menus/sfx-coins-clinking.opus"], volume: 0.45, pitch: 0.04 }, // buying equipment, selling it back
-  menuPenClick: { bus: "cue", files: [SND + "menus/sfx-pen-clicking.opus"], volume: 0.4, pitch: 0.04, trim: true }, // a desk card with no sound of its own
-  menuTableTap: { bus: "cue", files: [SND + "menus/sfx-wooden-table-tap.opus"], volume: 0.45, pitch: 0.05 }, // arranging: starting, setting a piece down
+  menuCalendar: { bus: "cue", files: [`${SND}menus/sfx-calendar-flipbook.opus`], volume: 0.45, pitch: 0.03 },
+  menuBillOfFare: { bus: "cue", files: [`${SND}menus/sfx-pickup-paper.opus`], volume: 0.4, pitch: 0.03, trim: true },
+  menuPrices: { bus: "cue", files: [`${SND}menus/sfx-house-prices.opus`], volume: 0.45, pitch: 0.03, trim: true },
+  menuCoins: { bus: "cue", files: [`${SND}menus/sfx-coins-clinking.opus`], volume: 0.45, pitch: 0.04 }, // buying equipment, selling it back
+  menuPenClick: { bus: "cue", files: [`${SND}menus/sfx-pen-clicking.opus`], volume: 0.4, pitch: 0.04, trim: true }, // a desk card with no sound of its own
+  menuTableTap: { bus: "cue", files: [`${SND}menus/sfx-wooden-table-tap.opus`], volume: 0.45, pitch: 0.05 }, // arranging: starting, setting a piece down
   cardDealt: {
     bus: "cue",
-    files: ["", "-2", "-3", "-4"].map((n) => SND + `cards/sfx-single-card-drawn${n}.opus`),
+    files: ["", "-2", "-3", "-4"].map((n) => `${SND}cards/sfx-single-card-drawn${n}.opus`),
     volume: 0.25,
     pitch: 0.06,
   }, // each card of a hand as it flies in (the new game, the spreads)
-  cardsAsk: { bus: "cue", files: [SND + "cards/cue-soft-plucking-question-1.opus"], volume: 0.35, pitch: 0.01 }, // once a hand has landed: it asks you to choose
-  cardChosen: { bus: "cue", files: [SND + "cards/cue-soft-plucking-question-2.opus"], volume: 0.35, pitch: 0.01 }, // the answer to that question: the card you play...
+  cardsAsk: { bus: "cue", files: [`${SND}cards/cue-soft-plucking-question-1.opus`], volume: 0.35, pitch: 0.01 }, // once a hand has landed: it asks you to choose
+  cardChosen: { bus: "cue", files: [`${SND}cards/cue-soft-plucking-question-2.opus`], volume: 0.35, pitch: 0.01 }, // the answer to that question: the card you play...
   cardHover: {
     bus: "cue",
-    files: ["", "-2", "-3", "-4"].map((n) => SND + `cards/sfx-card-hover${n}.opus`),
+    files: ["", "-2", "-3", "-4"].map((n) => `${SND}cards/sfx-card-hover${n}.opus`),
     volume: 0.2,
     pitch: 0.06,
   }, // a card in a hand gets the focus (pointer or arrow keys)
-  cardSetDown: { bus: "cue", files: [SND + "cards/sfx-card-being-played-2.opus"], volume: 0.3, pitch: 0.04 }, // the card slid onto the table: its contact as it lands, just before the bell
-  cardLanded: { bus: "cue", files: [SND + "cards/cue-card-applied-bell-2.opus"], volume: 0.35, pitch: 0.01 }, // ...and as it lands on the table
+  cardSetDown: { bus: "cue", files: [`${SND}cards/sfx-card-being-played-2.opus`], volume: 0.3, pitch: 0.04 }, // the card slid onto the table: its contact as it lands, just before the bell
+  cardLanded: { bus: "cue", files: [`${SND}cards/cue-card-applied-bell-2.opus`], volume: 0.35, pitch: 0.01 }, // ...and as it lands on the table
   cardRemoved: {
     bus: "cue",
-    files: [SND + "cards/sfx-card-removed-1.opus", SND + "cards/sfx-card-removed-2.opus"],
+    files: [`${SND}cards/sfx-card-removed-1.opus`, `${SND}cards/sfx-card-removed-2.opus`],
     volume: 0.3,
     pitch: 0.04,
   }, // a card taken back off the table
-  cardPlayed: { bus: "cue", files: [SND + "cards/sfx-card-woosh-1.opus"], volume: 0.32, pitch: 0.03 }, // a card played from a hand: it flies up
+  cardPlayed: { bus: "cue", files: [`${SND}cards/sfx-card-woosh-1.opus`], volume: 0.32, pitch: 0.03 }, // a card played from a hand: it flies up
   servePositive: {
     bus: "cue",
-    files: [SND + "cues/serving-outcome-positive-1-chord.opus", SND + "cues/serving-outcome-positive-2-chord.opus"],
+    files: [`${SND}cues/serving-outcome-positive-1-chord.opus`, `${SND}cues/serving-outcome-positive-2-chord.opus`],
     volume: 0.5,
     pitch: 0.01,
     trim: true,
   },
   serveNeutral: {
     bus: "cue",
-    files: [SND + "cues/serving-outcome-neutral-1-chord.opus", SND + "cues/serving-outcome-neutral-2-chord.opus"],
+    files: [`${SND}cues/serving-outcome-neutral-1-chord.opus`, `${SND}cues/serving-outcome-neutral-2-chord.opus`],
     volume: 0.45,
     pitch: 0.01,
     trim: true,
   },
   serveNegative: {
     bus: "cue",
-    files: [SND + "cues/serving-outcome-negative-1-chord.opus", SND + "cues/serving-outcome-negative-2-chord.opus"],
+    files: [`${SND}cues/serving-outcome-negative-1-chord.opus`, `${SND}cues/serving-outcome-negative-2-chord.opus`],
     volume: 0.45,
     pitch: 0.01,
     trim: true,
   },
   delight: {
     bus: "cue",
-    files: [SND + "cues/delight-1.opus", SND + "cues/delight-2.opus"],
+    files: [`${SND}cues/delight-1.opus`, `${SND}cues/delight-2.opus`],
     volume: 0.6,
     pitch: 0.01,
     trim: true,
   },
   // A guest paying us (assets/sounds/sfx). Which one: by how it went, then by the biggest coin (COIN_SOUND).
-  coinsPennies: { bus: "cue", files: [SND + "cues/sfx-coins-pennies.opus"], volume: 0.5, pitch: 0.06, trim: true },
-  coinsPayment: { bus: "cue", files: [SND + "cues/sfx-coins-payment.opus"], volume: 0.5, pitch: 0.05, trim: true },
-  coinsSilver: { bus: "cue", files: [SND + "cues/sfx-coins-silver.opus"], volume: 0.5, pitch: 0.05, trim: true },
+  coinsPennies: { bus: "cue", files: [`${SND}cues/sfx-coins-pennies.opus`], volume: 0.5, pitch: 0.06, trim: true },
+  coinsPayment: { bus: "cue", files: [`${SND}cues/sfx-coins-payment.opus`], volume: 0.5, pitch: 0.05, trim: true },
+  coinsSilver: { bus: "cue", files: [`${SND}cues/sfx-coins-silver.opus`], volume: 0.5, pitch: 0.05, trim: true },
   coinsCrowns: {
     bus: "cue",
-    files: [SND + "cues/sfx-coins-crowns-1.opus", SND + "cues/sfx-coins-crowns-2.opus"],
+    files: [`${SND}cues/sfx-coins-crowns-1.opus`, `${SND}cues/sfx-coins-crowns-2.opus`],
     volume: 0.55,
     pitch: 0.04,
     trim: true,
@@ -2452,47 +2451,47 @@ export const SOUNDS: Record<string, SoundDef> = {
   // purse for a bigger one (SOUND_TUNING.bigTipPence and up), the small tip sound for a few pennies.
   coinsDelight: {
     bus: "cue",
-    files: [SND + "cues/sfx-coins-payment-delight.opus"],
+    files: [`${SND}cues/sfx-coins-payment-delight.opus`],
     volume: 0.6,
     pitch: 0.03,
     trim: true,
   },
   coinsTip: {
     bus: "cue",
-    files: [SND + "cues/sfx-coins-payment-coin-purse.opus"],
+    files: [`${SND}cues/sfx-coins-payment-coin-purse.opus`],
     volume: 0.55,
     pitch: 0.04,
     trim: true,
   },
-  coinsTipSmall: { bus: "cue", files: [SND + "cues/sfx-coins-payment-tip.opus"], volume: 0.5, pitch: 0.04, trim: true },
+  coinsTipSmall: { bus: "cue", files: [`${SND}cues/sfx-coins-payment-tip.opus`], volume: 0.5, pitch: 0.04, trim: true },
   // The fire, heard from the fireplace. Which plays when: FIRE below.
-  fireSmall: { files: [SND + "fire/fireplace-small-loop.opus"], volume: 0.21, pitch: 0.03, loop: true },
-  fireMedium: { files: [SND + "fire/fireplace-med-loop.opus"], volume: 0.3, pitch: 0.03, loop: true },
-  fireLarge: { files: [SND + "fire/fireplace-large-loop.opus"], volume: 0.36, pitch: 0.03, loop: true },
+  fireSmall: { files: [`${SND}fire/fireplace-small-loop.opus`], volume: 0.21, pitch: 0.03, loop: true },
+  fireMedium: { files: [`${SND}fire/fireplace-med-loop.opus`], volume: 0.3, pitch: 0.03, loop: true },
+  fireLarge: { files: [`${SND}fire/fireplace-large-loop.opus`], volume: 0.36, pitch: 0.03, loop: true },
   // The murmur of the taproom, by how many people are in it (CROWD below).
   crowdLow: {
-    files: [SND + "ambience/occupancy-bg-low-1-loop.opus", SND + "ambience/occupancy-bg-low-2-loop.opus"],
+    files: [`${SND}ambience/occupancy-bg-low-1-loop.opus`, `${SND}ambience/occupancy-bg-low-2-loop.opus`],
     volume: 0.28,
     pitch: 0.02,
     loop: true,
     room: "taproom",
   },
   crowdComfortable: {
-    files: [SND + "ambience/occupancy-bg-comfortable-1-loop.opus"],
+    files: [`${SND}ambience/occupancy-bg-comfortable-1-loop.opus`],
     volume: 0.36,
     pitch: 0.02,
     loop: true,
     room: "taproom",
   },
   crowdBusy: {
-    files: [SND + "ambience/occupancy-bg-busy-1-loop.opus"],
+    files: [`${SND}ambience/occupancy-bg-busy-1-loop.opus`],
     volume: 0.44,
     pitch: 0.02,
     loop: true,
     room: "taproom",
   },
   crowdPacked: {
-    files: [SND + "ambience/occupancy-bg-packed-1-loop.opus"],
+    files: [`${SND}ambience/occupancy-bg-packed-1-loop.opus`],
     volume: 0.5,
     pitch: 0.02,
     loop: true,
@@ -2500,29 +2499,29 @@ export const SOUNDS: Record<string, SoundDef> = {
   },
   // Weather (sound/weather.ts mixes these by rain intensity; WEATHER_SOUND below).
   // Indoors: the rain on the building, heard everywhere inside.
-  rainSoftIn: { files: [SND + "weather/rain-soft-ambience-loop.opus"], volume: 0.22, pitch: 0.01, loop: true },
-  rainMediumIn: { files: [SND + "weather/rain-medium-ambience-loop.opus"], volume: 0.3, pitch: 0.01, loop: true },
-  rainStormIn: { files: [SND + "weather/rain-storm-ambience-loop.opus"], volume: 0.4, pitch: 0.01, loop: true },
+  rainSoftIn: { files: [`${SND}weather/rain-soft-ambience-loop.opus`], volume: 0.22, pitch: 0.01, loop: true },
+  rainMediumIn: { files: [`${SND}weather/rain-medium-ambience-loop.opus`], volume: 0.3, pitch: 0.01, loop: true },
+  rainStormIn: { files: [`${SND}weather/rain-storm-ambience-loop.opus`], volume: 0.4, pitch: 0.01, loop: true },
   // Outdoors: heard from the front door while it's open.
-  rainSoftOut: { files: [SND + "weather/rain-soft-outside-ambience-loop.opus"], volume: 0.55, pitch: 0.01, loop: true },
+  rainSoftOut: { files: [`${SND}weather/rain-soft-outside-ambience-loop.opus`], volume: 0.55, pitch: 0.01, loop: true },
   rainMediumOut: {
-    files: [SND + "weather/rain-medium-outside-ambience-loop.opus"],
+    files: [`${SND}weather/rain-medium-outside-ambience-loop.opus`],
     volume: 0.65,
     pitch: 0.01,
     loop: true,
   },
   // At the windows: louder as the keeper walks near one.
-  rainWindow: { files: [SND + "weather/sfx-rain-window-loop.opus"], volume: 0.4, pitch: 0.02, loop: true },
+  rainWindow: { files: [`${SND}weather/sfx-rain-window-loop.opus`], volume: 0.4, pitch: 0.02, loop: true },
   // Wind outside: heard faintly around the building, fully through the open door.
-  windSoft: { files: [SND + "weather/wind-soft-outside-ambience-loop.opus"], volume: 0.35, pitch: 0.02, loop: true },
+  windSoft: { files: [`${SND}weather/wind-soft-outside-ambience-loop.opus`], volume: 0.35, pitch: 0.02, loop: true },
   windMedium: {
-    files: [SND + "weather/wind-medium-outside-ambience-loop.opus"],
+    files: [`${SND}weather/wind-medium-outside-ambience-loop.opus`],
     volume: 0.45,
     pitch: 0.02,
     loop: true,
   },
   windStrong: {
-    files: [SND + "weather/wind-strong-outside-ambience-loop.opus"],
+    files: [`${SND}weather/wind-strong-outside-ambience-loop.opus`],
     volume: 0.55,
     pitch: 0.02,
     loop: true,
@@ -2531,37 +2530,37 @@ export const SOUNDS: Record<string, SoundDef> = {
   recordBoat: {
     tone: "gramophone",
     bus: "music",
-    files: [SND + "gramophone/go-little-boat.opus"],
+    files: [`${SND}gramophone/go-little-boat.opus`],
     volume: 0.2,
     pitch: 0,
   },
-  recordBlow: { tone: "gramophone", bus: "music", files: [SND + "gramophone/let-it-blow.opus"], volume: 0.2, pitch: 0 },
+  recordBlow: { tone: "gramophone", bus: "music", files: [`${SND}gramophone/let-it-blow.opus`], volume: 0.2, pitch: 0 },
   recordRound: {
     tone: "gramophone",
     bus: "music",
-    files: [SND + "gramophone/round-we-go.opus"],
+    files: [`${SND}gramophone/round-we-go.opus`],
     volume: 0.2,
     pitch: 0,
   },
   recordApple: {
     tone: "gramophone",
     bus: "music",
-    files: [SND + "gramophone/the-apple-tree.opus"],
+    files: [`${SND}gramophone/the-apple-tree.opus`],
     volume: 0.2,
     pitch: 0,
   },
   recordRoad: {
     tone: "gramophone",
     bus: "music",
-    files: [SND + "gramophone/the-road-can-wait.opus"],
+    files: [`${SND}gramophone/the-road-can-wait.opus`],
     volume: 0.2,
     pitch: 0,
   },
   // The gramophone's own sounds: winding it, the needle, the surface noise, the end of a record, the spring giving out.
-  gramoCrank: { bus: "music", files: [SND + "gramophone/sfx-gramophone-winding-crank.opus"], volume: 0.5, pitch: 0.03 },
+  gramoCrank: { bus: "music", files: [`${SND}gramophone/sfx-gramophone-winding-crank.opus`], volume: 0.5, pitch: 0.03 },
   gramoNeedle: {
     bus: "music",
-    files: [SND + "gramophone/sfx-gramophone-needle-drop.opus"],
+    files: [`${SND}gramophone/sfx-gramophone-needle-drop.opus`],
     volume: 0.45,
     pitch: 0.04,
     trim: true,
@@ -2569,8 +2568,8 @@ export const SOUNDS: Record<string, SoundDef> = {
   gramoCrackle: {
     bus: "music",
     files: [
-      SND + "gramophone/sfx-gramophone-surface-crackle-loop.opus",
-      SND + "gramophone/sfx-gramophone-surface-crackle-loop-2.opus",
+      `${SND}gramophone/sfx-gramophone-surface-crackle-loop.opus`,
+      `${SND}gramophone/sfx-gramophone-surface-crackle-loop-2.opus`,
     ],
     volume: 0.12,
     pitch: 0.02,
@@ -2578,13 +2577,13 @@ export const SOUNDS: Record<string, SoundDef> = {
   },
   gramoRunout: {
     bus: "music",
-    files: [SND + "gramophone/sfx-gramophone-record-finished.opus"],
+    files: [`${SND}gramophone/sfx-gramophone-record-finished.opus`],
     volume: 0.4,
     pitch: 0.02,
   },
   gramoWindDown: {
     bus: "music",
-    files: [SND + "gramophone/sfx-gramophone-winding-down.opus"],
+    files: [`${SND}gramophone/sfx-gramophone-winding-down.opus`],
     volume: 0.5,
     pitch: 0.02,
   },
@@ -2594,7 +2593,7 @@ export const SOUNDS: Record<string, SoundDef> = {
   firstLight: {
     bus: "cue",
     heardEverywhere: true,
-    files: [SND + "cues/cue-first-light.opus"],
+    files: [`${SND}cues/cue-first-light.opus`],
     volume: 0.28,
     pitch: 0,
     trim: true,
@@ -2602,7 +2601,7 @@ export const SOUNDS: Record<string, SoundDef> = {
   levelUp: {
     bus: "cue",
     heardEverywhere: true,
-    files: [SND + "cues/cue-level-up.opus"],
+    files: [`${SND}cues/cue-level-up.opus`],
     volume: 0.55,
     pitch: 0,
     trim: true,
@@ -2610,62 +2609,62 @@ export const SOUNDS: Record<string, SoundDef> = {
   turnIn: {
     bus: "music",
     heardEverywhere: true,
-    files: [SND + "jingles/the-last-candle.opus"],
+    files: [`${SND}jingles/the-last-candle.opus`],
     volume: 0.25,
     pitch: 0,
   }, // The Last Candle
-  bgmDawn: { bus: "music", heardEverywhere: true, files: [SND + "bgm/dawn-in-the-vale.opus"], volume: 0.15, pitch: 0 }, // Dawn in the Vale
+  bgmDawn: { bus: "music", heardEverywhere: true, files: [`${SND}bgm/dawn-in-the-vale.opus`], volume: 0.15, pitch: 0 }, // Dawn in the Vale
   bgmRain: {
     bus: "music",
     heardEverywhere: true,
-    files: [SND + "bgm/a-day-of-gentle-rain.opus"],
+    files: [`${SND}bgm/a-day-of-gentle-rain.opus`],
     volume: 0.15,
     pitch: 0,
   }, // A Day of Gentle Rain
   bgmMorning: {
     bus: "music",
     heardEverywhere: true,
-    files: [SND + "bgm/a-rather-busy-morning.opus"],
+    files: [`${SND}bgm/a-rather-busy-morning.opus`],
     volume: 0.15,
     pitch: 0,
   }, // A Rather Busy Morning
   bgmHills: {
     bus: "music",
     heardEverywhere: true,
-    files: [SND + "bgm/beyond-the-green-hills.opus"],
+    files: [`${SND}bgm/beyond-the-green-hills.opus`],
     volume: 0.15,
     pitch: 0,
   }, // Beyond the Green Hills
   bgmRoad: {
     bus: "music",
     heardEverywhere: true,
-    files: [SND + "bgm/the-long-road-ahead.opus"],
+    files: [`${SND}bgm/the-long-road-ahead.opus`],
     volume: 0.15,
     pitch: 0,
   }, // The Long Road Ahead
   bgmRiver: {
     bus: "music",
     heardEverywhere: true,
-    files: [SND + "bgm/where-the-river-bends.opus"],
+    files: [`${SND}bgm/where-the-river-bends.opus`],
     volume: 0.15,
     pitch: 0,
   }, // Where the River Bends
   // Thunder in the storm band: a close crack now and then, otherwise a rumble nearby.
   thunderClose: {
-    files: [SND + "weather/sfx-thunder-close-1.opus", SND + "weather/sfx-thunder-close-2.opus"],
+    files: [`${SND}weather/sfx-thunder-close-1.opus`, `${SND}weather/sfx-thunder-close-2.opus`],
     volume: 0.7,
     pitch: 0.06,
     heardEverywhere: true,
   },
   thunderNearby: {
-    files: [SND + "weather/sfx-thunder-nearby-1.opus", SND + "weather/sfx-thunder-nearby-2.opus"],
+    files: [`${SND}weather/sfx-thunder-nearby-1.opus`, `${SND}weather/sfx-thunder-nearby-2.opus`],
     volume: 0.5,
     pitch: 0.06,
     heardEverywhere: true,
   },
   // The street outside, heard through the open front door. Which one: WEATHER_SOUND.street.
-  streetTown: { files: [SND + "ambience/street-loop-towncenter.opus"], volume: 0.5, pitch: 0.01, loop: true },
-  streetCountry: { files: [SND + "ambience/street-loop-countryside.opus"], volume: 0.5, pitch: 0.01, loop: true },
+  streetTown: { files: [`${SND}ambience/street-loop-towncenter.opus`], volume: 0.5, pitch: 0.01, loop: true },
+  streetCountry: { files: [`${SND}ambience/street-loop-countryside.opus`], volume: 0.5, pitch: 0.01, loop: true },
 };
 
 /**

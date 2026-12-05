@@ -79,10 +79,14 @@ export function openWardrobe(g: Game): void {
           { id: "under", label: "👕 Under it" },
         ],
         current: part,
-        pick: (id) => switchTab(id as Part),
+        pick: (id) => {
+          switchTab(id as Part);
+        },
       },
       cards: grid(cards, { cols: 5, size: "s" }),
-      onPick: (v) => pick(Number(v)),
+      onPick: (v) => {
+        pick(Number(v));
+      },
       nav: {
         count: () => cards.length,
         focus: () => st.focus,

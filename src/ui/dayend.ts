@@ -33,7 +33,7 @@ function purse(g: Game, s: DayStats): string {
       ${sold ? line("Sold back", moneyHtml(sold)) : ""}
       ${spent ? line("Spent", `−${moneyHtml(spent)}`, "out") : ""}
       ${upkeep >= 1 ? line("Upkeep", `−${moneyHtml(upkeep)}`, "out") : ""}
-      ${wear ? line("Wear", `−${moneyHtml(wear)}`, "out") + `<ul class="de-wear">${(s.mishaps ?? []).map((m) => `<li><span>${m.text}</span><b>${moneyHtml(m.pence)}</b></li>`).join("")}</ul>` : ""}
+      ${wear ? `${line("Wear", `−${moneyHtml(wear)}`, "out")}<ul class="de-wear">${(s.mishaps ?? []).map((m) => `<li><span>${m.text}</span><b>${moneyHtml(m.pence)}</b></li>`).join("")}</ul>` : ""}
     </div>
     <div class="de-foot">${line("In the purse", moneyHtml(g.purse))}</div>
   </section>`;

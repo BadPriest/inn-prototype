@@ -499,26 +499,28 @@ export function defaultLayout(inn = "medium") {
     const out = [];
     const gear = [];
     const seen = new Set();
-    innOf(inn).map.forEach((row, y) => [...row].forEach((ch, x) => {
-        const type = EQUIPMENT_OF_TILE[ch];
-        if (!type || seen.has(`${x},${y}`))
-            return;
-        const eq = EQUIPMENT.find((e) => e.id === type);
-        if (eq.gear) {
-            gear.push({ uid: `eq-${ch}${x},${y}`, type, x, y });
-            return;
-        }
-        if (ch === "t" && row[x + 1] === "t") {
-            for (let dx = 0; dx < 2; dx++)
-                seen.add(`${x + dx},${y}`);
-            out.push({ uid: `eq-${ch}${x},${y}`, type: "sixSeater", x, y });
-            return;
-        }
-        for (let dy = 0; dy < eq.h; dy++)
-            for (let dx = 0; dx < eq.w; dx++)
-                seen.add(`${x + dx},${y + dy}`);
-        out.push({ uid: `eq-${ch}${x},${y}`, type, x, y });
-    }));
+    innOf(inn).map.forEach((row, y) => {
+        [...row].forEach((ch, x) => {
+            const type = EQUIPMENT_OF_TILE[ch];
+            if (!type || seen.has(`${x},${y}`))
+                return;
+            const eq = EQUIPMENT.find((e) => e.id === type);
+            if (eq.gear) {
+                gear.push({ uid: `eq-${ch}${x},${y}`, type, x, y });
+                return;
+            }
+            if (ch === "t" && row[x + 1] === "t") {
+                for (let dx = 0; dx < 2; dx++)
+                    seen.add(`${x + dx},${y}`);
+                out.push({ uid: `eq-${ch}${x},${y}`, type: "sixSeater", x, y });
+                return;
+            }
+            for (let dy = 0; dy < eq.h; dy++)
+                for (let dx = 0; dx < eq.w; dx++)
+                    seen.add(`${x + dx},${y + dy}`);
+            out.push({ uid: `eq-${ch}${x},${y}`, type, x, y });
+        });
+    });
     for (const q of gear)
         setOnStove(q, out);
     return out;
